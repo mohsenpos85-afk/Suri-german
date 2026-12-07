@@ -2991,7 +2991,7 @@ export default function App() {
 
       {/* ── Mobile Bottom Nav (telefon only) ─────────────────────────── */}
       {!intro && !onboarding && (
-        <nav className="mob-bottom-nav gs-bottom" style={{
+        <nav className="mob-bottom-nav gs-bottom" dir={(LANG_DIR[appLang]==="rtl" && !(appLang==="ku" && kuDialect()==="kurmanji")) ? "rtl" : "ltr"} style={{
           position:'fixed',
           bottom:'max(14px, calc(env(safe-area-inset-bottom) + 8px))',
           left:14, right:14,
@@ -3003,9 +3003,9 @@ export default function App() {
           {[
             { key:'home',    icon:HomeIcon,  labelKey:'nav_home'    },
             { key:'levels',  icon:Library,   labelKey:'nav_levels'  },
-            { key:'__menu', icon:Menu,      labelKey:'nav_menu'    },
             { key:'favs',    icon:Heart,     labelKey:'nav_favs'    },
             { key:'spiel',   icon:Gamepad2,  labelKey:'nav_spiel'   },
+            { key:'__menu', icon:Menu,      labelKey:'nav_menu'    }, /* last in reading order: right in LTR, left in RTL (root dir flips the row) */
           ].map(({key, icon:Icon, labelKey})=>{
             const active = key!=='__menu' && (tab===key || (key==='levels' && tab==='lessons'));
             return (

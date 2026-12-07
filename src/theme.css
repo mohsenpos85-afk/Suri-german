@@ -500,3 +500,38 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
   box-shadow:0 0 0 1px var(--acc),0 0 16px color-mix(in srgb,var(--acc) 55%,transparent),0 8px 22px -8px color-mix(in srgb,var(--acc) 60%,transparent)!important}
 .s-lv-box.is-active .s-lv-ico{background:linear-gradient(160deg,var(--acc),var(--acc-btn))!important;color:#fff!important;border-color:transparent;transform:scale(1.1)}
 .s-lv-box.is-active .s-lv-lbl{color:var(--ink)!important}
+
+/* ── Night mode on phones / tablets (<1024px): a real dark theme built from the same tokens ──
+   Desktop keeps its dark glass shell around light content; below 1024px there is no shell,
+   so the tokens themselves go dark. Same 60/30/10 roles: deep forest ground · sage surfaces · lime accent. */
+@media (max-width: 1023px) {
+  html[data-glass="night"] {
+    --page: #11180F; --panel: #1A2417; --ink: #EEF3E6; --muted: #A9B59B; --ice: #F2F8EA;
+    --line: rgba(255,255,255,.13); --on30: #F2F8EA; --hero: #2E4526;
+    --surface: linear-gradient(150deg, #263322 0%, #1E2A1B 55%, #1A2417 100%);
+    --surface-hi: linear-gradient(150deg, #324330 0%, #26331F 100%);
+    --surface-dark: linear-gradient(160deg, #3A5430 0%, #2E4526 55%, #24381E 100%);
+    --edge: inset 1px 1px 0 rgba(255,255,255,.10), inset -1px -1px 0 rgba(0,0,0,.35);
+    --sh-card: var(--edge), 0 2px 3px rgba(0,0,0,.4), 0 14px 28px -6px rgba(0,0,0,.45);
+    --sh-lift: var(--edge), 0 3px 5px rgba(0,0,0,.45), 0 22px 40px -8px rgba(0,0,0,.55);
+    --sh-press: inset 2px 2px 5px rgba(0,0,0,.5), inset -1px -1px 0 rgba(255,255,255,.08);
+    --acc-btn: #6E9A22; --acc-tx: #D5F56B; --acc-lt: #2E3D14; --cta-tx: #11180F;
+    --lvmix: 45%;
+    color-scheme: dark;
+  }
+  html[data-glass="night"] .s-gback { color: #1F2A1A !important; }
+  html[data-glass="night"] .s-dt.s-wotd-card .s-wotd-lv { background: rgba(255,255,255,.2) !important; }
+  html[data-glass="night"] .s-dt-frost { --ink: #1F2A1A; --muted: #55604A; --acc-tx: #3F5F2A; --acc-dk: #3F5F2A; }
+  html[data-glass="night"] .s-app > main [style*="rgb(26, 26, 46)"], html[data-glass="night"] .s-app > main [style*="rgb(24, 24, 27)"] { color: var(--ink) !important; }
+  html[data-glass="night"] [data-lv] {
+    --page: color-mix(in srgb, var(--nav) 55%, #070707);
+    --surface: linear-gradient(150deg, color-mix(in srgb, var(--nav) 78%, #444) 0%, color-mix(in srgb, var(--nav) 88%, #111) 100%);
+    --surface-hi: linear-gradient(150deg, color-mix(in srgb, var(--nav) 66%, #666) 0%, color-mix(in srgb, var(--nav) 80%, #222) 100%);
+    --ink: #F3F3EE; --muted: rgba(243,243,238,.72); --line: rgba(255,255,255,.14);
+    --acc-tx: color-mix(in srgb, var(--acc) 78%, #fff); --acc-lt: color-mix(in srgb, var(--nav) 70%, var(--acc) 30%);
+    --sh-card: inset 1px 1px 0 rgba(255,255,255,.1), 0 2px 3px rgba(0,0,0,.4), 0 14px 28px -6px rgba(0,0,0,.45);
+  }
+  html[data-glass="night"] .s-dt-frost { color: #1F2A1A; }
+  html[data-glass="night"] .s-dt-pill, html[data-glass="night"] .s-dt-go, html[data-glass="night"] .s-dt .s-cta { background: #0b1008; border: 1px solid rgba(255,255,255,.18); }
+}
+.s-dt-rose { --on30: #1F2A1A; }

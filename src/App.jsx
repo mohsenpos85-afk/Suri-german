@@ -2468,7 +2468,7 @@ function GlobalBackButton({ lang }) {
   return (
     <button type="button" className="s-gback" aria-label={label} onClick={() => navBack()}
       style={{
-        position:"fixed", top:12, insetInlineStart:12, zIndex: 210,
+        position:"fixed", top:"calc(12px + env(safe-area-inset-top))", insetInlineStart:"calc(12px + env(safe-area-inset-left))", zIndex: 210,
         display:"flex", alignItems:"center", gap:4, height:40, padding:"0 14px 0 10px",
         borderRadius:20, border:"1px solid color-mix(in srgb, var(--acc) 18%, transparent)", background:"rgba(255,255,255,.94)",
         backdropFilter:"blur(8px)", boxShadow:"0 2px 10px rgba(30,30,60,.12)", color:"var(--acc-tx)",
@@ -2502,7 +2502,7 @@ export default function App() {
       const plain = !appLoaded || intro || onboarding;
       document.documentElement.setAttribute("data-shell", plain ? "plain" : "app");
       const m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute("content", plain ? "#FFFFFF" : "#21394D");
+      if (m) m.setAttribute("content", plain ? "#FFFFFF" : "#EADFCB");
     } catch { /* non-browser */ }
   }, [appLoaded, intro, onboarding]);
   const [tab, setTabRaw] = useState("home");
@@ -2524,6 +2524,8 @@ export default function App() {
   const [glassNight, setGlassNight] = useState(() => { try { return localStorage.getItem("suri_glass_night") !== "0"; } catch { return true; } });
   useEffect(() => { try { localStorage.setItem("suri_side_min", sideMin ? "1" : "0"); } catch { /* storage unavailable */ } }, [sideMin]);
   useEffect(() => { try { localStorage.setItem("suri_glass_night", glassNight ? "1" : "0"); } catch { /* storage unavailable */ } }, [glassNight]);
+  // browser / status-bar colour follows the day-night switch (installed app too)
+  useEffect(() => { try { const m = document.querySelector('meta[name="theme-color"]'); if (m && !intro && !onboarding && appLoaded) m.setAttribute("content", glassNight ? "#11180F" : "#EADFCB"); } catch { /* */ } }, [glassNight, intro, onboarding, appLoaded]);
   useEffect(() => {
     if (intro || onboarding || !appLoaded) return;
     const el = document.documentElement;
@@ -2966,7 +2968,7 @@ export default function App() {
       {/* ── Streak badge — sağ üst köşe ──────────────────────────────── */}
       {!intro && !onboarding && streak.count > 0 && (
         <div style={{
-          position: 'fixed', top: 14, right: 16, zIndex: 200,
+          position: 'fixed', top: 'calc(14px + env(safe-area-inset-top))', right: 'calc(16px + env(safe-area-inset-right))', zIndex: 200,
           background: streak.count >= 7 ? 'linear-gradient(135deg,var(--acc),var(--acc-dk))' : 'var(--surface)',
           backdropFilter: 'blur(12px)',
           border: 'none',
@@ -4142,11 +4144,11 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
                 background:`linear-gradient(135deg,${A(lv.from,"18")} 0%,${A(lv.to,"18")} 100%)`,
                 border:`1.5px solid ${A(lv.from,"28")}`,
                 display:"grid", placeItems:"center", marginBottom:10 }}>
-                <lv.Icon size={20} color={lv.from} />
+                <lv.Icon size={20} color={`color-mix(in srgb, ${lv.from} var(--lvmix, 100%), #fff)`} />
               </div>
 
               {/* desc */}
-              <div style={{ fontWeight:800, fontSize:14, color:"#18181B", marginBottom:5 }}>
+              <div style={{ fontWeight:800, fontSize:14, color:"var(--ink)", marginBottom:5 }}>
                 {tApp(lang, lv.descKey)}
               </div>
 
@@ -4162,7 +4164,7 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
 
               {/* CTA arrow */}
               <div className="step-cta" style={{ display:"flex", alignItems:"center", gap:5,
-                fontSize:12, fontWeight:700, color:lv.from }}>
+                fontSize:12, fontWeight:700, color:`color-mix(in srgb, ${lv.from} var(--lvmix, 100%), #fff)` }}>
                 <span>{STAT_LABEL.start[lang] || STAT_LABEL.start.ku}</span>
                 <span style={{ fontSize:14 }}>←</span>
               </div>

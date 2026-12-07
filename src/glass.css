@@ -259,3 +259,6 @@ html[data-glass="day"] .gs-bitem[aria-current="page"] svg { color: var(--acc-dk)
 
 /* desktop night: the home sits on dark glass, so sage surfaces become deep forest with white text */
 @media (min-width: 1024px) { html[data-glass="night"] .s-app[data-tab="home"] { --on30: #fff; --hero: #2C4224; } }
+
+/* phones: keep the page title clear of the floating Back button / notch */
+@media (max-width: 1023px) { .s-app:not([data-tab="home"]) > main { padding-top: calc(64px + env(safe-area-inset-top)) !important; } }

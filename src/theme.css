@@ -30,17 +30,74 @@
 
   --r-frame: 36px; --r-card: 24px; --r-plate: 14px;
 }
-/* accent families: main / light surface / dark tone */
-html[data-level="A1"] { --acc: #659DB8; --acc-lt: #D7E8EF; --acc-dk: #315B71; }
-html[data-level="A2"] { --acc: #569F95; --acc-lt: #D4EBE6; --acc-dk: #2C655F; }
-html[data-level="B1"] { --acc: #547CB6; --acc-lt: #D8E3F3; --acc-dk: #304D7C; }
-html[data-level="B2"] { --acc: #8877B5; --acc-lt: #E8E1F2; --acc-dk: #544477; }
-html[data-level="C1"] { --acc: #BD8D52; --acc-lt: #F2E5D4; --acc-dk: #785329; }
-html[data-level="C2"] { --acc: #9A657F; --acc-lt: #EDDEE6; --acc-dk: #633F53; }
+/* ── Level palettes · each tier follows 60 / 30 / 10 ─────────────────────────
+   A1–A2  Storm grey 60 · Matte black 30 · Safety orange 10
+   B1–B2  Desert sand 60 · Olive drab 30 · Signal yellow 10
+   C1–C2  Polar white 60 · Glacier blue 30 · Racing red 10
+   60 = ground + light surfaces · 30 = dark surfaces (hero, nav, cards)
+   10 = accent (buttons, progress, highlights). The "2" level of a tier is the
+   same family, one step deeper, so progress is felt without changing identity. */
+html[data-level="A1"] {
+  --page: #A4ACB5; --panel: #B4BBC3; --nav: #1A1C1F; --hero: #26292D;
+  --ink: #15171A; --muted: #3C4249; --ice: #EEF0F2; --line: rgba(21,23,26,.16);
+  --surface: linear-gradient(150deg, #C6CCD2 0%, #BBC2C9 55%, #B4BBC3 100%);
+  --surface-hi: linear-gradient(150deg, #D8DCE0 0%, #C8CED4 100%);
+  --surface-dark: linear-gradient(160deg, #34383D 0%, #26292D 55%, #1B1D20 100%);
+  --acc: #FF6B1A; --acc-lt: #FFE2D1; --acc-dk: #A33C00;
+}
+html[data-level="A2"] {
+  --page: #929BA6; --panel: #A3ABB5; --nav: #141618; --hero: #1F2226;
+  --ink: #121416; --muted: #384047; --ice: #EEF0F2; --line: rgba(18,20,22,.18);
+  --surface: linear-gradient(150deg, #B9C0C8 0%, #AEB6BE 55%, #A6AEB7 100%);
+  --surface-hi: linear-gradient(150deg, #CBD0D6 0%, #BAC1C9 100%);
+  --surface-dark: linear-gradient(160deg, #2C3034 0%, #1F2226 55%, #151719 100%);
+  --acc: #FF5A0F; --acc-lt: #FFDCC8; --acc-dk: #9A3300;
+}
+html[data-level="B1"] {
+  --page: #CDBC96; --panel: #D9CBA8; --nav: #3B4419; --hero: #4D5825;
+  --ink: #2B2913; --muted: #57522F; --ice: #F6F3DE; --line: rgba(59,52,25,.2);
+  --surface: linear-gradient(150deg, #E8DCBE 0%, #DFD1AE 55%, #D8C9A4 100%);
+  --surface-hi: linear-gradient(150deg, #F3EAD2 0%, #E6DABB 100%);
+  --surface-dark: linear-gradient(160deg, #66742F 0%, #4F5B26 55%, #414B1F 100%);
+  --acc: #FFC800; --acc-lt: #FFF0B3; --acc-dk: #7A5C00;
+}
+html[data-level="B2"] {
+  --page: #BFAC82; --panel: #CDBB95; --nav: #333B15; --hero: #424C20;
+  --ink: #272511; --muted: #524D2B; --ice: #F6F3DE; --line: rgba(55,48,22,.22);
+  --surface: linear-gradient(150deg, #DDCEAB 0%, #D3C39B 55%, #CBBA90 100%);
+  --surface-hi: linear-gradient(150deg, #EBDFC1 0%, #DCCDA8 100%);
+  --surface-dark: linear-gradient(160deg, #5A6729 0%, #455022 55%, #38411B 100%);
+  --acc: #FFBE00; --acc-lt: #FFEBA6; --acc-dk: #735500;
+}
+html[data-level="C1"] {
+  --page: #DDE7EF; --panel: #E8F0F6; --nav: #1B4A6B; --hero: #2F6F99;
+  --ink: #10263A; --muted: #38546A; --ice: #F3F9FD; --line: rgba(16,38,58,.14);
+  --surface: linear-gradient(150deg, #F5F9FC 0%, #ECF2F7 55%, #E4ECF3 100%);
+  --surface-hi: linear-gradient(150deg, #FFFFFF 0%, #EEF4F8 100%);
+  --surface-dark: linear-gradient(160deg, #4388B5 0%, #337199 55%, #2A5F82 100%);
+  --acc: #E5342B; --acc-lt: #FDDCD9; --acc-dk: #8E120C;
+}
+html[data-level="C2"] {
+  --page: #CFDEEA; --panel: #DCE8F1; --nav: #153F5E; --hero: #255F87;
+  --ink: #0D2236; --muted: #34506A; --ice: #F3F9FD; --line: rgba(13,34,54,.16);
+  --surface: linear-gradient(150deg, #F0F6FB 0%, #E3EDF5 55%, #DAE6F0 100%);
+  --surface-hi: linear-gradient(150deg, #FBFDFF 0%, #E8F0F6 100%);
+  --surface-dark: linear-gradient(160deg, #3A7BA8 0%, #2B6590 55%, #21517A 100%);
+  --acc: #E5002B; --acc-lt: #FFD8DF; --acc-dk: #86001B;
+}
 :root {
   --acc-btn: color-mix(in srgb, var(--acc) 40%, var(--acc-dk));          /* white text passes 4.5:1 */
   --acc-tx: color-mix(in srgb, var(--acc-dk) 78%, #0D1B28);              /* accent text on light panels */
+  --cta-tx: #fff;
 }
+/* Signal yellow is too light for white text: tier B keeps the 10 % yellow as the
+   button face with dark olive text, and uses olive wherever a flat accent colour is needed. */
+html[data-level="B1"], html[data-level="B2"] {
+  --acc-tile: #8A6700; --acc-btn: #4F5B26; --cta-tx: #2B2913; --cta-bg-end: #E6B000;
+}
+html[data-level="C1"], html[data-level="C2"] { --acc-btn: #C8201A; }
+html[data-level="C2"] { --acc-btn: #D1001F; }
+html[data-level="A1"], html[data-level="A2"] { --acc-btn: #C84F0A; }
 
 html { background: var(--page); }
 body {
@@ -55,8 +112,8 @@ body {
 /* Capsule main action: level accent, thin light on top, short shadow below */
 .s-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px;
-  border: none; border-radius: 99px; cursor: pointer; font: inherit; font-weight: 800; color: #fff;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff 0%) 0%, var(--acc-btn) 100%);
+  border: none; border-radius: 99px; cursor: pointer; font: inherit; font-weight: 800; color: var(--cta-tx);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff 0%) 0%, var(--cta-bg-end, var(--acc-btn)) 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.12), 0 3px 0 var(--acc-dk), 0 10px 18px -4px rgba(22,40,58,.4);
   transition: transform .15s ease, box-shadow .15s ease;
 }
@@ -307,11 +364,11 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
 .s-dt-span { grid-column: 1 / -1; }
 .s-dt-span2 { grid-column: 1 / -1; }
 .s-dt-span, .s-dt-span2 { min-height: 150px; justify-content: center; }
-.s-dt-teal   { --tc: #3E9C95; }
-.s-dt-rose   { --tc: #B5667F; }
-.s-dt-amber  { --tc: #C48F4E; }
-.s-dt-green  { --tc: #5BA66E; }
-.s-dt-purple { --tc: #8877B5; }
+.s-dt-teal   { --tc: var(--hero); }                                              /* 30 % dark surface */
+.s-dt-purple { --tc: color-mix(in srgb, var(--hero) 62%, var(--nav)); }            /* 30 % deeper */
+.s-dt-rose   { --tc: var(--acc-tile, var(--acc-btn)); }                            /* 10 % accent tile */
+.s-dt-amber  { --tc: color-mix(in srgb, var(--hero) 58%, var(--page)); }           /* mid tone */
+.s-dt-green  { --tc: var(--nav); }
 .s-dt-frost  { color: var(--ink); background: linear-gradient(150deg, rgba(255,255,255,.95), rgba(205,222,232,.8)); border: 1px solid rgba(255,255,255,.9);
   box-shadow: 0 16px 28px -14px rgba(22,40,58,.4), inset 1px 1px 0 #fff, inset -2px -3px 7px rgba(90,120,140,.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .s-dt-frost::after { display: none; }

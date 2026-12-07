@@ -3902,7 +3902,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
         {/* ── main body ── */}
         <div style={{
-          background:"linear-gradient(135deg, #0D0E1F 0%, #1B1050 45%, #0E1E40 100%)",
+          background:"linear-gradient(135deg, color-mix(in srgb, var(--nav) 70%, #000) 0%, var(--nav) 45%, var(--hero) 100%)",
           padding:"18px 20px 20px", color:"#fff", position:"relative", overflow:"hidden",
         }}>
           {/* watermark "DEUTSCH" */}
@@ -3915,8 +3915,8 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
           }}>DEUTSCH</div>
 
           {/* radial glow spots */}
-          <div style={{ position:"absolute",top:-40,right:-20,width:180,height:180,borderRadius:"50%",background:"radial-gradient(circle,rgba(124,58,237,.35),transparent 70%)",pointerEvents:"none" }} />
-          <div style={{ position:"absolute",bottom:-30,left:10,width:120,height:120,borderRadius:"50%",background:"radial-gradient(circle,rgba(255,206,0,.12),transparent 70%)",pointerEvents:"none" }} />
+          <div style={{ position:"absolute",top:-40,right:-20,width:180,height:180,borderRadius:"50%",background:"radial-gradient(circle,color-mix(in srgb, var(--acc) 42%, transparent),transparent 70%)",pointerEvents:"none" }} />
+          <div style={{ position:"absolute",bottom:-30,left:10,width:120,height:120,borderRadius:"50%",background:"radial-gradient(circle,color-mix(in srgb, var(--acc) 16%, transparent),transparent 70%)",pointerEvents:"none" }} />
 
           <div dir="ltr" style={{ position:"relative", display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
             {/* ── left: text ── */}
@@ -3932,7 +3932,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
                   display:"inline-flex", alignItems:"center", gap:10,
                 }}>
                   SURI
-                  <div className="hero-flag-dot" style={{ width:8, height:8, borderRadius:"50%", background:"#7DFFC4", boxShadow:"0 0 10px #7DFFC4, 0 0 20px #7DFFC455", marginBottom:2 }} />
+                  <div className="hero-flag-dot" style={{ width:8, height:8, borderRadius:"50%", background:"var(--acc)", boxShadow:"0 0 10px var(--acc), 0 0 20px color-mix(in srgb, var(--acc) 35%, transparent)", marginBottom:2 }} />
                 </div>
               </div>
 
@@ -3943,8 +3943,8 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
                 </div>
                 <div style={{ marginTop:7 }}>
                   <div style={{ display:"inline-flex", alignItems:"center", gap:4,
-                    background:"linear-gradient(135deg,#FFCE00,#FFA500)", borderRadius:99,
-                    padding:"3px 10px", fontSize:12, fontWeight:800, color:"#1A1A1A", letterSpacing:".05em" }}>
+                    background:"linear-gradient(135deg,var(--acc),var(--cta-bg-end, var(--acc-btn)))", borderRadius:99,
+                    padding:"3px 10px", fontSize:12, fontWeight:800, color:"var(--cta-tx)", letterSpacing:".05em" }}>
                     ★ CEFR A1–C2
                   </div>
                 </div>
@@ -4048,7 +4048,7 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
     const pct = lvLessons.length > 0 ? Math.round((done / lvLessons.length) * 100) : 0;
     const vocabCount = lvLessons.reduce((n, l) => n + l.words.length, 0);
     const pal = LEVEL_PALETTE[lv.id];
-    return { ...lv, ...cfg, from: `color-mix(in srgb, ${pal.acc} 55%, ${pal.dk})`, to: pal.dk, lessonCount: lvLessons.length, vocabCount, pct };
+    return { ...lv, ...cfg, from: `color-mix(in srgb, ${pal.acc} 18%, ${pal.dk})`, to: pal.dk, lessonCount: lvLessons.length, vocabCount, pct };
   });
 
   // SVG ring for header
@@ -10060,12 +10060,12 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
 
   // Level-specific gradient (matches home step cards)
   const LEVEL_GRADS = {
-    A1: { from:"#FF7E2E", to:"#FF3B8C" },
-    A2: { from:"#FF3B8C", to:"#C040E0" },
-    B1: { from:"var(--acc)", to:"var(--acc-dk)" },
-    B2: { from:"var(--acc-dk)", to:"#3B52F5" },
-    C1: { from:"#3B82F6", to:"#1E9EF1" },
-    C2: { from:"#1E9EF1", to:"#31D4CF" },
+    A1: { from:"#C84F0A", to:"#26292D" },
+    A2: { from:"#A83E06", to:"#1F2226" },
+    B1: { from:"#6A7A2E", to:"#414B1F" },
+    B2: { from:"#4F5B26", to:"#38411B" },
+    C1: { from:"#337199", to:"#C8201A" },
+    C2: { from:"#2B6590", to:"#D1001F" },
   };
   const lg = level ? (LEVEL_GRADS[level] || { from: levelColor(level), to: levelColor(level) }) : null;
   const [mode, setMode] = useState(null); // null | grammar | words | cards | dialog | pre | exam | ubung

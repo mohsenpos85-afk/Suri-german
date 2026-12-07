@@ -102,7 +102,7 @@ const T = {
 
 const text = (lang, kmj) => T[kmj ? "kmj" : lang] || T.en;
 export const placementLabels = text;
-export const LEVEL_COLORS = { A1: "#659DB8", A2: "#569F95", B1: "#547CB6", B2: "#8877B5", C1: "#BD8D52", C2: "#9A657F" };
+export const LEVEL_COLORS = { A1: "#C84F0A", A2: "#A83E06", B1: "#6A7A2E", B2: "#4F5B26", C1: "#C8201A", C2: "#A5001C" };
 
 const PER_LEVEL = 5;
 const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };

@@ -2,7 +2,7 @@
    Glass sidebar + neon dashboard (desktop ≥1024px). Phones keep the bottom nav.
    html[data-glass="night"] = dark neon shell (default) · "day" = classic blue-grey shell.
    ─────────────────────────────────────────────────────────────────────────── */
-:root { --neon: #C6FF2E; --neon-dk: #8FD400; --neon-ink: #0B1405; }
+:root { --neon: var(--acc, #C6FF2E); --neon-dk: var(--acc-dk, #8FD400); --neon-ink: var(--cta-tx, #0B1405); }
 
 
 /* ── glass panel (shared by the desktop sidebar and the phone drawer) ── */
@@ -21,7 +21,7 @@ html[data-glass="day"] .gs {
 }
 
 .gs-head { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px 12px; }
-.gs-logo { width: 42px; height: 42px; flex: none; object-fit: contain; border-radius: 14px; padding: 4px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 0 22px rgba(198,255,46,.28); }
+.gs-logo { width: 42px; height: 42px; flex: none; object-fit: contain; border-radius: 14px; padding: 4px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 0 22px color-mix(in srgb, var(--acc) 28%, transparent); }
 .gs-brand { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; overflow: hidden; white-space: nowrap; transition: opacity .2s, max-width .3s; max-width: 140px; }
 .gs-brand b { font-size: 17px; font-weight: 900; letter-spacing: .08em; }
 .gs-brand small { font-size: 11px; opacity: .6; overflow: hidden; text-overflow: ellipsis; }
@@ -39,7 +39,7 @@ html[data-glass="day"] .gs {
   display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; margin: 2px 2px 8px; border-radius: 16px; cursor: text;
   background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.75);
 }
-.gs-search:focus-within { border-color: rgba(198,255,46,.7); box-shadow: 0 0 0 3px rgba(198,255,46,.14); }
+.gs-search:focus-within { border-color: color-mix(in srgb, var(--acc) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 14%, transparent); }
 .gs-search input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: #fff; font: inherit; font-size: 14px; }
 .gs-search input::placeholder { color: rgba(255,255,255,.55); }
 .gs-search kbd { font: 700 10px/1 system-ui; padding: 4px 6px; border-radius: 7px; background: rgba(255,255,255,.14); color: rgba(255,255,255,.7); }
@@ -61,9 +61,9 @@ html[data-glass="day"] .gs {
   color: #fff; font-weight: 800; background: rgba(255,255,255,.17); border-color: rgba(255,255,255,.34);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px -8px rgba(0,0,0,.55);
 }
-.gs-item[aria-current="page"] svg { color: var(--neon); filter: drop-shadow(0 0 6px rgba(198,255,46,.55)); }
+.gs-item[aria-current="page"] svg { color: var(--neon); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acc) 55%, transparent)); }
 .gs-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .2s; }
-.gs-badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; display: grid; place-items: center; font-size: 11.5px; font-weight: 900; color: var(--neon-ink); background: var(--neon); box-shadow: 0 0 14px rgba(198,255,46,.5); }
+.gs-badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; display: grid; place-items: center; font-size: 11.5px; font-weight: 900; color: var(--neon-ink); background: var(--neon); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 50%, transparent); }
 .gs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 10px var(--neon); }
 .gs-row { position: relative; }
 .gs-caret { position: absolute; top: 50%; inset-inline-end: 10px; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; border-radius: 9px; color: rgba(255,255,255,.75); }
@@ -76,8 +76,8 @@ html[data-glass="day"] .gs {
 }
 .gs-subitem:hover { background: rgba(255,255,255,.18); transform: translateY(-1px); }
 .gs-lv { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-.gs-lv0 { background: #7CC4E0; } .gs-lv1 { background: #5FD1B8; } .gs-lv2 { background: #6F95E8; }
-.gs-lv3 { background: #A592E6; } .gs-lv4 { background: #E3B069; } .gs-lv5 { background: #D58BAE; }
+.gs-lv0 { background: #FF6B1A; } .gs-lv1 { background: #FF5A0F; } .gs-lv2 { background: #FFC800; }
+.gs-lv3 { background: #FFBE00; } .gs-lv4 { background: #E5342B; } .gs-lv5 { background: #E5002B; }
 @keyframes gs-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* collapsed rail: icon-only, centred; labels vanish */
@@ -103,13 +103,13 @@ html[data-glass="day"] .gs {
 .gs-night { margin-bottom: 8px; }
 .gs-switch { width: 40px; height: 22px; border-radius: 99px; flex: none; background: rgba(255,255,255,.22); position: relative; transition: background .2s; }
 .gs-switch i { position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.4); transition: inset-inline-start .2s; }
-.gs-switch[data-on="1"] { background: var(--neon); box-shadow: 0 0 14px rgba(198,255,46,.5); }
+.gs-switch[data-on="1"] { background: var(--neon); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 50%, transparent); }
 .gs-switch[data-on="1"] i { inset-inline-start: 21px; background: var(--neon-ink); }
 
 .gs-user { display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); }
 .gs-usermain { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 0; border: none; background: none; color: #fff; font: inherit; cursor: pointer; text-align: start; }
 .gs-avatar { position: relative; flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 15px; color: var(--neon-ink);
-  background: linear-gradient(150deg, #E5FF8A, var(--neon)); box-shadow: 0 0 16px rgba(198,255,46,.4); }
+  background: linear-gradient(150deg, color-mix(in srgb, var(--acc) 55%, #fff), var(--neon)); box-shadow: 0 0 16px color-mix(in srgb, var(--acc) 40%, transparent); }
 .gs-avatar i { position: absolute; bottom: 0; inset-inline-end: 0; width: 10px; height: 10px; border-radius: 50%; background: #45E08A; border: 2px solid #1a2412; }
 .gs-uinfo { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .gs-uinfo b { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -125,7 +125,7 @@ html[data-glass="day"] .gs {
 .gs-drawer {
   position: fixed; z-index: 210; top: 0; bottom: 0; left: 0; width: min(88vw, 340px); border-radius: 0 30px 30px 0; border-left: none;
   padding: calc(14px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
-  background: radial-gradient(120% 55% at 0% 100%, rgba(198,255,46,.24), transparent 62%), radial-gradient(90% 40% at 100% 0%, rgba(120,190,30,.16), transparent 60%), linear-gradient(165deg, rgba(36,48,28,.92), rgba(9,14,7,.95));
+  background: radial-gradient(120% 55% at 0% 100%, color-mix(in srgb, var(--acc) 24%, transparent), transparent 62%), radial-gradient(90% 40% at 100% 0%, color-mix(in srgb, var(--acc-dk) 16%, transparent), transparent 60%), linear-gradient(165deg, color-mix(in srgb, var(--nav) 92%, #fff 8%), color-mix(in srgb, var(--nav) 80%, #000));
   box-shadow: 20px 0 60px -10px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.2);
   animation: gs-slide .32s cubic-bezier(.2,.8,.2,1);
 }
@@ -146,19 +146,19 @@ html[data-glass="day"] .gs {
     border-color: rgba(255,255,255,.12);
   }
   /* ── shell background ── */
-  html[data-glass="night"], html[data-glass="night"] body { background-color: #060905; }
+  html[data-glass="night"], html[data-glass="night"] body { background-color: color-mix(in srgb, var(--nav) 30%, #050505); }
   html[data-glass="night"] body {
     background-image:
-      radial-gradient(900px 600px at 8% 105%, rgba(198,255,46,.20), transparent 62%),
-      radial-gradient(700px 520px at 96% -6%, rgba(90,160,20,.20), transparent 60%),
+      radial-gradient(900px 600px at 8% 105%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 62%),
+      radial-gradient(700px 520px at 96% -6%, color-mix(in srgb, var(--acc-dk) 20%, transparent), transparent 60%),
       radial-gradient(1100px 800px at 50% 50%, rgba(255,255,255,.04), transparent 70%),
-      linear-gradient(160deg, #0B120A 0%, #060905 55%, #0A0F08 100%);
+      linear-gradient(160deg, color-mix(in srgb, var(--nav) 45%, #080808) 0%, color-mix(in srgb, var(--nav) 22%, #050505) 55%, color-mix(in srgb, var(--nav) 34%, #070707) 100%);
     background-attachment: fixed;
   }
   /* soft neon bolt behind the glass, like a light source */
   html[data-glass="night"] body::before {
     content: ""; position: fixed; z-index: 0; inset-block-start: 14vh; inset-inline-start: 7vw; width: 240px; height: 420px; pointer-events: none;
-    background: linear-gradient(160deg, var(--neon), #7DC400); filter: blur(38px); opacity: .5;
+    background: linear-gradient(160deg, var(--neon), var(--acc-dk)); filter: blur(38px); opacity: .5;
     clip-path: polygon(52% 0, 8% 56%, 42% 56%, 30% 100%, 94% 38%, 56% 38%, 70% 0);
   }
   .s-app { position: relative; z-index: 1; }
@@ -168,7 +168,7 @@ html[data-glass="day"] .gs {
   .s-app[data-side="min"]  > main { margin-inline-start: 114px !important; }
   .s-app > main { transition: margin-inline-start .38s cubic-bezier(.2,.8,.2,1); }
   html[data-glass="night"] .s-app > main {
-    background: linear-gradient(160deg, rgba(205,220,228,.62), rgba(180,200,210,.55));
+    background: color-mix(in srgb, var(--page) 62%, transparent);
     -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
     box-shadow: inset 1px 1px 0 rgba(255,255,255,.5), 0 30px 70px -26px rgba(0,0,0,.7);
   }
@@ -188,15 +188,15 @@ html[data-glass="day"] .gs {
     -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
     box-shadow: inset 1px 1px 0 rgba(255,255,255,.28), inset -1px -1px 0 rgba(255,255,255,.04), 0 18px 34px -16px rgba(0,0,0,.7);
   }
-  html[data-glass="night"] .s-app[data-tab="home"] .s-dt:not(.s-dt-frost)::after { background: radial-gradient(circle, rgba(198,255,46,.16), transparent 70%); }
+  html[data-glass="night"] .s-app[data-tab="home"] .s-dt:not(.s-dt-frost)::after { background: radial-gradient(circle, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%); }
   html[data-glass="night"] .s-app[data-tab="home"] .s-dt-ic { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); box-shadow: none; color: var(--neon); }
   html[data-glass="night"] .s-app[data-tab="home"] .s-dt-bar { background: rgba(255,255,255,.14); box-shadow: none; }
-  html[data-glass="night"] .s-app[data-tab="home"] .s-dt-bar i { background: linear-gradient(90deg, #E5FF8A, var(--neon)); box-shadow: 0 0 12px rgba(198,255,46,.6); }
-  html[data-glass="night"] .s-app[data-tab="home"] .s-dt-pill { background: var(--neon); color: var(--neon-ink); box-shadow: 0 0 18px rgba(198,255,46,.45); }
-  html[data-glass="night"] .s-app[data-tab="home"] .s-dt-go { background: var(--neon); color: var(--neon-ink); box-shadow: 0 0 18px rgba(198,255,46,.45); }
+  html[data-glass="night"] .s-app[data-tab="home"] .s-dt-bar i { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, #fff), var(--neon)); box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 60%, transparent); }
+  html[data-glass="night"] .s-app[data-tab="home"] .s-dt-pill { background: var(--neon); color: var(--neon-ink); box-shadow: 0 0 18px color-mix(in srgb, var(--acc) 45%, transparent); }
+  html[data-glass="night"] .s-app[data-tab="home"] .s-dt-go { background: var(--neon); color: var(--neon-ink); box-shadow: 0 0 18px color-mix(in srgb, var(--acc) 45%, transparent); }
   html[data-glass="night"] .s-app[data-tab="home"] .s-dt-steps span.on { background: var(--neon); }
-  html[data-glass="night"] .s-app[data-tab="home"] button.s-dt:hover { border-color: rgba(198,255,46,.55); }
-  html[data-glass="night"] .s-app[data-tab="home"] .journey-featured > div:nth-child(2) > div:first-child > div { background: linear-gradient(90deg, #E5FF8A, var(--neon)) !important; box-shadow: 0 0 14px rgba(198,255,46,.6) !important; }
+  html[data-glass="night"] .s-app[data-tab="home"] button.s-dt:hover { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+  html[data-glass="night"] .s-app[data-tab="home"] .journey-featured > div:nth-child(2) > div:first-child > div { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, #fff), var(--neon)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 60%, transparent) !important; }
 
   /* "Geri" sits at the top of the content frame, not on top of the sidebar */
   .s-app[data-side="open"] .s-gback { inset-inline-start: 344px !important; top: 34px !important; }
@@ -206,10 +206,10 @@ html[data-glass="day"] .gs {
 /* ── phone bottom bar: same glass + neon language ── */
 .gs-bottom {
   border-radius: 32px; color: #fff;
-  background: linear-gradient(165deg, rgba(40,52,32,.82), rgba(14,20,11,.88));
+  background: linear-gradient(165deg, color-mix(in srgb, var(--nav) 88%, #fff 12%), color-mix(in srgb, var(--nav) 82%, #000));
   -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid rgba(255,255,255,.22);
-  box-shadow: inset 1px 1px 0 rgba(255,255,255,.28), 0 18px 40px -12px rgba(0,0,0,.65), 0 0 40px -14px rgba(198,255,46,.45);
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,.28), 0 18px 40px -12px rgba(0,0,0,.65), 0 0 40px -14px color-mix(in srgb, var(--acc) 45%, transparent);
 }
 .gs-bitem {
   position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -222,17 +222,17 @@ html[data-glass="day"] .gs {
   color: #fff; background: rgba(255,255,255,.17); border-color: rgba(255,255,255,.34);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 8px 16px -8px rgba(0,0,0,.6);
 }
-.gs-bitem[aria-current="page"] svg { color: var(--neon); filter: drop-shadow(0 0 7px rgba(198,255,46,.65)); }
+.gs-bitem[aria-current="page"] svg { color: color-mix(in srgb, var(--acc) 62%, #fff); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--acc) 65%, transparent)); }
 .gs-bitem[aria-current="page"] span { font-weight: 800; }
 .gs-bbadge {
   position: absolute; top: 2px; inset-inline-end: calc(50% - 22px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; display: grid; place-items: center;
-  font: normal 900 10px/1 system-ui; color: var(--neon-ink); background: var(--neon); box-shadow: 0 0 10px rgba(198,255,46,.55);
+  font: normal 900 10px/1 system-ui; color: var(--neon-ink); background: var(--neon); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 55%, transparent);
 }
 
 /* ── phone day mode: light frosted glass (night = the dark neon above) ── */
 html[data-glass="day"] .gs-drawer {
   color: #12301d;
-  background: radial-gradient(120% 55% at 0% 100%, rgba(143,212,0,.22), transparent 62%), linear-gradient(165deg, rgba(246,252,238,.94), rgba(222,236,226,.95));
+  background: radial-gradient(120% 55% at 0% 100%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 62%), linear-gradient(165deg, rgba(246,252,238,.94), rgba(222,236,226,.95));
   border-color: rgba(255,255,255,.7); box-shadow: 20px 0 60px -10px rgba(0,0,0,.35), inset 1px 1px 0 #fff;
 }
 html[data-glass="day"] .gs-drawer .gs-brand small, html[data-glass="day"] .gs-drawer .gs-sec, html[data-glass="day"] .gs-drawer .gs-empty { color: rgba(18,48,29,.55); }
@@ -251,5 +251,5 @@ html[data-glass="day"] .gs-bottom {
 }
 html[data-glass="day"] .gs-bitem { color: rgba(18,48,29,.68); }
 html[data-glass="day"] .gs-bitem[aria-current="page"] { color: #0b2415; background: rgba(18,48,29,.1); border-color: rgba(18,48,29,.18); box-shadow: none; }
-html[data-glass="day"] .gs-bitem[aria-current="page"] svg { color: #3f8f00; filter: none; }
+html[data-glass="day"] .gs-bitem[aria-current="page"] svg { color: var(--acc-dk); filter: none; }
 @media (min-width: 1024px) { .gs-bottom, html[data-glass="day"] .gs-bottom { display: none !important; } }

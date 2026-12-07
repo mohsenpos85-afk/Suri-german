@@ -62,7 +62,7 @@ export default function GlassSidebar({
   ];
   const needle = q.trim().toLowerCase();
   const match = (it) => !needle || it.label.toLowerCase().includes(needle);
-  const fMain = main.filter(match), fMore = more.filter(match);
+  const fMain = drawer ? [] : main.filter(match), fMore = more.filter(match); // phone drawer: the main items already live in the bottom bar
   const isActive = (k) => tab === k || (k === "levels" && tab === "lessons");
 
   const renderItem = (it) => (
@@ -136,7 +136,7 @@ export default function GlassSidebar({
       </nav>
 
       <div className="gs-foot">
-        {!drawer && <button type="button" className="gs-item gs-night" data-tip={g.night} onClick={() => setNight(!night)} role="switch" aria-checked={night}>
+        {<button type="button" className="gs-item gs-night" data-tip={g.night} onClick={() => setNight(!night)} role="switch" aria-checked={night}>
           {night ? <Moon size={19} strokeWidth={1.9} /> : <Sun size={19} strokeWidth={1.9} />}
           <span className="gs-label">{g.night}</span>
           <span className="gs-switch" data-on={night ? "1" : "0"}><i /></span>

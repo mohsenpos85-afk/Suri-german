@@ -1,0 +1,146 @@
+import { useState, useRef, useEffect, useMemo } from "react";
+import {
+  Home as HomeIcon, Library, Heart, Globe, Gamepad2, MessageCircle, User, SlidersHorizontal,
+  ScanText, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers,
+} from "lucide-react";
+import "./glass.css";
+
+const GS_T = {
+  tr: { search: "Ara", main: "ANA MENÜ", more: "DAHA FAZLA", night: "Gece modu", docs: "Belge Asistanı", expand: "Genişlet", collapse: "Daralt", none: "Sonuç yok", day: "gün" },
+  en: { search: "Search", main: "MAIN", more: "MORE", night: "Night mode", docs: "Document Assistant", expand: "Expand", collapse: "Collapse", none: "No results", day: "days" },
+  ar: { search: "بحث", main: "القائمة", more: "المزيد", night: "الوضع الليلي", docs: "مساعد المستندات", expand: "توسيع", collapse: "طي", none: "لا نتائج", day: "يوم" },
+  fa: { search: "جستجو", main: "منوی اصلی", more: "بیشتر", night: "حالت شب", docs: "دستیار اسناد", expand: "باز کردن", collapse: "بستن", none: "نتیجه‌ای نیست", day: "روز" },
+  ku: { search: "گەڕان", main: "لیستی سەرەکی", more: "زیاتر", night: "دۆخی شەو", docs: "یاریدەدەری بەڵگەنامە", expand: "کردنەوە", collapse: "داخستن", none: "ئەنجام نییە", day: "ڕۆژ" },
+  es: { search: "Buscar", main: "MENÚ", more: "MÁS", night: "Modo noche", docs: "Asistente de documentos", expand: "Expandir", collapse: "Contraer", none: "Sin resultados", day: "días" },
+  uk: { search: "Пошук", main: "МЕНЮ", more: "ЩЕ", night: "Нічний режим", docs: "Помічник документів", expand: "Розгорнути", collapse: "Згорнути", none: "Немає результатів", day: "дн." },
+};
+const LEVEL_IDS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
+// Glass sidebar for desktop (≥1024px): collapsible rail, tooltips, badges, sub-menu,
+// quick search, night-mode switch and a user card.
+export default function GlassSidebar({
+  tab, goToTab, setOpenLesson, setLessonsLevel, lang = "tr", t, favsCount = 0, streakCount = 0,
+  onLogout, min, setMin, night, setNight,
+}) {
+  const g = GS_T[lang] || GS_T.en;
+  const [q, setQ] = useState("");
+  const [lvOpen, setLvOpen] = useState(false);
+  const searchRef = useRef(null);
+
+  const userName = useMemo(() => {
+    try { return JSON.parse(localStorage.getItem("ob_data") || "{}").name || "Suri"; } catch { return "Suri"; }
+  }, []);
+
+  // ⌘K / Ctrl+K opens the sidebar and focuses the search field
+  useEffect(() => {
+    const on = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault(); setMin(false);
+        setTimeout(() => searchRef.current && searchRef.current.focus(), 60);
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [setMin]);
+
+  const go = (k) => { goToTab(k); setOpenLesson(null); };
+  const main = [
+    { k: "home", label: t("nav_home"), Icon: HomeIcon },
+    { k: "levels", label: t("nav_levels"), Icon: Library, sub: true },
+    { k: "favs", label: t("nav_favs"), Icon: Heart, badge: favsCount || null },
+    { k: "spiel", label: t("nav_spiel"), Icon: Gamepad2 },
+  ];
+  const more = [
+    { k: "talk", label: t("nav_talk"), Icon: MessageCircle },
+    { k: "compare", label: t("nav_compare"), Icon: SlidersHorizontal },
+    { k: "lid", label: t("nav_lid"), Icon: Globe },
+    { k: "docs", label: g.docs, Icon: ScanText },
+    { k: "profile", label: t("nav_profile"), Icon: User },
+  ];
+  const needle = q.trim().toLowerCase();
+  const match = (it) => !needle || it.label.toLowerCase().includes(needle);
+  const fMain = main.filter(match), fMore = more.filter(match);
+  const isActive = (k) => tab === k || (k === "levels" && tab === "lessons");
+
+  const Item = ({ it }) => (
+    <div>
+      <button type="button" className="gs-item" data-tip={it.badge ? `${it.label} · ${it.badge}` : it.label}
+        aria-current={isActive(it.k) ? "page" : undefined}
+        onClick={() => { if (it.sub && !min) setLvOpen((o) => !o); go(it.k); }}>
+        <it.Icon size={19} strokeWidth={1.9} />
+        <span className="gs-label">{it.label}</span>
+        {it.badge ? <span className="gs-badge">{it.badge}</span> : null}
+        {it.sub ? (
+          <span className="gs-caret" onClick={(e) => { e.stopPropagation(); setLvOpen((o) => !o); }} aria-label="levels">
+            <ChevronDown size={15} style={{ transform: lvOpen ? "rotate(180deg)" : "none", transition: "transform .25s" }} />
+          </span>
+        ) : null}
+        {!it.badge && it.k === "home" && isActive("home") ? <span className="gs-dot" /> : null}
+      </button>
+      {it.sub && lvOpen && !min ? (
+        <div className="gs-sub">
+          {LEVEL_IDS.map((id, i) => (
+            <button key={id} type="button" className="gs-subitem"
+              onClick={() => { setLessonsLevel(id); setOpenLesson(null); goToTab("lessons"); }}>
+              <i className={`gs-lv gs-lv${i}`} />{id}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <aside className="gs" data-min={min ? "1" : "0"} aria-label="Navigation">
+      <div className="gs-head">
+        <img src="/fuxi-mascot.png" alt="SURI" className="gs-logo" />
+        <div className="gs-brand"><b>SURI</b><small>{t("app_name")}</small></div>
+        <button type="button" className="gs-toggle" data-tip={min ? g.expand : g.collapse}
+          onClick={() => setMin(!min)} aria-label={min ? g.expand : g.collapse}>
+          {min ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+        </button>
+      </div>
+
+      {min ? (
+        <button type="button" className="gs-item gs-searchbtn" data-tip={g.search}
+          onClick={() => { setMin(false); setTimeout(() => searchRef.current && searchRef.current.focus(), 80); }}>
+          <Search size={18} strokeWidth={1.9} />
+        </button>
+      ) : (
+        <label className="gs-search">
+          <Search size={16} strokeWidth={2} />
+          <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={g.search} />
+          <kbd>⌘K</kbd>
+        </label>
+      )}
+
+      <nav className="gs-nav">
+        {fMain.length > 0 && <div className="gs-sec">{g.main}</div>}
+        {fMain.map((it) => <Item key={it.k} it={it} />)}
+        {fMore.length > 0 && <div className="gs-sec">{g.more}</div>}
+        {fMore.map((it) => <Item key={it.k} it={it} />)}
+        {fMain.length + fMore.length === 0 && <div className="gs-empty">{g.none}</div>}
+      </nav>
+
+      <div className="gs-foot">
+        <button type="button" className="gs-item gs-night" data-tip={g.night} onClick={() => setNight(!night)} role="switch" aria-checked={night}>
+          {night ? <Moon size={19} strokeWidth={1.9} /> : <Sun size={19} strokeWidth={1.9} />}
+          <span className="gs-label">{g.night}</span>
+          <span className="gs-switch" data-on={night ? "1" : "0"}><i /></span>
+        </button>
+        <div className="gs-user">
+          <button type="button" className="gs-usermain" data-tip={userName} onClick={() => go("profile")}>
+            <span className="gs-avatar">{(userName[0] || "S").toUpperCase()}<i /></span>
+            <span className="gs-uinfo">
+              <b>{userName}</b>
+              <small>{streakCount > 0 ? <><Flame size={12} /> {streakCount} {g.day}</> : <><Layers size={12} /> Suri</>}</small>
+            </span>
+          </button>
+          <button type="button" className="gs-logout" data-tip={t("logout")} onClick={onLogout} aria-label={t("logout")}>
+            <LogOut size={16} strokeWidth={2} />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}

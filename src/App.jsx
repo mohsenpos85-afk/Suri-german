@@ -12,6 +12,7 @@ import {
   ChevronDown, Gamepad2, User, Menu, ScanText, Flame
 } from "lucide-react";
 import DocAssistant from "./DocAssistant.jsx";
+import GlassSidebar from "./GlassSidebar.jsx";
 import { SB_EXTRA } from "./data/sprachbausteine.js";
 import { KU_DIALECTS, KU_DIALECT_UI, KU_DIALECT_OB, kuDialect } from "./data/kuDialects.js";
 import WordOfDay from "./wotd.jsx";
@@ -2465,7 +2466,7 @@ function GlobalBackButton({ lang }) {
   if (!canBack || modal) return null; // menü/pencere açıkken kendi kapatma kontrolü var
   const label = BACK_LABEL[lang] || "Back";
   return (
-    <button type="button" aria-label={label} onClick={() => navBack()}
+    <button type="button" className="s-gback" aria-label={label} onClick={() => navBack()}
       style={{
         position:"fixed", top:12, insetInlineStart:12, zIndex: 210,
         display:"flex", alignItems:"center", gap:4, height:40, padding:"0 14px 0 10px",
@@ -2519,6 +2520,16 @@ export default function App() {
     tabRef.current = prev; setTabRaw(prev);
   }, { depth: 0 }, tab);
   const [showMenu, setShowMenu] = useState(false);
+  const [sideMin, setSideMin] = useState(() => { try { return localStorage.getItem("suri_side_min") === "1"; } catch { return false; } });
+  const [glassNight, setGlassNight] = useState(() => { try { return localStorage.getItem("suri_glass_night") !== "0"; } catch { return true; } });
+  useEffect(() => { try { localStorage.setItem("suri_side_min", sideMin ? "1" : "0"); } catch { /* storage unavailable */ } }, [sideMin]);
+  useEffect(() => { try { localStorage.setItem("suri_glass_night", glassNight ? "1" : "0"); } catch { /* storage unavailable */ } }, [glassNight]);
+  useEffect(() => {
+    if (intro || onboarding || !appLoaded) return;
+    const el = document.documentElement;
+    el.setAttribute("data-glass", glassNight ? "night" : "day");
+    return () => el.removeAttribute("data-glass");
+  }, [glassNight, intro, onboarding, appLoaded]);
   const [showDaily, setShowDaily] = useState(false);
   const [showRadio, setShowRadio] = useState(false);
   useNavLayer(showMenu, () => setShowMenu(false), { depth: 8, modal: true });
@@ -2669,7 +2680,7 @@ export default function App() {
   }
 
   return (
-    <div className="s-app" dir={LANG_DIR[appLang]==="rtl"?"rtl":"ltr"} style={{ minHeight: "100vh", color: C.ink, fontFamily: "'Vazirmatn', sans-serif" }}>
+    <div className="s-app" data-tab={tab} data-side={sideMin ? "min" : "open"} dir={LANG_DIR[appLang]==="rtl"?"rtl":"ltr"} style={{ minHeight: "100vh", color: C.ink, fontFamily: "'Vazirmatn', sans-serif" }}>
       {/* Offline / back-online indicator — shown on every screen */}
       {!isOnline && (
         <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:100000,
@@ -2909,35 +2920,12 @@ export default function App() {
         </div>
       </header>}
 
-      {/* ── Desktop navigation (≥1024px): dark embossed panel on the left ── */}
+      {/* ── Desktop navigation (≥1024px): glass sidebar, collapsible ── */}
       {!intro && !onboarding && (
-        <aside className="s-side" aria-label="Navigation">
-          <div style={{ display:"flex", flexDirection:"column", alignItems:"center", padding:"6px 0 20px" }}>
-            <div style={{ width:84, height:84, borderRadius:"50%", display:"grid", placeItems:"center", background:"linear-gradient(150deg,#E8F0F4,#B9CCD6)",
-              boxShadow:"inset 1px 1px 0 #fff, inset -2px -2px 4px rgba(22,40,58,.25), 0 8px 18px -2px rgba(0,0,0,.45)" }}>
-              <img src="/fuxi-mascot.png" alt="SURI" style={{ width:60, height:60, objectFit:"contain" }} />
-            </div>
-            <div style={{ marginTop:12, fontWeight:900, fontSize:20, letterSpacing:".04em" }}>SURI</div>
-          </div>
-          <nav style={{ flex:1, overflowY:"auto" }}>
-            {[["home","nav_home",HomeIcon],["levels","nav_levels",Library],["favs","nav_favs",Heart],["compare","nav_compare",SlidersHorizontal],["lid","nav_lid",Globe],["spiel","nav_spiel",Gamepad2],["talk","nav_talk",MessageCircle],["profile","nav_profile",User]].map(([k, labelKey, NavIcon]) => (
-              <button key={k} type="button" className="s-side-item" aria-current={tab===k ? "page" : undefined}
-                onClick={() => { goToTab(k); setOpenLesson(null); }}>
-                <NavIcon size={20} strokeWidth={1.9} />
-                <span>{tApp(appLang, labelKey)}</span>
-              </button>
-            ))}
-            <button type="button" className="s-side-item" aria-current={tab==="docs" ? "page" : undefined}
-              onClick={() => { goToTab("docs"); setOpenLesson(null); }}>
-              <ScanText size={20} strokeWidth={1.9} />
-              <span>{({ en:"Document Assistant", tr:"Belge Asistanı", de:"Dokumenten-Assistent" })[appLang] || "Document Assistant"}</span>
-            </button>
-          </nav>
-          <button type="button" className="s-side-item" onClick={handleLogout} style={{ marginBottom:0 }}>
-            <LogOut size={20} strokeWidth={1.9} />
-            <span>{tApp(appLang,"logout")}</span>
-          </button>
-        </aside>
+        <GlassSidebar tab={tab} goToTab={goToTab} setOpenLesson={setOpenLesson} setLessonsLevel={setLessonsLevel}
+          lang={appLang} t={(k) => tApp(appLang, k)} favsCount={Array.isArray(favs) ? favs.length : 0}
+          streakCount={streak.count || 0} onLogout={handleLogout}
+          min={sideMin} setMin={setSideMin} night={glassNight} setNight={setGlassNight} />
       )}
 
       {/* ── Burger drawer ──────────────────────────────────────────── */}

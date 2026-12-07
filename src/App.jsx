@@ -2929,71 +2929,17 @@ export default function App() {
           min={sideMin} setMin={setSideMin} night={glassNight} setNight={setGlassNight} />
       )}
 
-      {/* ── Burger drawer ──────────────────────────────────────────── */}
+      {/* ── Menu drawer (phone / tablet): same glass panel as the desktop sidebar ── */}
       {!intro && !onboarding && showMenu && (
-        <div dir="ltr" style={{ position:"fixed", inset:0, zIndex:200 }}>
-          {/* backdrop */}
+        <div dir="ltr" style={{ position:"fixed", inset:0, zIndex:230 }}>
           <div className="drawer-overlay" onClick={() => setShowMenu(false)}
-            style={{ position:"absolute", inset:0, background:"rgba(0,0,0,.38)", backdropFilter:"blur(2px)" }} />
-          {/* panel */}
-          <div className="drawer-panel"
-            style={{ position:"absolute", top:0, left:0, bottom:0, width:280, background:"var(--surface)",
-              boxShadow:"8px 0 40px rgba(0,0,0,.15)", display:"flex", flexDirection:"column", overflowY:"auto" }}>
-            {/* panel header */}
-            <div style={{ padding:"20px 20px 16px", borderBottom:`1px solid ${C.line}`, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-              <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <img src="/fuxi-mascot.png" alt="SURI" style={{ width:34, height:34, objectFit:"contain", filter:"drop-shadow(0 3px 6px rgba(255,140,0,.35))" }} />
-                <div className="gtext" style={{ fontWeight:800, fontSize:15 }}>SURI</div>
-              </div>
-            </div>
-            {/* nav items */}
-            <nav style={{ padding:"12px 12px", flex:1 }}>
-              {/* Premium feature — Document Assistant */}
-              {(() => {
-                const DA_T = { en:["Document Assistant","Scan, understand & analyse documents"], tr:["Belge Asistanı","Belgeleri tara, anla ve analiz et"], ar:["مساعد المستندات","امسح المستندات وافهمها وحلّلها"], fa:["دستیار اسناد","اسناد را اسکن، درک و تحلیل کنید"], ku:["یاریدەدەری بەڵگەنامە","بەڵگەنامەکان سکان بکە و تێبگە"], es:["Asistente de documentos","Escanea, comprende y analiza documentos"] };
-                const [dt, ds] = DA_T[appLang] || DA_T.en;
-                return (
-                  <button className="drawer-nav-item"
-                    onClick={() => { goToTab("docs"); setOpenLesson(null); setShowMenu(false); }}
-                    style={{ width:"100%", textAlign:"left", display:"flex", alignItems:"center", gap:13,
-                      padding:"12px 14px", borderRadius:14, border:"none", marginBottom:10,
-                      background: tab==="docs" ? "color-mix(in srgb, var(--acc) 10%, transparent)" : "linear-gradient(135deg, color-mix(in srgb, var(--acc) 8%, transparent), rgba(124,107,240,.05))",
-                      cursor:"pointer" }}>
-                    <span style={{ width:38, height:38, borderRadius:11, background:"linear-gradient(135deg,var(--acc-btn),var(--acc))", display:"grid", placeItems:"center", flexShrink:0, boxShadow:"0 4px 12px color-mix(in srgb, var(--acc) 35%, transparent)" }}>
-                      <ScanText size={19} color="#fff" strokeWidth={1.8} />
-                    </span>
-                    <span style={{ minWidth:0 }}>
-                      <span style={{ display:"block", fontWeight:800, fontSize:14.5, color:C.ink }}>{dt}</span>
-                      <span style={{ display:"block", fontSize:12.5, color:C.muted, marginTop:1, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{ds}</span>
-                    </span>
-                  </button>
-                );
-              })()}
-              {[["home","nav_home",HomeIcon,true],["levels","nav_levels",Library,true],["favs","nav_favs",Heart,true],["compare","nav_compare",SlidersHorizontal,false],["lid","nav_lid",Globe,false],["spiel","nav_spiel",Gamepad2,true],["talk","nav_talk",MessageCircle,false],["profile","nav_profile",User,false]].map(([k, labelKey, NavIcon, mobileHide]) => (
-                <button key={k} className={`drawer-nav-item${mobileHide?' mob-drawer-hide':''}`}
-                  onClick={() => { goToTab(k); setOpenLesson(null); setShowMenu(false); }}
-                  style={{ width:"100%", textAlign:"left", display:"flex", alignItems:"center", gap:14,
-                    padding:"13px 16px", borderRadius:12, border:"none",
-                    background: tab===k ? "color-mix(in srgb, var(--acc) 9%, transparent)" : "transparent",
-                    color: tab===k ? "var(--acc)" : C.ink,
-                    fontWeight: tab===k ? 700 : 500, fontSize:15, cursor:"pointer", marginBottom:4 }}>
-                  <NavIcon size={18} color={tab===k ? "var(--acc)" : C.muted} />
-                  {tApp(appLang, labelKey)}
-                  {tab===k && <span style={{ marginLeft:"auto", width:6, height:6, borderRadius:3, background:"var(--acc-btn)" }} />}
-                </button>
-              ))}
-            </nav>
-            {/* footer: logout */}
-            <div style={{ padding:"12px 12px 24px", borderTop:`1px solid ${C.line}` }}>
-              <button onClick={() => { handleLogout(); setShowMenu(false); }} className="drawer-nav-item"
-                style={{ width:"100%", textAlign:"left", display:"flex", alignItems:"center", gap:14,
-                  padding:"13px 16px", borderRadius:12, border:"none", background:"transparent",
-                  color:"#C93A3F", fontWeight:600, fontSize:15, cursor:"pointer" }}>
-                <LogOut size={18} color="#E5484D" />
-                {tApp(appLang,"logout")}
-              </button>
-            </div>
-          </div>
+            style={{ position:"absolute", inset:0, background:"rgba(4,8,3,.62)", backdropFilter:"blur(6px)", WebkitBackdropFilter:"blur(6px)" }} />
+          <GlassSidebar drawer onClose={() => setShowMenu(false)} rtl={LANG_DIR[appLang]==="rtl"}
+            tab={tab} goToTab={goToTab} setOpenLesson={setOpenLesson}
+            setLessonsLevel={(id) => { setLessonsLevel(id); setLessonsKey((k) => k + 1); }}
+            lang={appLang} t={(k) => tApp(appLang, k)} favsCount={Array.isArray(favs) ? favs.length : 0}
+            streakCount={streak.count || 0} onLogout={handleLogout}
+            min={false} setMin={() => {}} night={glassNight} setNight={setGlassNight} />
         </div>
       )}
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
@@ -3045,18 +2991,14 @@ export default function App() {
 
       {/* ── Mobile Bottom Nav (telefon only) ─────────────────────────── */}
       {!intro && !onboarding && (
-        <nav className="mob-bottom-nav" style={{
+        <nav className="mob-bottom-nav gs-bottom" style={{
           position:'fixed',
           bottom:'max(14px, calc(env(safe-area-inset-bottom) + 8px))',
           left:14, right:14,
           zIndex:120,
-          background:'linear-gradient(170deg,#2C4A60 0%,#21394D 55%,#1B3042 100%)',
-          border:'none',
-          borderRadius:30,
-          boxShadow:'var(--sh-dark)',
-          height:60,
+          height:62,
           alignItems:'center', justifyContent:'space-around',
-          padding:'0 4px',
+          padding:'0 6px',
         }}>
           {[
             { key:'home',    icon:HomeIcon,  labelKey:'nav_home'    },
@@ -3065,22 +3007,13 @@ export default function App() {
             { key:'favs',    icon:Heart,     labelKey:'nav_favs'    },
             { key:'spiel',   icon:Gamepad2,  labelKey:'nav_spiel'   },
           ].map(({key, icon:Icon, labelKey})=>{
-            const active = key!=='__menu' && tab===key;
+            const active = key!=='__menu' && (tab===key || (key==='levels' && tab==='lessons'));
             return (
-              <button key={key}
-                onClick={()=> key==='__menu' ? setShowMenu(true) : goToTab(key)}
-                style={{
-                  flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
-                  gap:3, border:'none', cursor:'pointer', padding:'6px 0', borderRadius:18,
-                  background: active ? 'linear-gradient(150deg,#F1F6F8,#CFDDE4)' : 'transparent',
-                  boxShadow: active ? 'inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(22,40,58,.12), 0 6px 12px -2px rgba(0,0,0,.4)' : 'none',
-                  color: active ? '#21394D' : 'rgba(232,240,244,.78)', position:'relative',
-                  transition:'background .2s ease',
-                }}>
-                <Icon size={21} strokeWidth={active?2.2:1.7} color={active?'#21394D':'rgba(232,240,244,.78)'} fill={active&&key==='favs'?'#21394D':'none'} />
-                <span style={{ fontSize:12.5, fontWeight:active?700:400, letterSpacing:'.01em', marginTop:1 }}>
-                  {tApp(appLang, labelKey)}
-                </span>
+              <button key={key} type="button" className="gs-bitem" aria-current={active ? "page" : undefined}
+                onClick={()=> key==='__menu' ? setShowMenu(true) : goToTab(key)}>
+                <Icon size={21} strokeWidth={active?2.2:1.8} fill={active&&key==='favs'?'currentColor':'none'} />
+                <span>{tApp(appLang, labelKey)}</span>
+                {key==='favs' && favs.length > 0 ? <em className="gs-bbadge">{favs.length}</em> : null}
               </button>
             );
           })}

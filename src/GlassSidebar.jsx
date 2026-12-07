@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
   Home as HomeIcon, Library, Heart, Globe, Gamepad2, MessageCircle, User, SlidersHorizontal,
-  ScanText, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers,
+  ScanText, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers, X,
 } from "lucide-react";
 import "./glass.css";
 
@@ -20,8 +20,9 @@ const LEVEL_IDS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 // quick search, night-mode switch and a user card.
 export default function GlassSidebar({
   tab, goToTab, setOpenLesson, setLessonsLevel, lang = "tr", t, favsCount = 0, streakCount = 0,
-  onLogout, min, setMin, night, setNight,
+  onLogout, min: minProp, setMin, night, setNight, drawer = false, onClose, rtl = false,
 }) {
+  const min = drawer ? false : minProp;
   const g = GS_T[lang] || GS_T.en;
   const [q, setQ] = useState("");
   const [lvOpen, setLvOpen] = useState(false);
@@ -33,6 +34,7 @@ export default function GlassSidebar({
 
   // ⌘K / Ctrl+K opens the sidebar and focuses the search field
   useEffect(() => {
+    if (drawer) return undefined;
     const on = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault(); setMin(false);
@@ -41,9 +43,10 @@ export default function GlassSidebar({
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [setMin]);
+  }, [setMin, drawer]);
 
-  const go = (k) => { goToTab(k); setOpenLesson(null); };
+  const done = () => { if (drawer && onClose) onClose(); };
+  const go = (k) => { goToTab(k); setOpenLesson(null); done(); };
   const main = [
     { k: "home", label: t("nav_home"), Icon: HomeIcon },
     { k: "levels", label: t("nav_levels"), Icon: Library, sub: true },
@@ -62,26 +65,32 @@ export default function GlassSidebar({
   const fMain = main.filter(match), fMore = more.filter(match);
   const isActive = (k) => tab === k || (k === "levels" && tab === "lessons");
 
-  const Item = ({ it }) => (
-    <div>
-      <button type="button" className="gs-item" data-tip={it.badge ? `${it.label} · ${it.badge}` : it.label}
-        aria-current={isActive(it.k) ? "page" : undefined}
-        onClick={() => { if (it.sub && !min) setLvOpen((o) => !o); go(it.k); }}>
-        <it.Icon size={19} strokeWidth={1.9} />
-        <span className="gs-label">{it.label}</span>
-        {it.badge ? <span className="gs-badge">{it.badge}</span> : null}
+  const renderItem = (it) => (
+    <div key={it.k}>
+      <div className="gs-row">
+        <button type="button" className="gs-item" data-tip={it.badge ? `${it.label} · ${it.badge}` : it.label}
+          aria-current={isActive(it.k) ? "page" : undefined}
+          onClick={() => {
+            if (it.sub && drawer) { setLvOpen((o) => !o); return; } // phone: just open the level list
+            if (it.sub && !min) setLvOpen(true);
+            go(it.k);
+          }}>
+          <it.Icon size={19} strokeWidth={1.9} />
+          <span className="gs-label">{it.label}</span>
+          {it.badge ? <span className="gs-badge">{it.badge}</span> : null}
+          {!it.badge && it.k === "home" && isActive("home") ? <span className="gs-dot" /> : null}
+        </button>
         {it.sub ? (
-          <span className="gs-caret" onClick={(e) => { e.stopPropagation(); setLvOpen((o) => !o); }} aria-label="levels">
+          <button type="button" className="gs-caret" aria-label={it.label} aria-expanded={lvOpen} onClick={() => setLvOpen((o) => !o)}>
             <ChevronDown size={15} style={{ transform: lvOpen ? "rotate(180deg)" : "none", transition: "transform .25s" }} />
-          </span>
+          </button>
         ) : null}
-        {!it.badge && it.k === "home" && isActive("home") ? <span className="gs-dot" /> : null}
-      </button>
+      </div>
       {it.sub && lvOpen && !min ? (
         <div className="gs-sub">
           {LEVEL_IDS.map((id, i) => (
             <button key={id} type="button" className="gs-subitem"
-              onClick={() => { setLessonsLevel(id); setOpenLesson(null); goToTab("lessons"); }}>
+              onClick={() => { setLessonsLevel(id); setOpenLesson(null); goToTab("lessons"); done(); }}>
               <i className={`gs-lv gs-lv${i}`} />{id}
             </button>
           ))}
@@ -91,14 +100,18 @@ export default function GlassSidebar({
   );
 
   return (
-    <aside className="gs" data-min={min ? "1" : "0"} aria-label="Navigation">
+    <aside className={`gs ${drawer ? "gs-drawer" : "gs-desk"}`} dir={rtl ? "rtl" : "ltr"} data-min={min ? "1" : "0"} aria-label="Navigation">
       <div className="gs-head">
         <img src="/fuxi-mascot.png" alt="SURI" className="gs-logo" />
         <div className="gs-brand"><b>SURI</b><small>{t("app_name")}</small></div>
-        <button type="button" className="gs-toggle" data-tip={min ? g.expand : g.collapse}
-          onClick={() => setMin(!min)} aria-label={min ? g.expand : g.collapse}>
-          {min ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
-        </button>
+        {drawer ? (
+          <button type="button" className="gs-toggle" onClick={onClose} aria-label="Close"><X size={17} /></button>
+        ) : (
+          <button type="button" className="gs-toggle" data-tip={min ? g.expand : g.collapse}
+            onClick={() => setMin(!min)} aria-label={min ? g.expand : g.collapse}>
+            {min ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          </button>
+        )}
       </div>
 
       {min ? (
@@ -116,18 +129,18 @@ export default function GlassSidebar({
 
       <nav className="gs-nav">
         {fMain.length > 0 && <div className="gs-sec">{g.main}</div>}
-        {fMain.map((it) => <Item key={it.k} it={it} />)}
+        {fMain.map(renderItem)}
         {fMore.length > 0 && <div className="gs-sec">{g.more}</div>}
-        {fMore.map((it) => <Item key={it.k} it={it} />)}
+        {fMore.map(renderItem)}
         {fMain.length + fMore.length === 0 && <div className="gs-empty">{g.none}</div>}
       </nav>
 
       <div className="gs-foot">
-        <button type="button" className="gs-item gs-night" data-tip={g.night} onClick={() => setNight(!night)} role="switch" aria-checked={night}>
+        {!drawer && <button type="button" className="gs-item gs-night" data-tip={g.night} onClick={() => setNight(!night)} role="switch" aria-checked={night}>
           {night ? <Moon size={19} strokeWidth={1.9} /> : <Sun size={19} strokeWidth={1.9} />}
           <span className="gs-label">{g.night}</span>
           <span className="gs-switch" data-on={night ? "1" : "0"}><i /></span>
-        </button>
+        </button>}
         <div className="gs-user">
           <button type="button" className="gs-usermain" data-tip={userName} onClick={() => go("profile")}>
             <span className="gs-avatar">{(userName[0] || "S").toUpperCase()}<i /></span>
@@ -136,7 +149,7 @@ export default function GlassSidebar({
               <small>{streakCount > 0 ? <><Flame size={12} /> {streakCount} {g.day}</> : <><Layers size={12} /> Suri</>}</small>
             </span>
           </button>
-          <button type="button" className="gs-logout" data-tip={t("logout")} onClick={onLogout} aria-label={t("logout")}>
+          <button type="button" className="gs-logout" data-tip={t("logout")} onClick={() => { onLogout(); done(); }} aria-label={t("logout")}>
             <LogOut size={16} strokeWidth={2} />
           </button>
         </div>

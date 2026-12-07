@@ -10092,7 +10092,9 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
   const [masalDictEntry, setMasalDictEntry] = useState(null); // masal reader: tapped-word dictionary popup
   const [dialogDictEntry, setDialogDictEntry] = useState(null); // dialog reader: tapped umgangssprachlich word popup
   useEffect(() => { setDialogDictEntry(null); }, [mode, level, openDialogId]);
-  useNavLayer(!!level, () => setLevel(null), { depth: 1 });
+  // A level opened from the level list / sidebar (startLevel) is not a sub-page of this tab:
+  // one Back goes straight to the previous screen instead of showing Lessons' own level list first.
+  useNavLayer(!!level && !(startLevel && level === startLevel), () => setLevel(null), { depth: 1 });
   
   useNavLayer(!!mode, () => setMode(null), { depth: 2 });
   useNavLayer(!!examType, () => setExamType(null), { depth: 3 });

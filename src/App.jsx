@@ -3902,15 +3902,15 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
         {/* ── main body ── */}
         <div style={{
-          background:"linear-gradient(135deg, color-mix(in srgb, var(--nav) 70%, #000) 0%, var(--nav) 45%, var(--hero) 100%)",
-          padding:"18px 20px 20px", color:"#fff", position:"relative", overflow:"hidden",
+          background:"linear-gradient(135deg, color-mix(in srgb, var(--hero) 80%, #fff) 0%, var(--hero) 55%, color-mix(in srgb, var(--hero) 85%, #6E8F52) 100%)",
+          padding:"18px 20px 20px", color:"var(--on30)", position:"relative", overflow:"hidden",
         }}>
           {/* watermark "DEUTSCH" */}
           <div style={{
             position:"absolute", top:"50%", left:"50%",
             transform:"translate(-50%,-50%)",
             fontSize:72, fontWeight:900, letterSpacing:".18em",
-            color:"rgba(255,255,255,.03)", whiteSpace:"nowrap",
+            color:"rgba(31,42,26,.035)", whiteSpace:"nowrap",
             pointerEvents:"none", userSelect:"none", fontFamily:"system-ui",
           }}>DEUTSCH</div>
 
@@ -3926,8 +3926,8 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
               <div style={{ marginBottom:10 }}>
                 <div style={{
                   fontSize:36, fontWeight:900, letterSpacing:".22em",
-                  color:"#fff",
-                  textShadow:"0 0 32px rgba(255,255,255,.62), 0 2px 0 rgba(0,0,0,.4)",
+                  color:"var(--on30)",
+                  textShadow:"0 0 24px rgba(255,255,255,.6)",
                   lineHeight:1, fontFamily:"system-ui,sans-serif",
                   display:"inline-flex", alignItems:"center", gap:10,
                 }}>
@@ -3938,7 +3938,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
               {/* main title + CEFR below */}
               <div style={{ marginBottom:12 }}>
-                <div style={{ fontSize:22, fontWeight:900, lineHeight:1.15, letterSpacing:"-.02em", color:"#fff" }}>
+                <div style={{ fontSize:22, fontWeight:900, lineHeight:1.15, letterSpacing:"-.02em", color:"var(--on30)" }}>
                   {tApp(lang,"home_title")}
                 </div>
                 <div style={{ marginTop:7 }}>

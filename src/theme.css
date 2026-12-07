@@ -5,24 +5,25 @@
    Light always comes from the top-left.
    ─────────────────────────────────────────────────────────────────────────── */
 :root {
-  /* App palette (always, every level): Almond milk 60 · Aubergine lacquer 30 · Lime shock 10 */
-  --page: #E9DDC8;            /* almond milk ground */
-  --panel: #F2E9D8;           /* light panels */
-  --nav: #2B1231;             /* aubergine navigation */
-  --hero: #3E1C45;            /* aubergine hero panel */
-  --ink: #27122D;             /* text on light surfaces */
-  --muted: #5B4561;
-  --ice: #F8EFF9;             /* text on dark surfaces */
-  --line: rgba(46, 18, 51, .16);
+  /* App palette (always, every level): Almond milk 60 · Sage 30 · Lime shock 10 */
+  --page: #EADFCB;            /* almond milk ground */
+  --panel: #F3EADA;           /* light panels */
+  --nav: #1F2C1B;             /* deep forest, only for dark glass chrome (night mode) */
+  --hero: #B9CC9E;            /* sage: the 30 % surfaces */
+  --on30: #1F2A1A;            /* text on sage surfaces */
+  --ink: #1F2A1A;             /* text on light surfaces */
+  --muted: #55604A;
+  --ice: #F2F8EA;             /* text on dark surfaces */
+  --line: rgba(31, 42, 26, .16);
 
   /* accent: lime shock */
   --acc: #C8F31D; --acc-lt: #F0FBC1; --acc-dk: #5C7A00;
 
   --surface: linear-gradient(150deg, #F7F0E1 0%, #EFE4CF 55%, #E9DDC7 100%);
   --surface-hi: linear-gradient(150deg, #FCF8EE 0%, #F2E8D4 100%);
-  --surface-dark: linear-gradient(160deg, #55295E 0%, #3E1C45 55%, #2F1336 100%);
+  --surface-dark: linear-gradient(160deg, #C9DAB0 0%, #B9CC9E 55%, #A9BF8E 100%);
   --acc-tx: color-mix(in srgb, var(--acc-dk) 78%, #0D1B28);
-  --acc-btn: #5B2A68; --acc-tile: #587300; --cta-tx: #2B1231; --cta-bg-end: #A9D100;
+  --acc-btn: #3F5F2A; --acc-tile: #C8F31D; --cta-tx: #1F2A1A; --cta-bg-end: #A9D100;
 
   /* light top-left, shade bottom-right, tight contact shadow + wide soft one */
   --edge: inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(22,40,58,.10);
@@ -353,7 +354,7 @@ html { color-scheme: only light; }
 /* ── Home dashboard: every section is a raised, coloured tile (soft-3D) ───── */
 .s-dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .s-dt {
-  --tc: #659DB8; position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px; border: none; border-radius: 26px; overflow: hidden; color: #fff;
+  --tc: #659DB8; position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px; border: none; border-radius: 26px; overflow: hidden; color: var(--on30);
   background: linear-gradient(150deg, color-mix(in srgb, var(--tc) 74%, #fff) 0%, var(--tc) 52%, color-mix(in srgb, var(--tc) 70%, #0b1a24) 100%);
   box-shadow: 0 16px 28px -12px color-mix(in srgb, var(--tc) 75%, #0b1a24), inset 1px 1px 0 rgba(255,255,255,.4), inset -2px -3px 7px rgba(0,0,0,.16);
   transition: transform .18s ease, box-shadow .18s ease;
@@ -364,38 +365,38 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
 .s-dt-span { grid-column: 1 / -1; }
 .s-dt-span2 { grid-column: 1 / -1; }
 .s-dt-span, .s-dt-span2 { min-height: 150px; justify-content: center; }
-.s-dt-teal   { --tc: var(--hero); }                                              /* 30 % dark surface */
-.s-dt-purple { --tc: color-mix(in srgb, var(--hero) 62%, var(--nav)); }            /* 30 % deeper */
+.s-dt-teal   { --tc: var(--hero); }                                              /* 30 % sage surface */
+.s-dt-purple { --tc: color-mix(in srgb, var(--hero) 80%, #fff); }                  /* 30 % lighter sage */
 .s-dt-rose   { --tc: var(--acc-tile, var(--acc-btn)); }                            /* 10 % accent tile */
-.s-dt-amber  { --tc: color-mix(in srgb, var(--hero) 58%, var(--page)); }           /* mid tone */
-.s-dt-green  { --tc: var(--nav); }
+.s-dt-amber  { --tc: color-mix(in srgb, var(--hero) 55%, var(--page)); }           /* sage + almond */
+.s-dt-green  { --tc: color-mix(in srgb, var(--hero) 85%, #6E8F52); }               /* deeper sage */
 .s-dt-frost  { color: var(--ink); background: linear-gradient(150deg, rgba(255,255,255,.95), rgba(205,222,232,.8)); border: 1px solid rgba(255,255,255,.9);
   box-shadow: 0 16px 28px -14px rgba(22,40,58,.4), inset 1px 1px 0 #fff, inset -2px -3px 7px rgba(90,120,140,.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .s-dt-frost::after { display: none; }
 .s-dt-head { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
-.s-dt-ic { display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 13px; background: rgba(255,255,255,.24);
+.s-dt-ic { display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 13px; background: rgba(255,255,255,.5);
   box-shadow: inset 1px 1px 0 rgba(255,255,255,.5), inset -1px -2px 3px rgba(0,0,0,.18), 0 3px 6px rgba(0,0,0,.14); }
 .s-dt-t { font-size: 13.5px; font-weight: 800; letter-spacing: .01em; position: relative; z-index: 1; }
 .s-dt-s { font-size: 12px; font-weight: 600; opacity: .85; position: relative; z-index: 1; }
 .s-dt-big { font-size: 40px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; margin-top: 6px; text-shadow: 0 2px 6px rgba(0,0,0,.18); position: relative; z-index: 1; }
 .s-dt-bar { height: 7px; border-radius: 99px; background: rgba(0,0,0,.18); overflow: hidden; margin-top: 8px; box-shadow: inset 0 1px 2px rgba(0,0,0,.2); position: relative; z-index: 1; }
-.s-dt-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fff, rgba(255,255,255,.7)); }
+.s-dt-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--on30), color-mix(in srgb, var(--on30) 70%, transparent)); }
 .s-dt-pill { align-self: flex-start; margin-top: auto; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #fff; background: #16283A; box-shadow: 0 6px 12px -4px rgba(0,0,0,.4); position: relative; z-index: 1; }
 .s-dt-steps { display: flex; gap: 5px; }
 .s-dt-steps span { flex: 1; height: 7px; border-radius: 99px; background: rgba(0,0,0,.18); box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
-.s-dt-steps span.on { background: #fff; box-shadow: none; }
+.s-dt-steps span.on { background: var(--on30); box-shadow: none; }
 .s-dt-go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #16283A; color: #fff; box-shadow: 0 6px 14px -4px rgba(0,0,0,.45); flex-shrink: 0; }
 .s-dt .s-cta { background: #16283A; color: #fff; }
 .s-dt-frost .s-radio-chip { background: rgba(255,255,255,.8); }
 
 /* word-of-the-day card inside a coloured tile */
-.s-dt.s-wotd-card { padding: 14px; cursor: default; color: #fff; }
-.s-dt.s-wotd-card .s-wotd-label, .s-dt.s-wotd-card .s-wotd-tr { color: #fff; }
-.s-dt.s-wotd-card .s-wotd-ex, .s-dt.s-wotd-card .s-wotd-more { color: rgba(255,255,255,.85); }
+.s-dt.s-wotd-card { padding: 14px; cursor: default; color: var(--on30); }
+.s-dt.s-wotd-card .s-wotd-label, .s-dt.s-wotd-card .s-wotd-tr { color: var(--on30); }
+.s-dt.s-wotd-card .s-wotd-ex, .s-dt.s-wotd-card .s-wotd-more { color: color-mix(in srgb, var(--on30) 80%, transparent); }
 .s-dt.s-wotd-card .s-wotd-ic { background: rgba(255,255,255,.24); box-shadow: inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -2px 3px rgba(0,0,0,.16); }
-.s-dt.s-wotd-card .s-wotd-ic svg { color: #fff; }
-.s-dt.s-wotd-card .s-wotd-plate { background: rgba(255,255,255,.24); color: #fff; box-shadow: inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -2px 3px rgba(0,0,0,.16); }
-.s-dt.s-wotd-card .s-wotd-lv { background: rgba(255,255,255,.28) !important; color: #fff !important; }
+.s-dt.s-wotd-card .s-wotd-ic svg { color: var(--on30); }
+.s-dt.s-wotd-card .s-wotd-plate { background: rgba(255,255,255,.5); color: var(--on30); box-shadow: inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -2px 3px rgba(0,0,0,.16); }
+.s-dt.s-wotd-card .s-wotd-lv { background: rgba(255,255,255,.55) !important; color: var(--on30) !important; }
 .s-dt > * { position: relative; z-index: 1; }
 .s-dt .s-hex { max-width: 210px; }
 

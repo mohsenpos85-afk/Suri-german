@@ -231,28 +231,31 @@ html[data-glass="day"] .gs {
 
 /* ── phone day mode: light frosted glass (night = the dark neon above) ── */
 html[data-glass="day"] .gs-drawer {
-  color: #12301d;
-  background: radial-gradient(120% 55% at 0% 100%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 62%), linear-gradient(165deg, rgba(246,252,238,.94), rgba(222,236,226,.95));
+  color: #1F2A1A;
+  background: radial-gradient(120% 55% at 0% 100%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 62%), linear-gradient(165deg, rgba(247,242,228,.95), rgba(225,232,205,.96));
   border-color: rgba(255,255,255,.7); box-shadow: 20px 0 60px -10px rgba(0,0,0,.35), inset 1px 1px 0 #fff;
 }
-html[data-glass="day"] .gs-drawer .gs-brand small, html[data-glass="day"] .gs-drawer .gs-sec, html[data-glass="day"] .gs-drawer .gs-empty { color: rgba(18,48,29,.55); }
-html[data-glass="day"] .gs-drawer .gs-item { color: rgba(18,48,29,.85); }
-html[data-glass="day"] .gs-drawer .gs-item:hover, html[data-glass="day"] .gs-drawer .gs-item[aria-current="page"] { background: rgba(18,48,29,.09); color: #0b2415; border-color: rgba(18,48,29,.14); }
-html[data-glass="day"] .gs-drawer .gs-search { background: rgba(18,48,29,.07); border-color: rgba(18,48,29,.14); color: rgba(18,48,29,.7); }
-html[data-glass="day"] .gs-drawer .gs-search input { color: #0b2415; }
-html[data-glass="day"] .gs-drawer .gs-search input::placeholder { color: rgba(18,48,29,.5); }
-html[data-glass="day"] .gs-drawer .gs-foot { border-top-color: rgba(18,48,29,.14); }
-html[data-glass="day"] .gs-drawer .gs-switch { background: rgba(18,48,29,.25); }
-html[data-glass="day"] .gs-drawer .gs-uinfo, html[data-glass="day"] .gs-drawer .gs-uinfo b, html[data-glass="day"] .gs-drawer .gs-logout { color: #0b2415; }
-html[data-glass="day"] .gs-drawer .gs-toggle { background: #12301d; color: #fff; }
+html[data-glass="day"] .gs-drawer .gs-brand small, html[data-glass="day"] .gs-drawer .gs-sec, html[data-glass="day"] .gs-drawer .gs-empty { color: rgba(31,42,26,.55); }
+html[data-glass="day"] .gs-drawer .gs-item { color: rgba(31,42,26,.85); }
+html[data-glass="day"] .gs-drawer .gs-item:hover, html[data-glass="day"] .gs-drawer .gs-item[aria-current="page"] { background: rgba(31,42,26,.09); color: #1F2A1A; border-color: rgba(31,42,26,.14); }
+html[data-glass="day"] .gs-drawer .gs-search { background: rgba(31,42,26,.07); border-color: rgba(31,42,26,.14); color: rgba(31,42,26,.7); }
+html[data-glass="day"] .gs-drawer .gs-search input { color: #1F2A1A; }
+html[data-glass="day"] .gs-drawer .gs-search input::placeholder { color: rgba(31,42,26,.5); }
+html[data-glass="day"] .gs-drawer .gs-foot { border-top-color: rgba(31,42,26,.14); }
+html[data-glass="day"] .gs-drawer .gs-switch { background: rgba(31,42,26,.25); }
+html[data-glass="day"] .gs-drawer .gs-uinfo, html[data-glass="day"] .gs-drawer .gs-uinfo b, html[data-glass="day"] .gs-drawer .gs-logout { color: #1F2A1A; }
+html[data-glass="day"] .gs-drawer .gs-toggle { background: #1F2A1A; color: #fff; }
 html[data-glass="day"] .gs-bottom {
-  color: #12301d; background: linear-gradient(165deg, rgba(250,254,244,.9), rgba(226,240,230,.92)); border-color: rgba(255,255,255,.8);
+  color: #1F2A1A; background: linear-gradient(165deg, rgba(250,246,234,.92), rgba(228,235,210,.94)); border-color: rgba(255,255,255,.8);
   box-shadow: inset 1px 1px 0 #fff, 0 18px 40px -14px rgba(0,0,0,.35);
 }
-html[data-glass="day"] .gs-bitem { color: rgba(18,48,29,.68); }
-html[data-glass="day"] .gs-bitem[aria-current="page"] { color: #0b2415; background: rgba(18,48,29,.1); border-color: rgba(18,48,29,.18); box-shadow: none; }
+html[data-glass="day"] .gs-bitem { color: rgba(31,42,26,.68); }
+html[data-glass="day"] .gs-bitem[aria-current="page"] { color: #1F2A1A; background: rgba(31,42,26,.1); border-color: rgba(31,42,26,.18); box-shadow: none; }
 html[data-glass="day"] .gs-bitem[aria-current="page"] svg { color: var(--acc-dk); filter: none; }
 @media (min-width: 1024px) { .gs-bottom, html[data-glass="day"] .gs-bottom { display: none !important; } }
 
 /* frosted white tiles keep dark text inside the dark home frame */
 @media (min-width: 1024px) { html[data-glass="night"] .s-app[data-tab="home"] .s-dt-frost, html[data-glass="night"] .s-app[data-tab="home"] .s-dt-frost .s-dt-t, html[data-glass="night"] .s-app[data-tab="home"] .s-radio-home .s-dt-t { color: #27122D !important; } }
+
+/* desktop night: the home sits on dark glass, so sage surfaces become deep forest with white text */
+@media (min-width: 1024px) { html[data-glass="night"] .s-app[data-tab="home"] { --on30: #fff; --hero: #2C4224; } }

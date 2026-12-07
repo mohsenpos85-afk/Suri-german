@@ -2535,6 +2535,7 @@ export default function App() {
   useNavLayer(showMenu, () => setShowMenu(false), { depth: 8, modal: true });
   const [openLesson, setOpenLesson] = useState(null);
   const [lessonsLevel, setLessonsLevel] = useState(null);
+  const [lessonsKey, setLessonsKey] = useState(0); // bumped when a level is picked from the sidebar so Lessons reopens at that level
   const [progress, setProgress] = useState(() => {
     try { return JSON.parse(localStorage.getItem("fuxi_progress") || "{}"); } catch { return {}; }
   });
@@ -2922,7 +2923,7 @@ export default function App() {
 
       {/* ── Desktop navigation (≥1024px): glass sidebar, collapsible ── */}
       {!intro && !onboarding && (
-        <GlassSidebar tab={tab} goToTab={goToTab} setOpenLesson={setOpenLesson} setLessonsLevel={setLessonsLevel}
+        <GlassSidebar tab={tab} goToTab={goToTab} setOpenLesson={setOpenLesson} setLessonsLevel={(id) => { setLessonsLevel(id); setLessonsKey((k) => k + 1); }}
           lang={appLang} t={(k) => tApp(appLang, k)} favsCount={Array.isArray(favs) ? favs.length : 0}
           streakCount={streak.count || 0} onLogout={handleLogout}
           min={sideMin} setMin={setSideMin} night={glassNight} setNight={setGlassNight} />
@@ -2998,7 +2999,7 @@ export default function App() {
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
         {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
-        {tab === "lessons" && <Lessons open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
+        {tab === "lessons" && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "cards" && <Flashcards favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "talk" && <Talk lang={appLang} />}
         {tab === "favs" && <FavPage favs={favs} toggleFav={toggleFav} lang={appLang} />}

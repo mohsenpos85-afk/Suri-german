@@ -33,6 +33,5 @@ export const LEVEL_PALETTE = {
 };
 
 // Re-theme the whole app for one CEFR level (sets <html data-level>).
-export function setThemeLevel(id) {
-  try { if (LEVEL_PALETTE[id]) document.documentElement.dataset.level = id; } catch { /* no DOM */ }
-}
+// Levels no longer re-theme the whole app: only content inside a [data-lv] wrapper uses the level palette.
+export function setThemeLevel() { /* kept for compatibility */ }

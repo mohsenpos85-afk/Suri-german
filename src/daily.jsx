@@ -133,8 +133,8 @@ function LevelRing({ xp, size = 132, t }) {
           strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, shown))} style={{ transition: "stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)", filter: "drop-shadow(0 0 6px rgba(22,40,58,.4))" }} />
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", direction: "ltr" }}>
-        <div style={{ fontSize: size * 0.11, fontWeight: 700, color: MUTED, letterSpacing: ".06em", textTransform: "uppercase" }}>{t.lv}</div>
-        <div style={{ fontSize: size * 0.3, fontWeight: 900, color: INK, lineHeight: 1 }}>{info.lvl}</div>
+        <div style={{ fontSize: size * 0.11, fontWeight: 700, color: "#27122D", opacity: .75, letterSpacing: ".06em", textTransform: "uppercase" }}>{t.lv}</div>
+        <div style={{ fontSize: size * 0.3, fontWeight: 900, color: "#27122D", lineHeight: 1 }}>{info.lvl}</div>
         <div style={{ fontSize: size * 0.1, fontWeight: 700, color: ORANGE, marginTop: 2 }}>{info.cur}/{info.need}</div>
       </div>
     </div>
@@ -267,7 +267,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
   const info = levelInfo(xp);
 
   return (
-    <div role="dialog" aria-label={t.title} style={{ position: "fixed", inset: 0, zIndex: 205, overflowY: "auto", background: "var(--page)", color: "var(--ink)", fontFamily: "'Vazirmatn','Satoshi',system-ui,sans-serif" }}>
+    <div role="dialog" data-lv={level} aria-label={t.title} style={{ position: "fixed", inset: 0, zIndex: 205, overflowY: "auto", background: "var(--page)", color: "var(--ink)", fontFamily: "'Vazirmatn','Satoshi',system-ui,sans-serif" }}>
       {burst && Confetti && <div style={{ position: "fixed", inset: 0, zIndex: 1, pointerEvents: "none" }}><Confetti /></div>}
       <div style={{ maxWidth: 560, margin: "0 auto", padding: "68px 18px 40px", position: "relative" }}>
         {!step ? (

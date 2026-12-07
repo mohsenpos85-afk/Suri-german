@@ -2495,7 +2495,7 @@ export default function App() {
   const [firstJourneyStage, setFirstJourneyStage] = useState(null); // null | "intro" | "reading" | "summary" — auto-start Chapter 1 for brand-new users
   const [firstJourneySummary, setFirstJourneySummary] = useState(null); // { xpEarned, sessionWords }
   const [spielInitialGame, setSpielInitialGame] = useState(null); // deep-link Das Spiel into a specific game (e.g. from the practice CTA)
-  useEffect(() => { setThemeLevel(dailyLevel()); }, []);
+  
   // Splash, sign-in and onboarding stay on a plain white ground; the soft-3D shell starts once the app is entered.
   useEffect(() => {
     try {
@@ -10091,7 +10091,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
   const [dialogDictEntry, setDialogDictEntry] = useState(null); // dialog reader: tapped umgangssprachlich word popup
   useEffect(() => { setDialogDictEntry(null); }, [mode, level, openDialogId]);
   useNavLayer(!!level, () => setLevel(null), { depth: 1 });
-  useEffect(() => { setThemeLevel(level || dailyLevel()); return () => setThemeLevel(dailyLevel()); }, [level]);
+  
   useNavLayer(!!mode, () => setMode(null), { depth: 2 });
   useNavLayer(!!examType, () => setExamType(null), { depth: 3 });
   useNavLayer(!!examLevel, () => setExamLevel(null), { depth: 4 });
@@ -10458,7 +10458,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
   ];
 
   return (
-    <div className="rise">
+    <div className="rise" data-lv={level || undefined}>
       <style>{`
         .lessons-tab:hover:not(.lessons-tab-active) { background: #F5F5F7 !important; }
         .lessons-tab { transition: background .18s, color .18s, box-shadow .18s; }

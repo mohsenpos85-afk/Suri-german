@@ -12106,7 +12106,7 @@ function Talk({ lang = "ku" }) {
                 <div style={{ width:34, height:34, borderRadius:"50%", background:"linear-gradient(135deg,#0ea5e9,#8b5cf6)", display:"grid", placeItems:"center", fontSize:16, flexShrink:0, boxShadow:"0 4px 12px rgba(14,165,233,0.4)" }}>🧑‍🎓</div>
               )}
               <div style={{ maxWidth:"78%" }}>
-                <div style={{ background: m.role==="user" ? "linear-gradient(135deg,#0ea5e9,#8b5cf6)" : "rgba(255,255,255,0.92)", color: m.role==="user" ? "#fff" : C.ink, border: m.role==="user" ? "none" : "1px solid rgba(148,163,184,0.2)", padding:"12px 16px", borderRadius: m.role==="user" ? "18px 4px 18px 18px" : "4px 18px 18px 18px", fontSize:15, lineHeight:1.8, whiteSpace:"pre-wrap", boxShadow: m.role==="user" ? "0 4px 16px rgba(14,165,233,0.35)" : "0 2px 10px rgba(0,0,0,0.05)" }}>
+                <div style={{ background: m.role==="user" ? "linear-gradient(135deg,#0ea5e9,#8b5cf6)" : "rgba(255,255,255,0.92)", color: m.role==="user" ? "#fff" : "#1F2A1A", border: m.role==="user" ? "none" : "1px solid rgba(148,163,184,0.2)", padding:"12px 16px", borderRadius: m.role==="user" ? "18px 4px 18px 18px" : "4px 18px 18px 18px", fontSize:15, lineHeight:1.8, whiteSpace:"pre-wrap", boxShadow: m.role==="user" ? "0 4px 16px rgba(14,165,233,0.35)" : "0 2px 10px rgba(0,0,0,0.05)" }}>
                   {m.text}
                 </div>
               </div>
@@ -12126,7 +12126,7 @@ function Talk({ lang = "ku" }) {
         <div style={{ borderTop:"1px solid rgba(148,163,184,0.2)", padding:14, display:"flex", gap:10 }}>
           <input value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&send()}
             placeholder={lang === "tr" ? "Buraya Almanca yazın… (örn: Ich heiße…)" : lang === "en" ? "Type in German here… (e.g. Ich heiße…)" : lang === "ar" ? "اكتب بالألمانية هنا… (مثال: Ich heiße…)" : lang === "es" ? `Escribe en alemán aquí… (p. ej. Ich heiße…)` : lang === "uk" ? "Пишіть німецькою тут… (напр.: Ich heiße…)" : lang === "fa" ? "اینجا به آلمانی بنویسید… (مثلاً: Ich heiße…)" : "لێرە بە ئەڵمانی بنووسە… (نموونە: Ich heiße…)"}
-            style={{ flex:1, border:"1px solid rgba(148,163,184,0.3)", borderRadius:14, padding:"12px 16px", fontSize:15, outline:"none", background:"rgba(255,255,255,0.9)", color:C.ink, fontFamily:"inherit" }} />
+            style={{ flex:1, border:"1px solid rgba(148,163,184,0.3)", borderRadius:14, padding:"12px 16px", fontSize:15, outline:"none", background:"rgba(255,255,255,0.9)", color:"#1F2A1A", fontFamily:"inherit" }} />
           <button onClick={send} disabled={loading} style={{ background:loading?C.muted:"linear-gradient(135deg,#0ea5e9,#8b5cf6)", color:"#fff", border:"none", padding:"0 22px", borderRadius:14, fontWeight:700, fontSize:18, boxShadow:loading?"none":"0 4px 14px rgba(14,165,233,0.4)" }}>↑</button>
         </div>
       </div>

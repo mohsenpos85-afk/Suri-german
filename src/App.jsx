@@ -3898,7 +3898,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
           <div className="s-dt-head"><span className="s-dt-ic"><TrendingUp size={18} /></span><span className="s-dt-t">{T.pyr}</span></div>
           <div className="s-dt-s">{T.hint}</div>
           <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }} dir="ltr">
-            <LevelPyramid levels={lvs} currentLevelId={curId} selectedLevelId={sel} onSelect={setSel} scale={typeof window !== "undefined" && window.innerWidth < 400 ? 0.46 : 0.52} />
+            <LevelPyramid levels={lvs} currentLevelId={curId} selectedLevelId={sel} onSelect={setSel} scale={typeof window === "undefined" ? 0.52 : window.innerWidth >= 900 ? 0.85 : window.innerWidth < 400 ? 0.46 : 0.52} />
           </div>
         </div>
         <div className="s-dt s-dt-green s-dt-sq">

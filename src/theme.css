@@ -567,3 +567,12 @@ html[data-glass="night"] .s-glassback {
 .lessons-root:has(.s-tb-page) { padding-top: 4px; }
 
 .s-wotd-kind { margin-inline-start: 6px; font-weight: 800; letter-spacing: .01em; }
+
+/* Statistics page: compact summary tiles; 4 across on wide screens */
+.s-stats .s-stat-tile { min-height: 0; padding-block: 14px; }
+.s-stats .s-stat-tile .s-dt-big { font-size: 30px; }
+@media (min-width: 900px) {
+  .s-stats .s-dash { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .s-stats .s-dash .s-dt-amber, .s-stats .s-dash .s-dt-green { grid-column: span 2; min-height: 300px; }
+  .s-stats .s-dash .s-dt-span { grid-column: 1 / -1; min-height: 0; }
+}

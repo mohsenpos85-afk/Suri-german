@@ -565,3 +565,5 @@ html[data-glass="night"] .s-glassback {
    hide every element that neither contains nor lives inside the page. */
 .lessons-root:has(.s-tb-page) *:not(:has(.s-tb-page)):not(.s-tb-page):not(.s-tb-page *):not(style) { display: none !important; }
 .lessons-root:has(.s-tb-page) { padding-top: 4px; }
+
+.s-wotd-kind { margin-inline-start: 6px; font-weight: 800; letter-spacing: .01em; }

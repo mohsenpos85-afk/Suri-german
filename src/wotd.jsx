@@ -4,11 +4,13 @@ import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Volume2, Heart, Shuffle, X, Sparkles, Lightbulb, CheckCircle2, Quote } from "lucide-react";
 import { LESSONS } from "./data/lessons";
+import { WOTD_GEMS } from "./data/wotdGems.js";
 import { LEVEL_PALETTE, A } from "./theme";
 import { useNavLayer } from "./lib/nav";
 import { kuDialect } from "./data/kuDialects.js";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+const GEM_EVERY = 5; // one "gem" (idiom, Nomen-Verb-Verbindung, proverb, elevated word) after every 5 ordinary words
 const PER_LEVEL = 60;
 const DUR = 420; // ms, open/close
 const LS_STATE = "suri_wotd";
@@ -39,8 +41,13 @@ export function wordPool() {
   let s = 20261114;
   const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
-  _pool = out;
-  return out;
+  // curated gems are woven in so the learner meets them early and regularly
+  const gems = WOTD_GEMS.map((g) => ({ ...g, _level: g.level, _kind: g.kind }));
+  const mixed = []; let gi = 0;
+  out.forEach((w, k) => { mixed.push(w); if ((k + 1) % GEM_EVERY === 0 && gi < gems.length) mixed.push(gems[gi++]); });
+  while (gi < gems.length) mixed.push(gems[gi++]);
+  _pool = mixed;
+  return mixed;
 }
 
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -66,6 +73,16 @@ const L = {
     noun: (a, t) => `ناو (${a}). لە بابەتی «${t}» دێت. هەمیشە لەگەڵ هۆداری فێری ببە.`, other: (t) => `لە بابەتی «${t}» بەکاردێت. بۆ وەسفکردن یان ڕای دان سوودبەخشە.` },
   kmj: { title: "Peyva îro", example: "Hevoka mînak", meaning: "Wate", usage: "Kengî tê bikaranîn?", listen: "Guh bide", fav: "Li hezkirîyan zêde bike", unfav: "Ji hezkirîyan derxe", next: "Peyveke din", close: "Bigire", known: "Fêm kir, careke din nîşan nede", more: "Ji bo hûrgiliyan bitikîne", done: "Te hemû peyv fêr bûn!", doneSub: "Ji bo peyvên nû ‘Ji nû ve’ bitikîne.", reset: "Ji nû ve", count: (a, b) => `${a} / ${b} hat fêrkirin`,
     noun: (a, t) => `Navdêr (${a}). Di mijara «${t}» de derbas dibe. Her tim bi artîkelê re hîn bibe.`, other: (t) => `Di mijara «${t}» de tê bikaranîn. Ji bo danasîn û şîrovekirinê bikêr e.` },
+};
+const KIND = {
+  tr:  { nvv: ["Fiil-isim kalıbı", "Resmî ve yazılı dilde sık geçen sabit bir isim + fiil kalıbı. Bütünüyle öğren."], idiom: ["Deyim", "Kelime kelime çevrilmez; anlamını bütün olarak öğren. Günlük konuşmaya renk katar."], proverb: ["Atasözü", "Kısa ve akılda kalıcı bir öğüt. Konuşmada ve yazıda alıntı gibi kullanılır."], hoch: ["Yüksek üslup", "Yüksek üslupta bir sözcük: yazıda, konuşmalarda ve sınavlarda (B2–C2) etki bırakır."] },
+  en:  { nvv: ["Noun-verb phrase", "A fixed noun + verb pattern common in formal and written German. Learn it as a whole."], idiom: ["Idiom", "Don't translate word for word – learn the whole meaning. It adds colour to everyday speech."], proverb: ["Proverb", "A short, memorable piece of advice, often quoted in speech and writing."], hoch: ["Elevated word", "An elevated word: it makes a strong impression in writing, speeches and exams (B2–C2)."] },
+  es:  { nvv: ["Locución verbal", "Combinación fija de sustantivo y verbo, frecuente en alemán formal y escrito. Apréndela completa."], idiom: ["Modismo", "No se traduce palabra por palabra: aprende el sentido completo. Da color al habla diaria."], proverb: ["Refrán", "Un consejo breve y fácil de recordar. Se cita al hablar y al escribir."], hoch: ["Palabra culta", "Palabra de registro elevado: causa buena impresión en escritos, discursos y exámenes (B2–C2)."] },
+  uk:  { nvv: ["Іменник + дієслово", "Сталий зворот «іменник + дієслово», типовий для офіційної й писемної мови. Вчи його цілком."], idiom: ["Ідіома", "Не перекладається дослівно: вчи значення цілком. Додає барв щоденному мовленню."], proverb: ["Прислів’я", "Коротка порада, яку легко запам’ятати. Її цитують у мовленні й на письмі."], hoch: ["Піднесена лексика", "Слово високого стилю: справляє враження в текстах, промовах та на іспитах (B2–C2)."] },
+  ar:  { nvv: ["تركيب اسم + فعل", "تركيب ثابت من اسم وفعل شائع في الألمانية الرسمية والمكتوبة. احفظه كاملاً."], idiom: ["تعبير اصطلاحي", "لا يُترجم حرفياً، بل تعلّم معناه كاملاً. يضفي حيوية على الكلام اليومي."], proverb: ["مَثَل", "نصيحة قصيرة سهلة الحفظ، يُستشهد بها في الكلام والكتابة."], hoch: ["مفردة راقية", "كلمة ذات أسلوب رفيع: تترك أثراً قوياً في الكتابة والخطب والامتحانات (B2–C2)."] },
+  fa:  { nvv: ["ترکیب اسم + فعل", "ترکیبی ثابت از اسم و فعل در آلمانی رسمی و نوشتاری. آن را یکجا یاد بگیر."], idiom: ["اصطلاح", "کلمه‌به‌کلمه ترجمه نمی‌شود؛ معنای کل آن را یاد بگیر. به گفتار روزمره رنگ می‌دهد."], proverb: ["ضرب‌المثل", "پندی کوتاه و به‌یادماندنی که در گفتار و نوشتار نقل می‌شود."], hoch: ["واژهٔ ادبی", "واژه‌ای با سبک ادبی: در نوشتار، سخنرانی و آزمون‌ها (B2–C2) اثر می‌گذارد."] },
+  ku:  { nvv: ["کەرتی ناو + کردار", "کەرتێکی جێگیری ناو و کردارە و لە ئەڵمانیی فەرمی و نووسراودا باوە. بە تەواوی لەبەری بکە."], idiom: ["دەستەواژەی ئیدیۆماتیک", "وشە بە وشە وەرناگێڕدرێت؛ واتا تەواوەکەی فێربە. ئاخاوتنی ڕۆژانە ڕەنگین دەکات."], proverb: ["پەند", "ئامۆژگارییەکی کورت و بیرکەوتنەوەیە، لە قسە و نووسیندا بەکاردێت."], hoch: ["وشەی بەرز", "وشەیەکی ئاستبەرزە: لە نووسین و وتار و تاقیکردنەوەکان (B2–C2) کاریگەرە."] },
+  kmj: { nvv: ["Hevokbendiya navdêr + lêker", "Hevokbendiyeke sabît a navdêr û lêkerê ye, di almanya fermî û nivîskî de pir e. Bi tevahî hîn bibe."], idiom: ["Biwêj", "Peyv bi peyv nayê wergerandin; wateya wê ya tevahî hîn bibe. Axaftina rojane rengîn dike."], proverb: ["Gotina pêşiyan", "Şîreteke kurt û bi bîr tê; di axaftin û nivîsînê de tê gotin."], hoch: ["Peyva bilind", "Peyveke asta bilind e: di nivîsîn, axaftin û ceribandinan (B2–C2) de bandor dike."] },
 };
 const ART = { der: { m: "#4F8FD6" }, die: { m: "#D0627F" }, das: { m: "#4FA58A" } };
 const RTL_LANGS = ["ar", "fa"];
@@ -153,10 +170,11 @@ export default function WordOfDay({ lang = "tr", favs = [], toggleFav, speak, tC
   const isFav = !!(w && favs.some((f) => f.de === w.de));
   const m = w ? w.de.match(/^(der|die|das)\s+(.+)$/i) : null;
   const art = m ? m[1].toLowerCase() : null, base = m ? m[2] : w?.de;
-  const topic = w ? (() => { const s = tF(w._topic, pl, "title") || w._topic.de; return s; })() : "";
+  const kindT = w && w._kind ? (KIND[kurm ? "kmj" : pl] || KIND.en)[w._kind] : null;
+  const topic = w && w._topic ? (() => { const s = tF(w._topic, pl, "title") || w._topic.de; return s; })() : "";
   const meaning = w ? tC(w, pl) : "";
   const exTr = w ? tEx(w, pl) : "";
-  const usage = w ? (art ? T.noun(art, topic) : T.other(topic)) : "";
+  const usage = w ? (kindT ? kindT[1] : art ? T.noun(art, topic) : T.other(topic)) : "";
   const learned = known.length;
 
   const mkBtn = (Icon, label, onClick, active, extra = {}) => (
@@ -194,7 +212,7 @@ export default function WordOfDay({ lang = "tr", favs = [], toggleFav, speak, tC
         <div className="s-wotd-head">
           <span className="s-plate s-wotd-plate"><Sparkles size={17} /></span>
           <span className="s-wotd-label">{T.title}</span>
-          <span className="s-wotd-lv" style={{ background: A(pal.acc, "26"), color: pal.dk }}>{w._level}</span>
+          <span className="s-wotd-lv" style={{ background: A(pal.acc, "26"), color: pal.dk }}>{w._level}</span>{kindT && <span className="s-wotd-lv s-wotd-kind" style={{ background: "rgba(255,255,255,.5)", color: "var(--on30)" }}>{kindT[0]}</span>}
         </div>
         <div className="s-wotd-word" dir="ltr">
           {art && <span className="s-wotd-art" style={{ color: ART[art].m }}>{art}</span>}
@@ -218,7 +236,7 @@ export default function WordOfDay({ lang = "tr", favs = [], toggleFav, speak, tC
               <div className="s-wotd-top">
                 <span className="s-plate s-wotd-plate"><Sparkles size={17} /></span>
                 <span className="s-wotd-label">{T.title}</span>
-                <span className="s-wotd-lv" style={{ background: A(pal.acc, "26"), color: pal.dk }}>{w._level}</span>
+                <span className="s-wotd-lv" style={{ background: A(pal.acc, "26"), color: pal.dk }}>{w._level}</span>{kindT && <span className="s-wotd-lv s-wotd-kind" style={{ background: "rgba(255,255,255,.5)", color: "var(--on30)" }}>{kindT[0]}</span>}
                 <button type="button" className="s-wotd-x" aria-label={T.close} onClick={close}><X size={18} strokeWidth={2} /></button>
               </div>
 

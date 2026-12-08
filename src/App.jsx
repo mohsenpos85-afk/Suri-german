@@ -9262,7 +9262,7 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
   const gt     = GTABLES[g.de];
   const gtHeaders = gt ? (lang === "tr" ? (gt.headersTr || gt.headers) : lang === "en" ? (gt.headersEn || gt.headers) : lang === "ar" ? (gt.headersAr || gt.headers) : lang === "uk" ? (gt.headersUk || gt.headers) : lang === "fa" ? (gt.headersFa || gt.headers) : lang === "es" ? (gt.headersEs || gt.headersEn || gt.headers) : gt.headers) : null;
   const gtRows    = gt ? (lang === "tr" ? (gt.rowsTr || gt.rows) : lang === "en" ? (gt.rowsEn || gt.rows) : lang === "ar" ? (gt.rowsAr || gt.rows) : lang === "uk" ? (gt.rowsUk || gt.rows) : lang === "fa" ? (gt.rowsFa || gt.rows) : lang === "es" ? (gt.rowsEs || gt.rowsEn || gt.rows) : gt.rows) : null;
-  const gtLtr  = lang === "tr" || lang === "en" || (!!gt && (gt.headers[0] === "کەس" || gt.headers[0] === "ئەڵمانی"));
+  const gtLtr  = LANG_DIR[lang] === "ltr" || (!!gt && (gt.headers[0] === "کەس" || gt.headers[0] === "ئەڵمانی"));
   const exList = (lang !== "ku" && g.ex?.length) ? g.ex : (GEXAMPLES[g.de] || g.ex || []);
   return (
     <div key={g.de} style={{ display:"flex", flexDirection:"column", gap:13, paddingTop:14 }}>
@@ -10205,7 +10205,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
     const gt = GTABLES[g.de];
     const gtHeaders = gt ? (lang === "tr" ? (gt.headersTr || gt.headers) : lang === "en" ? (gt.headersEn || gt.headers) : lang === "ar" ? (gt.headersAr || gt.headers) : lang === "uk" ? (gt.headersUk || gt.headers) : lang === "fa" ? (gt.headersFa || gt.headers) : lang === "es" ? (gt.headersEs || gt.headersEn || gt.headers) : gt.headers) : null;
     const gtRows    = gt ? (lang === "tr" ? (gt.rowsTr || gt.rows) : lang === "en" ? (gt.rowsEn || gt.rows) : lang === "ar" ? (gt.rowsAr || gt.rows) : lang === "uk" ? (gt.rowsUk || gt.rows) : lang === "fa" ? (gt.rowsFa || gt.rows) : lang === "es" ? (gt.rowsEs || gt.rowsEn || gt.rows) : gt.rows) : null;
-    const gtLtr = lang === "tr" || lang === "en" || (!!gt && (gt.headers[0] === "کەس" || gt.headers[0] === "ئەڵمانی"));
+    const gtLtr = LANG_DIR[lang] === "ltr" || (!!gt && (gt.headers[0] === "کەس" || gt.headers[0] === "ئەڵمانی"));
     const exList = (lang !== "ku" && g.ex?.length) ? g.ex : (GEXAMPLES[g.de] || g.ex);
     const lc = levelColor(level);
     const SectionLabel = ({ icon: Icon, label, color = C.muted }) => (

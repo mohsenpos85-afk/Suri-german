@@ -8554,6 +8554,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
 }
 
 function ExpRenderer({ text, color = "var(--acc-tx)" }) {
+  const tc = color.startsWith("#") ? `color-mix(in srgb, ${color} var(--lvmix, 100%), #fff)` : color;
   if (!text) return null;
 
   // pronoun → display label + color
@@ -8573,7 +8574,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
     const parts = str.split(/«([^»]+)»/);
     return parts.map((p, i) => i % 2 === 0
       ? <span key={i}>{p}</span>
-      : <span key={i} style={{ background:`${A(color,"18")}`, color, fontWeight:700, borderRadius:6, padding:"1px 6px" }}>{p}</span>
+      : <span key={i} style={{ background:`${A(color,"18")}`, color:tc, fontWeight:700, borderRadius:6, padding:"1px 6px" }}>{p}</span>
     );
   };
 
@@ -8592,11 +8593,11 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
       const parts = content.includes("→") ? content.split("→").map(s => s.trim()) : [content];
       return (
         <div key={si} style={{ background:`${A(color,"07")}`, border:`1.5px solid ${A(color,"20")}`, borderRadius:16, padding:"13px 16px" }}>
-          <div style={{ fontSize:12, fontWeight:800, color, letterSpacing:".06em", marginBottom:10, opacity:.75 }}>نموونە</div>
+          <div style={{ fontSize:12, fontWeight:800, color:tc, letterSpacing:".06em", marginBottom:10, opacity:.75 }}>نموونە</div>
           <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:10 }}>
             {parts.map((p, pi) => (
               <span key={pi} style={{ display:"flex", alignItems:"center", gap:10 }}>
-                {pi > 0 && <span style={{ color, fontWeight:900, fontSize:18, lineHeight:1 }}>→</span>}
+                {pi > 0 && <span style={{ color:tc, fontWeight:900, fontSize:18, lineHeight:1 }}>→</span>}
                 <code dir="ltr" style={{ fontSize:14, fontWeight:700, color:"var(--ink)", background:`${A(color,"12")}`, borderRadius:8, padding:"4px 10px", fontFamily:"'Satoshi',system-ui,sans-serif" }}>{p}</code>
               </span>
             ))}
@@ -8686,7 +8687,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
         <div key={si} style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:8, background:`${A(color,"07")}`, border:`1px solid ${A(color,"18")}`, borderRadius:13, padding:"10px 14px" }}>
           {parts.map((p, pi) => (
             <span key={pi} style={{ display:"flex", alignItems:"center", gap:8 }}>
-              {pi > 0 && <span style={{ color, fontWeight:900, fontSize:17, lineHeight:1 }}>→</span>}
+              {pi > 0 && <span style={{ color:tc, fontWeight:900, fontSize:17, lineHeight:1 }}>→</span>}
               <span dir="ltr" style={{ fontSize:14, fontWeight:700, color:"var(--ink)", fontFamily:"'Satoshi',system-ui,sans-serif" }}>{p}</span>
             </span>
           ))}
@@ -8721,12 +8722,13 @@ function WIcon({ size = 24, color = "currentColor" }) {
 // ── WheelPicker label helper (module-scope) ─────────────────────────
 function WPLabel({ icon: Icon, label, color }) {
   const clr = color || C.muted;
+  const tc = clr.startsWith("#") ? `color-mix(in srgb, ${clr} var(--lvmix, 100%), #fff)` : clr;
   return (
     <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:10, marginTop:2 }}>
       <div style={{ width:24, height:24, borderRadius:6, background:`${A(clr,"18")}`, display:"grid", placeItems:"center" }}>
-        <Icon size={12} color={clr} />
+        <Icon size={12} color={tc} />
       </div>
-      <span style={{ fontSize:12, fontWeight:700, color:clr, letterSpacing:".03em" }}>{label}</span>
+      <span style={{ fontSize:12, fontWeight:700, color:tc, letterSpacing:".03em" }}>{label}</span>
     </div>
   );
 }
@@ -9396,9 +9398,9 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
                 {gtHeaders.map((h,hi) => <th key={hi} style={{ color:"#fff",fontWeight:700,padding:"10px 12px",textAlign:gtLtr?"left":"right",whiteSpace:"nowrap" }}><span dir="auto">{h}</span></th>)}
               </tr></thead>
               <tbody>{gtRows.map((row,ri) => (
-                <tr key={ri} style={{ background:ri%2?"#F6F4FB":"#fff" }}>
+                <tr key={ri} style={{ background:ri%2?"color-mix(in srgb, var(--surface) 90%, #7B6BB5)":"var(--surface)" }}>
                   {row.map((cell,ci) => (
-                    <td key={ci} style={{ padding:"9px 12px",borderTop:"1px solid #EDE8F5",textAlign:gtLtr?"left":"right",color:ci===0?"#1A1F2E":"#7B6BB5",fontWeight:ci===0?700:500 }}>
+                    <td key={ci} style={{ padding:"9px 12px",borderTop:"1px solid rgba(127,127,127,.22)",textAlign:gtLtr?"left":"right",color:ci===0?"var(--ink)":"color-mix(in srgb, #7B6BB5 72%, var(--ink))",fontWeight:ci===0?700:500 }}>
                       <span dir="auto" style={{ fontFamily:/[A-Za-zÄÖÜäöüß]/.test(cell)?"'Satoshi',system-ui,sans-serif":"inherit" }}>{cell}</span>
                     </td>
                   ))}
@@ -9465,7 +9467,7 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
                   <Speak text={e.de} size={13} />
                 </div>
                 {(e[lang] || e.ku) && (
-                  <div style={{ color:lc,fontSize:14,marginTop:4,lineHeight:1.7 }}>{e[lang] || e.ku}</div>
+                  <div style={{ color:`color-mix(in srgb, ${lc} var(--lvmix, 100%), #fff)`,fontSize:14,marginTop:4,lineHeight:1.7 }}>{e[lang] || e.ku}</div>
                 )}
               </div>
             </div>
@@ -13137,14 +13139,14 @@ function WordMatch({ lang = "ku", onBack }) {
               onDragStart={e=>{ e.dataTransfer.setData('word',word); setDragging(word); }}
               onDragEnd={()=>setDragging(null)}
               onClick={()=>handleAnswer(word)}
-              style={{ background:isOk?'#30A46C12':reveal?'#30A46C08':isBad?'#E5484D10':'#fff',
+              style={{ background:isOk?'#30A46C12':reveal?'#30A46C08':isBad?'#E5484D10':'var(--surface)',
                 border:`2px solid ${isOk?'#30A46C':reveal?'#30A46C55':isBad?'#E5484D':'var(--line)'}`,
                 borderRadius:14,padding:'15px 12px',textAlign:'center',
                 cursor:dropResult?'default':'grab',
                 opacity:dropResult&&!isOk&&!isBad&&!reveal?.45:1,
                 transition:'all .2s',userSelect:'none',
                 display:'flex',flexDirection:'column',alignItems:'center',gap:8 }}>
-              <div style={{ fontSize:15,fontWeight:700,color:'#1a1a2e',lineHeight:1.3,wordBreak:'break-word' }}>{word}</div>
+              <div style={{ fontSize:15,fontWeight:700,color:'var(--ink)',lineHeight:1.3,wordBreak:'break-word' }}>{word}</div>
               <button onClick={e=>{e.stopPropagation();speak(word);}}
                 style={{ padding:'3px 10px',borderRadius:7,border:'1px solid #eee',background:'var(--surface-hi)',cursor:'pointer',fontSize:12,color:'#666' }}>🔊</button>
             </div>

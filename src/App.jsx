@@ -9085,7 +9085,7 @@ function TopicBoxes({ items, selIdx, onSelect, onPick, parent, ownColor, getTitl
     if (memId) resumeSave(RESUME_CTX.level, { boxes: { [memId]: null }, labels: { [memId]: null } });
     setOpenIdx(null);
   }, { depth: 3 + tbDepth }, openIdx);
-  useEffect(() => { if (pageOpen) { try { window.scrollTo(0, 0); } catch { /* */ } } }, [openIdx]); // eslint-disable-line
+  useEffect(() => { if (pageOpen) { try { window.scrollTo(0, 0); } catch { /* */ } } }, [openIdx]); // eslint-disable-line  (Back restores the saved position)
   if (pageOpen) {
     return (
       <TBDepth.Provider value={tbDepth + 1}>

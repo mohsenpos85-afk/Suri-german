@@ -519,7 +519,7 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
     --lvmix: 45%;
     color-scheme: dark;
   }
-  html[data-glass="night"] .s-gback { color: #1F2A1A !important; }
+
   html[data-glass="night"] .s-dt.s-wotd-card .s-wotd-lv { background: rgba(255,255,255,.2) !important; }
   html[data-glass="night"] .s-dt-frost { --ink: #1F2A1A; --muted: #55604A; --acc-tx: #3F5F2A; --acc-dk: #3F5F2A; }
   html[data-glass="night"] .s-app > main [style*="rgb(26, 26, 46)"], html[data-glass="night"] .s-app > main [style*="rgb(24, 24, 27)"] { color: var(--ink) !important; }
@@ -535,3 +535,33 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
   html[data-glass="night"] .s-dt-pill, html[data-glass="night"] .s-dt-go, html[data-glass="night"] .s-dt .s-cta { background: #0b1008; border: 1px solid rgba(255,255,255,.18); }
 }
 .s-dt-rose { --on30: #1F2A1A; }
+
+/* ── Topic page: a topic card opens as its own page (Back closes it) ── */
+.s-tb-page { margin-top: 4px; }
+.s-tb-pagehead { display: flex; align-items: center; gap: 12px; margin: 2px 4px 14px; padding-inline-start: 2px; }
+.s-tb-pagehead .s-tb-ico { flex: none; position: static; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tb) 88%, #fff), var(--tb)); box-shadow: 0 8px 18px -8px var(--tb); }
+.s-tb-pagehead b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); line-height: 1.2; }
+.s-tb-page > .s-tb-card { padding: 16px 6px 14px; }
+
+/* ── Glass back button (every Back / Geri control) ── */
+.s-glassback {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700;
+  color: var(--ink) !important; border: 1px solid rgba(255,255,255,.6) !important;
+  background: linear-gradient(150deg, rgba(255,255,255,.42), rgba(255,255,255,.14)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,.55), 0 6px 18px -8px rgba(30,40,20,.35) !important;
+  padding: 7px 14px 7px 10px; border-radius: 20px; transition: transform .15s, background .2s;
+}
+.s-glassback:active { transform: scale(.96); }
+html[data-glass="night"] .s-glassback {
+  color: #fff !important; border-color: rgba(255,255,255,.22) !important;
+  background: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.05)) !important;
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,.18), 0 8px 22px -10px rgba(0,0,0,.6) !important;
+}
+@media (min-width: 1024px) { html[data-glass="night"] .s-glassback { color: #fff !important; } }
+
+/* While a topic page is open, everything else of the lessons screen (level card, mode tabs, other boxes) steps aside:
+   hide every element that neither contains nor lives inside the page. */
+.lessons-root:has(.s-tb-page) *:not(:has(.s-tb-page)):not(.s-tb-page):not(.s-tb-page *):not(style) { display: none !important; }
+.lessons-root:has(.s-tb-page) { padding-top: 4px; }

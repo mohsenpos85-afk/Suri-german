@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, useLayoutEffect } from "react"; // ku
+import { useState, useRef, useEffect, useMemo, useCallback, useLayoutEffect, createContext, useContext } from "react"; // ku
 import { createPortal } from "react-dom";
 import { supabase } from "./lib/supabase.js";
 import { startSync, stopSync, syncNow, clearLocalState } from "./lib/sync.js";
@@ -2466,12 +2466,10 @@ function GlobalBackButton({ lang }) {
   if (!canBack || modal) return null; // menü/pencere açıkken kendi kapatma kontrolü var
   const label = BACK_LABEL[lang] || "Back";
   return (
-    <button type="button" className="s-gback" aria-label={label} onClick={() => navBack()}
+    <button type="button" className="s-gback s-glassback" aria-label={label} onClick={() => navBack()}
       style={{
         position:"fixed", top:"calc(12px + env(safe-area-inset-top))", insetInlineStart:"calc(12px + env(safe-area-inset-left))", zIndex: 210,
-        display:"flex", alignItems:"center", gap:4, height:40, padding:"0 14px 0 10px",
-        borderRadius:20, border:"1px solid color-mix(in srgb, var(--acc) 18%, transparent)", background:"rgba(255,255,255,.94)",
-        backdropFilter:"blur(8px)", boxShadow:"0 2px 10px rgba(30,30,60,.12)", color:"var(--acc-tx)",
+        display:"flex", alignItems:"center", gap:4, height:40, padding:"0 14px 0 10px", borderRadius:20,
         fontWeight:700, fontSize:14, cursor:"pointer", WebkitTapHighlightColor:"transparent",
       }}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: (typeof document!=="undefined" && document.dir==="rtl") ? "scaleX(-1)" : "none" }}><path d="M15 18l-6-6 6-6"/></svg>
@@ -8584,7 +8582,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
 
     // ── 4. Plain text (with «» highlights) ───────────────────────
     return (
-      <p key={si} style={{ fontSize:14.5, lineHeight:1.95, color:"#2A3040", margin:0 }}>
+      <p key={si} style={{ fontSize:14.5, lineHeight:1.95, color:"var(--ink)", margin:0 }}>
         {hilite(seg)}
       </p>
     );
@@ -9033,6 +9031,7 @@ function tbScroller(el) {
   return document.scrollingElement || document.documentElement;
 }
 const SUB_PALETTE = ["#8B5CF6", "#0EA5A4", "#F59E0B", "#EC4899", "#22A06B", "#6366F1", "#F43F5E", "#65A30D", "#0284C7", "#C2410C"];
+const TBDepth = createContext(0);
 function TopicBoxes({ items, selIdx, onSelect, onPick, parent, ownColor, getTitle, getSub, getIcon, getColor, getProgress, renderContent, lang, memKey }) {
   const memId = memKey ? (RESUME_CTX.mode || "") + "|" + memKey : null;
   const [openIdx, setOpenIdx] = useState(() => {
@@ -9079,6 +9078,30 @@ function TopicBoxes({ items, selIdx, onSelect, onPick, parent, ownColor, getTitl
   }
   const cur = openIdx !== null ? items[openIdx] : null;
   const PIcon = parent && parent.Icon;
+  // a topic opens as its own page: Back (button, hardware, browser) closes it; nested pickers stack deeper
+  const tbDepth = useContext(TBDepth);
+  const pageOpen = !onPick && openIdx !== null && !!cur;
+  useNavLayer(pageOpen, () => {
+    if (memId) resumeSave(RESUME_CTX.level, { boxes: { [memId]: null }, labels: { [memId]: null } });
+    setOpenIdx(null);
+  }, { depth: 3 + tbDepth }, openIdx);
+  useEffect(() => { if (pageOpen) { try { window.scrollTo(0, 0); } catch { /* */ } } }, [openIdx]); // eslint-disable-line
+  if (pageOpen) {
+    return (
+      <TBDepth.Provider value={tbDepth + 1}>
+        <div className="s-tb-wrap s-tb-page rise">
+          <div className="s-tb-pagehead" style={{ "--tb": colorOf(cur, openIdx) }}>
+            <span className="s-tb-ico">{getIcon(cur)}</span>
+            <b>{getTitle(cur)}</b>
+          </div>
+          <div key={openIdx} className="s-tb-card" style={{ "--tb": colorOf(cur, openIdx) }}>
+            <div className="s-tb-sub">{getSub(cur)}</div>
+            {renderContent ? renderContent(cur, openIdx) : null}
+          </div>
+        </div>
+      </TBDepth.Provider>
+    );
+  }
   return (
     <div className="s-tb-wrap">
       {parent && (
@@ -9283,7 +9306,7 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
           </div>
           <div style={{ padding:"12px 14px" }}>
             <WPLabel icon={Pin} label={tApp(lang,"gc_rules")} color={grp.color} />
-            <ul style={{ margin:"0 0 12px",paddingInlineStart:18,fontSize:14,lineHeight:1.9,color:"#2A3040" }}>
+            <ul style={{ margin:"0 0 12px",paddingInlineStart:18,fontSize:14,lineHeight:1.9,color:"var(--ink)" }}>
               {(grp['rules' + lang.charAt(0).toUpperCase() + lang.slice(1)] || grp.rules).map((r,ri) => <li key={ri}>{r}</li>)}
             </ul>
             <WPLabel icon={FileText} label={tApp(lang,"gc_examples")} color={grp.color} />
@@ -10268,7 +10291,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 {/* group body */}
                 <div style={{ padding: "14px 16px" }}>
                   <SectionLabel icon={Pin} label={lang === "tr" ? "Kurallar" : lang === "en" ? "Rules" : lang === "ar" ? "القواعد" : lang === "es" ? "Reglas" : lang === "uk" ? "Правила" : lang === "fa" ? "قواعد" : "یاساکان"} color={grp.color} />
-                  <ul style={{ margin: "0 0 14px", paddingInlineStart: 20, fontSize: 14.5, lineHeight: 2, color: "#2A3040" }}>
+                  <ul style={{ margin: "0 0 14px", paddingInlineStart: 20, fontSize: 14.5, lineHeight: 2, color: "var(--ink)" }}>
                     {(grp['rules' + lang.charAt(0).toUpperCase() + lang.slice(1)] || grp.rules).map((r, ri) => <li key={ri}>{r}</li>)}
                   </ul>
                   <SectionLabel icon={FileText} label={lang === "tr" ? "Örnekler" : lang === "en" ? "Examples" : lang === "ar" ? "أمثلة" : lang === "es" ? "Ejemplos" : lang === "uk" ? "Приклади" : lang === "fa" ? "مثال‌ها" : "نموونەکان"} color={grp.color} />
@@ -10379,7 +10402,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
             </div>
             <span style={{ fontSize: 12.5, fontWeight: 700, color: C.gold }}>{lang === "tr" ? "Dilbilgisi Notu" : lang === "en" ? "Grammar Note" : lang === "ar" ? "ملاحظة نحوية" : lang === "es" ? "Nota gramatical" : lang === "uk" ? "Граматична примітка" : lang === "fa" ? "نکته دستوری" : "تێبینی ڕێزمان"}</span>
           </div>
-          <div style={{ fontSize: 14.5, lineHeight: 2, color: "#2A3040" }}>{tF(l, lang, 'grammar')}</div>
+          <div style={{ fontSize: 14.5, lineHeight: 2, color: "var(--ink)" }}>{tF(l, lang, 'grammar')}</div>
         </div>
 
         {/* word grid */}
@@ -10462,7 +10485,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
   ];
 
   return (
-    <div className="rise" data-lv={level || undefined}>
+    <div className="rise lessons-root" data-lv={level || undefined}>
       <style>{`
         .lessons-tab:hover:not(.lessons-tab-active) { background: #F5F5F7 !important; }
         .lessons-tab { transition: background .18s, color .18s, box-shadow .18s; }
@@ -12407,7 +12430,7 @@ function SatzPuzzle({ lang = "ku", onBack }) {
   /* SETUP */
   if(phase==='setup') return (
     <div style={{maxWidth:480,margin:'0 auto',padding:'8px 0'}}>
-      <button onClick={onBack} style={{background:'none',border:'none',color:'var(--muted)',cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20}}>← {spt('back')}</button>
+      <button onClick={onBack} className="s-glassback" style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20}}>← {spt('back')}</button>
       <div style={{textAlign:'center',marginBottom:28}}>
         <div style={{fontSize:44}}>🧩</div>
         <div style={{fontWeight:800,fontSize:22,marginTop:8}}>{spt('title')}</div>
@@ -12663,7 +12686,7 @@ function ArtikelQuiz({ lang = "ku", onBack }) {
   /* SETUP */
   if (phase==='setup') return (
     <div style={{ maxWidth:480, margin:'0 auto', padding:'8px 0' }}>
-      <button onClick={onBack} style={{ background:'none',border:'none',color:'var(--muted)',cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20 }}>← {aqt('back')}</button>
+      <button onClick={onBack} className="s-glassback" style={{ display:'inline-flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20 }}>← {aqt('back')}</button>
       <div style={{ textAlign:'center', marginBottom:28 }}>
         <div style={{ fontSize:44 }}>🎯</div>
         <div style={{ fontWeight:800, fontSize:22, marginTop:8 }}>{aqt('title')}</div>
@@ -12861,7 +12884,7 @@ function WordMatch({ lang = "ku", onBack }) {
   /* ── SETUP ── */
   if (phase==='setup') return (
     <div style={{ maxWidth:540, margin:'0 auto', padding:'8px 0' }}>
-      <button onClick={onBack} style={{ background:'none',border:'none',color:'var(--muted)',cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20 }}>← {wt('back')}</button>
+      <button onClick={onBack} className="s-glassback" style={{ display:'inline-flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20 }}>← {wt('back')}</button>
       <div style={{ textAlign:'center', marginBottom:24 }}>
         <div style={{ fontSize:40 }}>🃏</div>
         <div style={{ fontWeight:800, fontSize:22, marginTop:8 }}>{tSpiel(lang,'wm_name')}</div>
@@ -19939,7 +19962,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
 
       {/* ── Back button ── */}
       <div style={{ padding:'12px 16px 0' }}>
-        <button onClick={onBack} style={{ background:'none',border:'none',cursor:'pointer',color:'var(--muted)',fontSize:14,padding:'2px 0' }}>← {jt('back')}</button>
+        <button onClick={onBack} className="s-glassback" style={{ fontSize:14 }}>← {jt('back')}</button>
       </div>
 
 
@@ -20619,7 +20642,7 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
   }
 
   const backBtn = (s) => (
-    <button onClick={() => s === 'exit' ? onBack() : setScreen(s)} style={{ border:'none', background:'transparent', color:'var(--muted)', cursor:'pointer', fontSize:14, marginBottom:8, display:'flex', alignItems:'center', gap:6 }}>
+    <button onClick={() => s === 'exit' ? onBack() : setScreen(s)} className="s-glassback" style={{ fontSize:14, marginBottom:8, display:'inline-flex', alignItems:'center', gap:6 }}>
       ← {zt('back')}
     </button>
   );
@@ -20662,7 +20685,7 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
   // ── Game screen ───────────────────────────────────────────────────────────
   return (
     <div style={{ maxWidth:440, margin:'0 auto', padding:16 }}>
-      <button onClick={() => setScreen('puzzles')} style={{ border:'none', background:'transparent', color:'var(--muted)', cursor:'pointer', fontSize:14, marginBottom:8, display:'flex', alignItems:'center', gap:6 }}>
+      <button onClick={() => setScreen('puzzles')} className="s-glassback" style={{ fontSize:14, marginBottom:8, display:'inline-flex', alignItems:'center', gap:6 }}>
         ← {zt('back')}
       </button>
 

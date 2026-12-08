@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Volume2, Heart, Shuffle, X, Sparkles, Lightbulb, CheckCircle2, Quote } from "lucide-react";
 import { LESSONS } from "./data/lessons";
 import { WOTD_GEMS } from "./data/wotdGems.js";
+import { recordWotd, forgetWotd } from "./lib/stats.js";
 import { LEVEL_PALETTE, A } from "./theme";
 import { useNavLayer } from "./lib/nav";
 import { kuDialect } from "./data/kuDialects.js";
@@ -114,6 +115,7 @@ export default function WordOfDay({ lang = "tr", favs = [], toggleFav, speak, tC
   const save = (s) => { setSt(s); writeJSON(LS_STATE, s); };
   const shuffle = useCallback((e) => { e && e.stopPropagation && e.stopPropagation(); save({ day: st.day, pos: (st.pos + 1) % pool.length }); }, [st, pool.length]);
   const applyKnown = (de) => {
+    { const pw = pool.find((x) => x.de === de); if (pw) recordWotd(pw._level, de); }
     setKnown((k) => { const next = k.includes(de) ? k : [...k, de]; writeJSON(LS_KNOWN, next); return next; });
     setSt((q) => { const n = { day: q.day, pos: (q.pos + 1) % pool.length }; writeJSON(LS_STATE, n); return n; });
   };
@@ -123,7 +125,7 @@ export default function WordOfDay({ lang = "tr", favs = [], toggleFav, speak, tC
     const de = cur.de;
     if (phase === "open") { close(); setTimeout(() => applyKnown(de), reduce() ? 0 : DUR + 30); } else applyKnown(de);
   };
-  const resetKnown = (e) => { e && e.stopPropagation && e.stopPropagation(); setKnown([]); writeJSON(LS_KNOWN, []); };
+  const resetKnown = (e) => { e && e.stopPropagation && e.stopPropagation(); forgetWotd(); setKnown([]); writeJSON(LS_KNOWN, []); };
 
   // ── open / close animation (card grows into the detail box and back) ──
   const [phase, setPhase] = useState("closed"); // closed | opening | open | closing

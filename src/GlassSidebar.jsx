@@ -1,7 +1,8 @@
+import { ST } from "./lib/statsText.js";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
   Home as HomeIcon, Library, Heart, Globe, Gamepad2, MessageCircle, User, SlidersHorizontal,
-  ScanText, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers, X,
+  ScanText, BarChart3, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers, X,
 } from "lucide-react";
 import "./glass.css";
 
@@ -54,6 +55,7 @@ export default function GlassSidebar({
     { k: "spiel", label: t("nav_spiel"), Icon: Gamepad2 },
   ];
   const more = [
+    { k: "stats", label: ST[lang] ? ST[lang].nav : ST.en.nav, Icon: BarChart3 },
     { k: "talk", label: t("nav_talk"), Icon: MessageCircle },
     { k: "compare", label: t("nav_compare"), Icon: SlidersHorizontal },
     { k: "lid", label: t("nav_lid"), Icon: Globe },

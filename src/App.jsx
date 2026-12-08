@@ -1,3 +1,6 @@
+import { wordPool } from "./wotd.jsx";
+import { levelExtras, backfillWotd, recentDays, readStats, DAILY_TARGET } from "./lib/stats.js";
+import { ST } from "./lib/statsText.js";
 import { useState, useRef, useEffect, useMemo, useCallback, useLayoutEffect, createContext, useContext } from "react"; // ku
 import { createPortal } from "react-dom";
 import { supabase } from "./lib/supabase.js";
@@ -2951,6 +2954,7 @@ export default function App() {
         {tab === "favs" && <FavPage favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "lid" && <LiD lang={appLang} />}
         {tab === "compare" && <LevelComparison lang={appLang} />}
+        {tab === "stats" && <StatsPage lang={appLang} progress={progress} />}
         {tab === "spiel" && <DasSpiel lang={appLang} initialGame={spielInitialGame} onConsumeInitialGame={() => setSpielInitialGame(null)} setTab={setTab} />}
         {tab === "profile" && <ProfileScreen lang={appLang} onLogout={handleLogout} />}
         {tab === "docs" && <DocAssistant lang={appLang} onBack={() => goToTab("home")} callClaude={callClaude} privacyUrl="/legal/datenschutz.html" impressumUrl="/legal/impressum.html" />}
@@ -3675,16 +3679,30 @@ function LevelComparison({ lang = "ku" }) {
 // Reuses the exact same progress keys/formulas already used elsewhere in the app
 // (Seviyeler's lesson-based completion %, Lessons' grammar/vocab topic averages,
 // fuxi_journey / fuxi_cards) — never invents or hardcodes a value.
+let _wotdTotals = null;
+function wotdTotals() {
+  if (_wotdTotals) return _wotdTotals;
+  const pool = wordPool(); const t = {};
+  pool.forEach(w => { t[w._level] = (t[w._level] || 0) + 1; });
+  backfillWotd(pool);
+  return (_wotdTotals = t);
+}
 function computeLevelStats(progress, levelId, journeyLevel, ownedCards) {
   const grammarList = GRAMMAR[levelId] || [];
-  const grammatik = grammarList.length
+  const grammatik0 = grammarList.length
     ? Math.round(grammarList.reduce((s, g) => s + (progress[levelId + "::" + g.de] || 0), 0) / grammarList.length)
     : 0;
-  const wortschatz = Math.round(progress[levelId + "::vocab"] || 0);
+  const wortschatz0 = Math.round(progress[levelId + "::vocab"] || 0);
 
   const lvLessons = LESSONS.filter(l => l.level === levelId);
   const doneLessons = lvLessons.filter(l => (progress[l.id] || 0) >= 95).length;
-  const completion = lvLessons.length ? Math.round((doneLessons / lvLessons.length) * 100) : 0;
+  const lessonsPct = lvLessons.length ? Math.round((doneLessons / lvLessons.length) * 100) : 0;
+
+  // everything the learner does feeds the same level: lessons, word of the day, daily plan
+  const ex = levelExtras(levelId, wotdTotals()[levelId]);
+  const completion = Math.min(100, Math.round(lessonsPct * 0.6 + ex.wotdPct * 0.2 + ex.dailyPct * 0.2));
+  const grammatik = Math.max(grammatik0, ex.skill.g);
+  const wortschatz = Math.max(wortschatz0, Math.round((ex.wotdPct + (ex.skill.w + ex.skill.a) / 2) / 2));
 
   const tierIdx = LEVELS.findIndex(l => l.id === levelId);
   const tierStart = tierIdx * 10 + 1;
@@ -3692,7 +3710,8 @@ function computeLevelStats(progress, levelId, journeyLevel, ownedCards) {
   const cardsOwned = Array.from({ length: 10 }, (_, i) => tierStart + i).filter(id => ownedCards.has(id)).length;
   const cart = Math.round((cardsOwned / 10) * 100);
 
-  return { completion, skills: { grammatik, cart, journey: journeyPct, wortschatz, lesen: 0, hoeren: 0 } };
+  return { completion, lessonsPct, extras: ex, cardsOwned,
+    skills: { grammatik, cart, journey: journeyPct, wortschatz, lesen: ex.skill.r, schreiben: ex.skill.s } };
 }
 
 // Rounded-corner triangle outline (apex + 2 base corners), via quadratic
@@ -3779,7 +3798,7 @@ function LevelPyramid({ levels, currentLevelId, selectedLevelId, onSelect, scale
             <div key={lv.id} style={{ position:"absolute", left:0, top:i*bandH*scale, height:bandH*scale,
               display:"flex", alignItems:"center", fontSize:scale<1?11:12,
               fontWeight: isCurrent ? 800 : 600,
-              color: isCurrent ? "#fff" : "rgba(255,255,255,.45)", whiteSpace:"nowrap" }}>
+              color: isCurrent ? "var(--on30)" : "color-mix(in srgb, var(--on30) 55%, transparent)", whiteSpace:"nowrap" }}>
               {lv.stats.completion}%
             </div>
           );
@@ -3810,11 +3829,11 @@ function SkillHexagon({ data, size = 240 }) {
       </defs>
       {[0.25,0.5,0.75,1].map((frac,gi) => (
         <polygon key={gi} points={data.map((_,i)=>pointAt(i,frac).join(',')).join(' ')}
-          fill="none" stroke="rgba(255,255,255,.10)" strokeWidth={1} />
+          fill="none" stroke="color-mix(in srgb, var(--on30) 22%, transparent)" strokeWidth={1} />
       ))}
       {data.map((_,i) => {
         const [x,y] = pointAt(i,1);
-        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(255,255,255,.10)" strokeWidth={1} />;
+        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="color-mix(in srgb, var(--on30) 22%, transparent)" strokeWidth={1} />;
       })}
       <polygon points={dataPath} fill="url(#hexFill)" stroke="#8B7CF6" strokeWidth={2} strokeLinejoin="round" />
       {data.map((d,i)=>{
@@ -3822,13 +3841,106 @@ function SkillHexagon({ data, size = 240 }) {
         const [lx,ly] = pointAt(i,1.34);
         return (
           <g key={d.key}>
-            <circle cx={x} cy={y} r={3.5} fill="#fff" />
-            <text x={lx} y={ly-4} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="rgba(255,255,255,.85)">{d.label}</text>
-            <text x={lx} y={ly+10} textAnchor="middle" fontSize={11} fontWeight={800} fill="#A78BFA">{Math.round(d.value)}%</text>
+            <circle cx={x} cy={y} r={3.5} fill="var(--on30)" />
+            <text x={lx} y={ly-4} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="var(--on30)">{d.label}</text>
+            <text x={lx} y={ly+10} textAnchor="middle" fontSize={11} fontWeight={800} fill="var(--acc-dk)">{Math.round(d.value)}%</text>
           </g>
         );
       })}
     </svg>
+  );
+}
+
+// ── İstatistik / Statistics — the learner's own page: pyramid + hexagon + per-level detail ──
+function StatsPage({ lang = "tr", progress = {} }) {
+  const T = ST[lang] || ST.en;
+  const [, bump] = useState(0);
+  useEffect(() => { const on = () => bump(n => n + 1); window.addEventListener("suri-stats", on); return () => window.removeEventListener("suri-stats", on); }, []);
+  const journeyLevel = getJourneyLevel();
+  const owned = getOwnedCards();
+  const curId = LEVELS[Math.min(5, Math.max(0, Math.ceil(journeyLevel / 10) - 1))].id;
+  const [sel, setSel] = useState(curId);
+  const lvs = LEVELS.map(lv => ({ ...lv, stats: computeLevelStats(progress, lv.id, journeyLevel, owned) }));
+  const selStats = lvs.find(l => l.id === sel)?.stats || lvs[0].stats;
+  const HTl = { tr:"skills" };
+  const sk = (({ tr:{grammatik:"Grammatik",cart:"Kartlar",journey:"Journey",wortschatz:"Wortschatz",lesen:"Lesen",schreiben:"Schreiben"},
+    en:{grammatik:"Grammar",cart:"Cards",journey:"Journey",wortschatz:"Vocabulary",lesen:"Reading",schreiben:"Writing"},
+    es:{grammatik:"Gramática",cart:"Tarjetas",journey:"Journey",wortschatz:"Vocabulario",lesen:"Lectura",schreiben:"Escritura"},
+    uk:{grammatik:"Граматика",cart:"Картки",journey:"Journey",wortschatz:"Словник",lesen:"Читання",schreiben:"Письмо"},
+    ar:{grammatik:"القواعد",cart:"البطاقات",journey:"الرحلة",wortschatz:"المفردات",lesen:"القراءة",schreiben:"الكتابة"},
+    fa:{grammatik:"دستور",cart:"کارت‌ها",journey:"سفر",wortschatz:"واژگان",lesen:"خواندن",schreiben:"نوشتن"},
+    ku:{grammatik:"ڕێزمان",cart:"کارت",journey:"گەشت",wortschatz:"وشە",lesen:"خوێندنەوە",schreiben:"نووسین"} })[lang]) || {};
+  void HTl;
+  const hex = ["grammatik","wortschatz","lesen","schreiben","cart","journey"].map(k => ({ key:k, label:sk[k] || k, value:selStats.skills[k] }));
+  const totals = wotdTotals();
+  const st = readStats();
+  const wordsKnown = Object.values(st.wotd).reduce((a, b) => a + b.length, 0);
+  const full = Object.values(st.daily).reduce((a, d) => a + (d.full || 0), 0);
+  let streak = 0; try { streak = JSON.parse(localStorage.getItem("fuxi_streak") || "{}").count || 0; } catch { /* */ }
+  const week = recentDays(7); const maxW = Math.max(1, ...week.map(d => d.n));
+  const overall = Math.round(lvs.reduce((a, l) => a + l.stats.completion, 0) / lvs.length);
+  const isRtl = ["ar", "fa", "ku"].includes(lang);
+  const tile = (v, l) => (<div className="s-dt s-dt-sq s-stat-tile"><div className="s-dt-big">{v}</div><div className="s-dt-s">{l}</div></div>);
+  return (
+    <div className="rise s-stats" dir={isRtl ? "rtl" : "ltr"}>
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: "-.02em", color: "var(--ink)" }}>{T.title}</div>
+        <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 3 }}>{T.sub}</div>
+      </div>
+      <div className="s-dash">
+        <div className="s-dt s-dt-span s-dt-rose">
+          <div className="s-dt-head"><span className="s-dt-ic"><Target size={18} /></span><span className="s-dt-t">{T.overall}</span></div>
+          <div className="s-dt-big">{overall}%</div>
+          <div className="s-dt-bar"><i style={{ width: `${overall}%` }} /></div>
+        </div>
+        {tile(getXp(), T.xp)}{tile(streak, T.streak)}{tile(wordsKnown, T.words)}{tile(full, T.full)}
+        <div className="s-dt s-dt-amber s-dt-sq">
+          <div className="s-dt-head"><span className="s-dt-ic"><TrendingUp size={18} /></span><span className="s-dt-t">{T.pyr}</span></div>
+          <div className="s-dt-s">{T.hint}</div>
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }} dir="ltr">
+            <LevelPyramid levels={lvs} currentLevelId={curId} selectedLevelId={sel} onSelect={setSel} scale={typeof window !== "undefined" && window.innerWidth < 400 ? 0.46 : 0.52} />
+          </div>
+        </div>
+        <div className="s-dt s-dt-green s-dt-sq">
+          <div className="s-dt-head"><span className="s-dt-ic"><Star size={18} /></span><span className="s-dt-t">{T.skills}</span></div>
+          <div className="s-dt-s">{sel}</div>
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", minWidth: 0 }} dir="ltr"><SkillHexagon data={hex} /></div>
+        </div>
+        <div className="s-dt s-dt-span s-dt-purple">
+          <div className="s-dt-head"><span className="s-dt-ic"><Zap size={18} /></span><span className="s-dt-t">{T.week}</span></div>
+          <div dir="ltr" style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 96, marginTop: 10 }}>
+            {week.map(d => (
+              <div key={d.k} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, height: "100%", justifyContent: "flex-end" }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: "var(--on30)" }}>{d.n || ""}</div>
+                <div style={{ width: "100%", maxWidth: 26, height: `${Math.max(4, (d.n / maxW) * 56)}px`, borderRadius: 8, background: d.n ? "var(--acc)" : "rgba(127,127,127,.25)" }} />
+                <div style={{ fontSize: 10.5, opacity: .7 }}>{T.d[d.wd]}</div>
+              </div>
+            ))}
+          </div>
+          {!week.some(d => d.n) && <div className="s-dt-s" style={{ marginTop: 8 }}>{T.none}</div>}
+        </div>
+        <div className="s-dt s-dt-span s-dt-purple">
+          <div className="s-dt-head"><span className="s-dt-ic"><Library size={18} /></span><span className="s-dt-t">{T.lv}</span></div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
+            {lvs.map(l => (
+              <div key={l.id} data-lv={l.id} onClick={() => setSel(l.id)} style={{ cursor: "pointer", padding: "10px 12px", borderRadius: 16, background: "rgba(127,127,127,.12)", outline: l.id === sel ? "2px solid var(--acc)" : "none" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{ background: l.color, color: "#fff", fontWeight: 900, borderRadius: 10, padding: "3px 10px", fontSize: 13 }}>{l.id}</span>
+                  <div className="s-dt-bar" style={{ flex: 1, margin: 0 }}><i style={{ width: `${l.stats.completion}%` }} /></div>
+                  <b style={{ fontSize: 13, minWidth: 38, textAlign: "end" }}>{l.stats.completion}%</b>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginTop: 8, fontSize: 11.5, opacity: .85 }}>
+                  <span>📖 {T.lessons}: {l.stats.lessonsPct}%</span>
+                  <span>✨ {T.wotd}: {l.stats.extras.wotdKnown}/{totals[l.id] || 0}</span>
+                  <span>🗓️ {T.dailyPlan}: {l.stats.extras.dailySteps}/{5 * DAILY_TARGET}</span>
+                  <span>🃏 {T.cards}: {l.stats.cardsOwned}/10</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -3840,6 +3952,8 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
+  const [, bumpStats] = useState(0);
+  useEffect(() => { const on = () => bumpStats(n => n + 1); window.addEventListener("suri-stats", on); return () => window.removeEventListener("suri-stats", on); }, []);
   const journeyLevel = getJourneyLevel();
   const journeyPct   = Math.round((journeyLevel-1)/60*100);
   const xp = getXp();
@@ -3854,19 +3968,19 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
   const HT = {
     tr: { heading:"İlerleme Panosu", pyramidTitle:"Seviye Piramidi", pyramidSub:"Genel ilerleme", hexTitle:"Yeteneklerin", hexSub: (id)=>`${id} — seçili`, current:"Aktif Seviye", done:"tamamlandı",
-      skills:{ grammatik:"Grammatik", cart:"Kartlar", journey:"Journey", wortschatz:"Wortschatz", lesen:"Lesen", hoeren:"Hören" } },
+      skills:{ grammatik:"Grammatik", cart:"Kartlar", journey:"Journey", wortschatz:"Wortschatz", lesen:"Lesen", schreiben:"Schreiben" } },
     ku: { heading:"تابلۆی پێشکەوتن", pyramidTitle:"پیرامیدی ئاست", pyramidSub:"پێشکەوتنی گشتی", hexTitle:"لێهاتووییەکانت", hexSub: (id)=>`${id} — هەڵبژێردراو`, current:"ئاستی چالاک", done:"تەواوبوو",
-      skills:{ grammatik:"ڕێزمان", cart:"کارت", journey:"گەشت", wortschatz:"وشە", lesen:"خوێندنەوە", hoeren:"گوێگرتن" } },
+      skills:{ grammatik:"ڕێزمان", cart:"کارت", journey:"گەشت", wortschatz:"وشە", lesen:"خوێندنەوە", schreiben:"نووسین" } },
     en: { heading:"Progress Board", pyramidTitle:"Level Pyramid", pyramidSub:"Overall progress", hexTitle:"Your Skills", hexSub: (id)=>`${id} — selected`, current:"Current Level", done:"completed",
-      skills:{ grammatik:"Grammar", cart:"Cards", journey:"Journey", wortschatz:"Vocabulary", lesen:"Reading", hoeren:"Listening" } },
+      skills:{ grammatik:"Grammar", cart:"Cards", journey:"Journey", wortschatz:"Vocabulary", lesen:"Reading", schreiben:"Writing" } },
     ar: { heading:"لوحة التقدم", pyramidTitle:"هرم المستويات", pyramidSub:"التقدم الإجمالي", hexTitle:"مهاراتك", hexSub: (id)=>`${id} — محدد`, current:"المستوى الحالي", done:"مكتمل",
-      skills:{ grammatik:"القواعد", cart:"البطاقات", journey:"الرحلة", wortschatz:"المفردات", lesen:"القراءة", hoeren:"الاستماع" } },
+      skills:{ grammatik:"القواعد", cart:"البطاقات", journey:"الرحلة", wortschatz:"المفردات", lesen:"القراءة", schreiben:"الكتابة" } },
     uk: { heading:"Панель прогресу", pyramidTitle:"Піраміда рівнів", pyramidSub:"Загальний прогрес", hexTitle:"Твої навички", hexSub: (id)=>`${id} — обрано`, current:"Поточний рівень", done:"завершено",
-      skills:{ grammatik:"Граматика", cart:"Картки", journey:"Journey", wortschatz:"Словник", lesen:"Читання", hoeren:"Аудіювання" } },
+      skills:{ grammatik:"Граматика", cart:"Картки", journey:"Journey", wortschatz:"Словник", lesen:"Читання", schreiben:"Письмо" } },
     fa: { heading:"داشبورد پیشرفت", pyramidTitle:"هرم سطوح", pyramidSub:"پیشرفت کلی", hexTitle:"مهارت‌های تو", hexSub: (id)=>`${id} — انتخاب‌شده`, current:"سطح فعلی", done:"تکمیل شد",
-      skills:{ grammatik:"دستور زبان", cart:"کارت‌ها", journey:"سفر", wortschatz:"واژگان", lesen:"خواندن", hoeren:"شنیدن" } },
+      skills:{ grammatik:"دستور زبان", cart:"کارت‌ها", journey:"سفر", wortschatz:"واژگان", lesen:"خواندن", schreiben:"نوشتن" } },
     es: { heading:"Panel de progreso", pyramidTitle:"Pirámide de niveles", pyramidSub:"Progreso general", hexTitle:"Tus habilidades", hexSub: (id)=>`${id} — seleccionado`, current:"Nivel actual", done:"completado",
-      skills:{ grammatik:"Gramática", cart:"Tarjetas", journey:"Journey", wortschatz:"Vocabulario", lesen:"Lectura", hoeren:"Escucha" } },
+      skills:{ grammatik:"Gramática", cart:"Tarjetas", journey:"Journey", wortschatz:"Vocabulario", lesen:"Lectura", schreiben:"Escritura" } },
   };
   const ht = HT[lang] || HT.tr;
 
@@ -3876,7 +3990,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
     { key:"journey",    icon:"🗺️", label:ht.skills.journey,    value:selectedStats.skills.journey },
     { key:"wortschatz", icon:"📚", label:ht.skills.wortschatz, value:selectedStats.skills.wortschatz },
     { key:"lesen",       icon:"📖", label:ht.skills.lesen,       value:selectedStats.skills.lesen },
-    { key:"hoeren",      icon:"🎧", label:ht.skills.hoeren,      value:selectedStats.skills.hoeren },
+    { key:"schreiben",   icon:"✍️", label:ht.skills.schreiben,   value:selectedStats.skills.schreiben },
   ];
 
   return (
@@ -4005,7 +4119,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
         {/* Level pyramid */}
         <div className="s-dt s-dt-amber s-dt-sq">
-          <div className="s-dt-head"><span className="s-dt-ic"><TrendingUp size={18} /></span><span className="s-dt-t">{ht.pyramidTitle}</span></div>
+          <div className="s-dt-head"><span className="s-dt-ic"><TrendingUp size={18} /></span><span className="s-dt-t">{ht.pyramidTitle}</span>{setTab && <button type="button" className="s-capsule" style={{ marginInlineStart:"auto" }} onClick={() => setTab("stats")}>{(ST[lang]||ST.en).nav} ›</button>}</div>
           <div className="s-dt-s">{ht.pyramidSub}</div>
           <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center" }}>
             <LevelPyramid levels={levelsWithStats} currentLevelId={currentLevelId}
@@ -4015,7 +4129,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
         {/* Skill hexagon */}
         <div className="s-dt s-dt-green s-dt-sq">
-          <div className="s-dt-head"><span className="s-dt-ic"><Star size={18} /></span><span className="s-dt-t">{ht.hexTitle}</span></div>
+          <div className="s-dt-head"><span className="s-dt-ic"><Star size={18} /></span><span className="s-dt-t">{ht.hexTitle}</span>{setTab && <button type="button" className="s-capsule" style={{ marginInlineStart:"auto" }} onClick={() => setTab("stats")}>{(ST[lang]||ST.en).nav} ›</button>}</div>
           <div className="s-dt-s">{ht.hexSub(selectedLevelId)}</div>
           <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", minWidth:0 }}>
             <SkillHexagon data={hexData} />

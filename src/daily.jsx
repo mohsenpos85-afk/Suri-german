@@ -1,4 +1,5 @@
 // Daily plan: five short steps per day at the learner's chosen level, with an XP level ring.
+import { recordDaily } from "./lib/stats.js";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { LESSONS } from "./data/lessons";
 import { GRAMMAR_QUIZ } from "./data/grammarQuiz";
@@ -249,6 +250,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
   const allDone = doneCount === STEPS.length;
 
   const complete = (s, pct) => {
+    recordDaily(level, s, pct);
     const cur = readState(); const l = cur.byLevel[level] || { done: {}, awarded: {} };
     l.done[s] = Math.max(pct, l.done[s] || 0);
     let gain = 0;

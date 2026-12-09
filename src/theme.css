@@ -576,3 +576,39 @@ html[data-glass="night"] .s-glassback {
   .s-stats .s-dash .s-dt-amber, .s-stats .s-dash .s-dt-green { grid-column: span 2; min-height: 300px; }
   .s-stats .s-dash .s-dt-span { grid-column: 1 / -1; min-height: 0; }
 }
+
+/* ── Glass: every level screen panel keeps its colour but turns translucent frosted glass ── */
+.s-glass,
+.lessons-root .s-lv-stats,
+.lessons-root .s-capsule,
+.lessons-root [style*="background: var(--surface)"],
+.lessons-root [style*="background:var(--surface)"] {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--surface) 62%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, #fff 50%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: 0 12px 30px -14px rgba(22,40,58,.35), inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(255,255,255,.08) !important;
+}
+.lessons-root .s-plate {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--acc-lt) 70%, transparent), color-mix(in srgb, var(--acc) 30%, transparent));
+  border: 1px solid color-mix(in srgb, #fff 55%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,.6), 0 6px 14px -6px rgba(22,40,58,.3);
+}
+.lessons-root .s-lv-hero {
+  background: linear-gradient(135deg, color-mix(in srgb, color-mix(in srgb, var(--acc-dk) 70%, #0B1620) 90%, transparent), color-mix(in srgb, color-mix(in srgb, var(--acc-dk) 70%, #0B1620) 72%, transparent));
+  border: 1px solid color-mix(in srgb, #fff 28%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 18px 40px -18px rgba(8,20,32,.55), inset 1px 1px 0 rgba(255,255,255,.3);
+}
+.lessons-root .s-lv-pct {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--acc-btn) 80%, transparent), color-mix(in srgb, var(--acc-btn) 55%, transparent));
+  border: 1px solid color-mix(in srgb, #fff 40%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html[data-glass="night"] .s-glass,
+html[data-glass="night"] .lessons-root .s-lv-stats,
+html[data-glass="night"] .lessons-root .s-capsule,
+html[data-glass="night"] .lessons-root [style*="background: var(--surface)"] {
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 12px 30px -14px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.14) !important;
+}

@@ -10620,7 +10620,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
           </p>
         </div>
         {/* progress badge */}
-        <div style={{ background: "var(--surface)", borderRadius: 18, padding: "8px 14px", display: "flex", alignItems: "center", gap: 10, boxShadow: "var(--sh-card)", flexShrink: 0 }}>
+        <div className="s-glass" style={{ borderRadius: 18, padding: "8px 14px", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
           <span className="s-plate" style={{ width: 32, height: 32 }}>
             <TrendingUp size={15} />
           </span>

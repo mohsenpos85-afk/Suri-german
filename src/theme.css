@@ -612,3 +612,21 @@ html[data-glass="night"] .lessons-root [style*="background: var(--surface)"] {
   border-color: rgba(255,255,255,.14);
   box-shadow: 0 12px 30px -14px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.14) !important;
 }
+
+/* Home radio tile: frosted glass (same pale tone, translucent) */
+.s-dt.s-radio-home.s-dt-frost {
+  background: linear-gradient(150deg, rgba(255,255,255,.5), rgba(205,222,232,.22));
+  border: 1px solid rgba(255,255,255,.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 14px 30px -16px rgba(22,40,58,.4), inset 1px 1px 0 rgba(255,255,255,.7), inset -1px -1px 0 rgba(255,255,255,.1);
+}
+.s-radio-home .s-radio-chip { background: rgba(255,255,255,.45); box-shadow: inset 1px 1px 0 rgba(255,255,255,.6); }
+html[data-glass="night"] .s-dt.s-radio-home.s-dt-frost {
+  --ink: #EEF3E6; --muted: #B9C7A8; --acc-tx: #D8F26A; --acc-dk: #D8F26A; color: #EEF3E6;
+  background: linear-gradient(150deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+  border-color: rgba(255,255,255,.18);
+  box-shadow: 0 14px 30px -16px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.2);
+}
+html[data-glass="night"] .s-radio-home .s-radio-chip { background: rgba(255,255,255,.12); }
+html[data-glass="night"] .s-radio-dots button { background: rgba(255,255,255,.3); }
+html[data-glass="night"] .s-radio-dots button.on { background: #fff; }

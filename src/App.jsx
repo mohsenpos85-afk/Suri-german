@@ -4300,8 +4300,8 @@ function Donut({ pct, size = 132 }) {
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       <defs>
         <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#06b6d4" />
-          <stop offset="100%" stopColor="#a855f7" />
+          <stop offset="0%" style={{ stopColor:"var(--acc)" }} />
+          <stop offset="100%" style={{ stopColor:"var(--acc-btn)" }} />
         </linearGradient>
       </defs>
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(148,163,184,.15)" strokeWidth={stroke} />
@@ -4309,7 +4309,7 @@ function Donut({ pct, size = 132 }) {
         strokeLinecap="round" strokeDasharray={`${filled} ${circ - filled}`}
         transform={`rotate(-90 ${size/2} ${size/2})`} style={{ transition:"stroke-dasharray .7s cubic-bezier(.22,1,.36,1)", filter:"drop-shadow(0 0 6px rgba(6,182,212,.45))" }} />
       <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle"
-        style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:size*0.24, fontWeight:800, fill:"#06b6d4" }}>{Math.round(v)}%</text>
+        style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:size*0.24, fontWeight:800, fill:"var(--acc-tx)" }}>{Math.round(v)}%</text>
     </svg>
   );
 }
@@ -5863,7 +5863,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
       <div style={{ marginTop: 26, background: C.card, borderRadius: 22, padding: "24px 20px", border: `1px solid ${C.line}`, boxShadow: "0 4px 24px rgba(0,0,0,.06)" }}>
         {/* header */}
         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:20 }}>
-          <div style={{ width:40, height:40, borderRadius:12, background:"linear-gradient(135deg,var(--acc-btn),#818cf8)", display:"grid", placeItems:"center", flexShrink:0, boxShadow:"0 4px 12px color-mix(in srgb, var(--acc) 30%, transparent)" }}>
+          <div style={{ width:40, height:40, borderRadius:12, background:"linear-gradient(135deg,var(--acc-btn),var(--acc-dk))", display:"grid", placeItems:"center", flexShrink:0, boxShadow:"0 4px 12px color-mix(in srgb, var(--acc) 30%, transparent)" }}>
             <span style={{ fontSize:20 }}>🧠</span>
           </div>
           <div>
@@ -5898,7 +5898,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
         )}
 
         {/* button */}
-        <button onClick={generate} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,var(--acc-btn),#818cf8)", color:"#fff", boxShadow:"0 4px 14px color-mix(in srgb, var(--acc) 35%, transparent)" }}>
+        <button onClick={generate} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,var(--acc),var(--cta-bg-end))", color:"var(--cta-tx)", boxShadow:"0 4px 14px color-mix(in srgb, var(--acc) 35%, transparent)" }}>
           {pct > 0 ? tApp(lang,"ai_continue10") : tApp(lang,"ai_start")}
         </button>
       </div>
@@ -5973,7 +5973,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
               })}
             </div>
             {reviewed && q.why && (
-              <div style={{ marginTop: 10, background: "#fff8ec", border: `1px solid ${C.gold}`, borderRadius: 10, padding: "9px 13px", fontSize: 13.5, lineHeight: 1.7 }}>
+              <div style={{ marginTop: 10, background: "color-mix(in srgb, var(--surface) 86%, var(--acc))", color: "var(--ink)", border: "1px solid var(--acc-btn)", borderRadius: 10, padding: "9px 13px", fontSize: 13.5, lineHeight: 1.7 }}>
                 <span style={{ color: C.gold, fontWeight: 700 }}>◆ </span>{q.why}
               </div>
             )}
@@ -8510,7 +8510,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
           {sec.type === "schreiben" && (<>
             {content.teilA ? (<>
               <div style={{ fontWeight: 700, color: C.muted, fontSize: 13 }}>Teil A — Formular</div>
-              <div style={{ background: "#fff8ec", border: `1px solid ${C.gold}`, borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.teilA.intro}</div>
+              <div style={{ background: "color-mix(in srgb, var(--surface) 86%, var(--acc))", color: "var(--ink)", border: "1px solid var(--acc-btn)", borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.teilA.intro}</div>
               <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="ltr"><De size={14.5}>{content.teilA.person}</De></div>
               <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 16 }}>
                 {content.teilA.fields.map((f, i) => (
@@ -8522,9 +8522,9 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
                 ))}
               </div>
               <div style={{ fontWeight: 700, color: C.muted, fontSize: 13, marginTop: 6 }}>Teil B — E-Mail</div>
-              <div style={{ background: "#fff8ec", border: `1px solid ${C.gold}`, borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.teilB.task}</div>
+              <div style={{ background: "color-mix(in srgb, var(--surface) 86%, var(--acc))", color: "var(--ink)", border: "1px solid var(--acc-btn)", borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.teilB.task}</div>
             </>) : (
-              <div style={{ background: "#fff8ec", border: `1px solid ${C.gold}`, borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.task}</div>
+              <div style={{ background: "color-mix(in srgb, var(--surface) 86%, var(--acc))", color: "var(--ink)", border: "1px solid var(--acc-btn)", borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.task}</div>
             )}
             <div style={{ background: "#eef6ef", border: `1px solid ${C.green}`, borderRadius: 12, padding: "14px 16px", textAlign: "center" }}>
               <div style={{ fontSize: 22 }}>✏️📓</div>
@@ -8534,7 +8534,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
           </>)}
 
           {sec.type === "muendlich" && (<>
-            <div style={{ background: "#fff8ec", border: `1px solid ${C.gold}`, borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.task}</div>
+            <div style={{ background: "color-mix(in srgb, var(--surface) 86%, var(--acc))", color: "var(--ink)", border: "1px solid var(--acc-btn)", borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="auto">{content.task}</div>
             <div style={{ fontSize: 12.5, color: C.muted }}>ⓘ {lang === "tr" ? "Bu bölüm sözlü pratik içindir ve puanlara dahil edilmez — yüksek sesle konuşun." : lang === "en" ? "This section is for spoken practice and isn't scored — speak out loud." : lang === "ar" ? "هذا القسم للتدريب الشفهي ولا يُحتسب في الدرجات — تحدث بصوت عالٍ." : lang === "es" ? "Esta sección es para practicar el habla y no se puntúa — habla en voz alta." : lang === "uk" ? "Цей розділ для усної практики й не оцінюється — говоріть уголос." : lang === "fa" ? "این بخش برای تمرین شفاهی است و امتیازدهی نمی‌شود — بلند صحبت کنید." : "ئەم بەشە بۆ مەشقی زارەکییە و لە نمرە ناژمێردرێت — بە دەنگی بەرز قسەی بکە."}</div>
           </>)}
         </div>
@@ -9079,7 +9079,7 @@ function GrammarMiniQuiz({ level, g, lang, accent }) {
   if (!items?.length) return null;
   return (
     <div className="rise" style={{ animationDelay: "170ms" }}>
-      <button onClick={() => setOpen(o => !o)} style={{ width: "100%", textAlign: "start", background: `${A(accent,"12")}`, border: `1.5px solid ${A(accent,"40")}`, color: accent, borderRadius: 14, padding: "12px 14px", fontWeight: 800, fontSize: 14.5, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <button onClick={() => setOpen(o => !o)} style={{ width: "100%", textAlign: "start", background: `${A(accent,"12")}`, border: `1.5px solid ${A(accent,"40")}`, color: `color-mix(in srgb, ${accent} var(--lvmix, 100%), #fff)`, borderRadius: 14, padding: "12px 14px", fontWeight: 800, fontSize: 14.5, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span>📝 {qzT(lang, "mini")} · {items.length}</span><span>{open ? "▲" : "▼"}</span>
       </button>
       {open && <div style={{ marginTop: 10 }}><QuizRunner items={items} lang={lang} accent={accent} /></div>}
@@ -9180,7 +9180,9 @@ function TopicBoxes({ items, selIdx, onSelect, onPick, parent, ownColor, getTitl
     tmRef.current = setTimeout(() => { st.style.height = ""; st.style.overflow = ""; st.style.transition = ""; }, 540);
   }, [openIdx]);
 
-  const colorOf = (it, i) => (ownColor && getColor ? getColor(it, i) : SUB_PALETTE[i % SUB_PALETTE.length]);
+  // every sub-topic tile wears the current level's own colours (shades of its accent), never a rainbow
+  const LV_SHADES = ["var(--acc-btn)", "color-mix(in srgb, var(--acc-btn) 72%, #000)", "var(--acc-dk)", "color-mix(in srgb, var(--acc-btn) 80%, var(--ink))"];
+  const colorOf = (it, i) => LV_SHADES[i % LV_SHADES.length];
 
   function toggle(i, ev) {
     const btn = ev.currentTarget;
@@ -9391,16 +9393,16 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
       {/* table */}
       {gt && (
         <div className="rise" style={{ animationDelay:"60ms" }}>
-          <WPLabel icon={SlidersHorizontal} label={tApp(lang,"gc_table")} color="#7B6BB5" />
-          <div style={{ overflowX:"auto", border:"1.5px solid #7B6BB51A", borderRadius:14, boxShadow:"0 2px 0 rgba(0,0,0,.05),0 5px 16px rgba(123,107,181,.07)" }}>
+          <WPLabel icon={SlidersHorizontal} label={tApp(lang,"gc_table")} color={lc} />
+          <div style={{ overflowX:"auto", border:`1.5px solid ${A(lc,"33")}`, borderRadius:14, boxShadow:"0 2px 0 rgba(0,0,0,.05),0 5px 16px rgba(0,0,0,.06)" }}>
             <table dir={gtLtr?"ltr":"rtl"} style={{ width:"100%", borderCollapse:"collapse", fontSize:14 }}>
-              <thead><tr style={{ background:"#7B6BB5" }}>
+              <thead><tr style={{ background:lc }}>
                 {gtHeaders.map((h,hi) => <th key={hi} style={{ color:"#fff",fontWeight:700,padding:"10px 12px",textAlign:gtLtr?"left":"right",whiteSpace:"nowrap" }}><span dir="auto">{h}</span></th>)}
               </tr></thead>
               <tbody>{gtRows.map((row,ri) => (
-                <tr key={ri} style={{ background:ri%2?"color-mix(in srgb, var(--surface) 90%, #7B6BB5)":"var(--surface)" }}>
+                <tr key={ri} style={{ background:ri%2?`color-mix(in srgb, var(--surface) 88%, ${lc})`:"var(--surface)" }}>
                   {row.map((cell,ci) => (
-                    <td key={ci} style={{ padding:"9px 12px",borderTop:"1px solid rgba(127,127,127,.22)",textAlign:gtLtr?"left":"right",color:ci===0?"var(--ink)":"color-mix(in srgb, #7B6BB5 72%, var(--ink))",fontWeight:ci===0?700:500 }}>
+                    <td key={ci} style={{ padding:"9px 12px",borderTop:"1px solid rgba(127,127,127,.22)",textAlign:gtLtr?"left":"right",color:ci===0?"var(--ink)":`color-mix(in srgb, color-mix(in srgb, ${lc} var(--lvmix, 100%), #fff) 80%, var(--ink))`,fontWeight:ci===0?700:500 }}>
                       <span dir="auto" style={{ fontFamily:/[A-Za-zÄÖÜäöüß]/.test(cell)?"'Satoshi',system-ui,sans-serif":"inherit" }}>{cell}</span>
                     </td>
                   ))}
@@ -9456,11 +9458,11 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
       )}
       {/* examples */}
       <div className="rise" style={{ animationDelay:"128ms" }}>
-        <WPLabel icon={BookOpen} label={`${tApp(lang,"gc_examples")} / Beispiele (${exList.length})`} color={C.gold} />
+        <WPLabel icon={BookOpen} label={`${tApp(lang,"gc_examples")} / Beispiele (${exList.length})`} color={lc} />
         <div style={{ display:"grid", gap:8 }}>
           {exList.map((e,i) => (
             <div key={i} className="rise" style={{ animationDelay:`${142+i*18}ms`, background:"var(--surface)", border:"1.5px solid #F0F1F5", borderRadius:13, padding:"11px 13px", display:"flex", gap:10, alignItems:"flex-start", boxShadow:"0 1px 0 rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.05)" }}>
-              <span style={{ width:21,height:21,borderRadius:6,background:`${A(C.gold,"18")}`,display:"grid",placeItems:"center",fontSize:12,fontWeight:800,color:C.gold,flexShrink:0,marginTop:1 }}>{i+1}</span>
+              <span style={{ width:21,height:21,borderRadius:6,background:`${A(lc,"18")}`,display:"grid",placeItems:"center",fontSize:12,fontWeight:800,color:`color-mix(in srgb, ${lc} var(--lvmix, 100%), #fff)`,flexShrink:0,marginTop:1 }}>{i+1}</span>
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex",alignItems:"flex-start",gap:4 }}>
                   <div style={{ flex:1 }}><De size={15} color="var(--ink)">{e.de}</De></div>
@@ -10365,11 +10367,11 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
         {/* table */}
         {gt && (
           <div className="rise" style={{ animationDelay:"120ms", marginBottom: 16 }}>
-            <SectionLabel icon={SlidersHorizontal} label={UI_LABEL.shortTable[lang] || UI_LABEL.shortTable.ku} color="#7B6BB5" />
-            <div style={{ overflowX: "auto", border: `1.5px solid #7B6BB520`, borderRadius: 16, boxShadow: "0 2px 0 rgba(0,0,0,.05), 0 6px 18px rgba(123,107,181,.08)" }}>
+            <SectionLabel icon={SlidersHorizontal} label={UI_LABEL.shortTable[lang] || UI_LABEL.shortTable.ku} color={lc} />
+            <div style={{ overflowX: "auto", border: `1.5px solid ${A(lc,"33")}`, borderRadius: 16, boxShadow: "0 2px 0 rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.06)" }}>
               <table dir={gtLtr ? "ltr" : "rtl"} style={{ width: "100%", borderCollapse: "collapse", fontSize: 14.5 }}>
                 <thead>
-                  <tr style={{ background: "#7B6BB5" }}>
+                  <tr style={{ background: lc }}>
                     {gtHeaders.map((h, hi) => (
                       <th key={hi} style={{ color: "#fff", fontWeight: 700, padding: "11px 14px", textAlign: gtLtr ? "left" : "right", whiteSpace: "nowrap" }}><span dir="auto">{h}</span></th>
                     ))}
@@ -10377,9 +10379,9 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 </thead>
                 <tbody>
                   {gtRows.map((row, ri) => (
-                    <tr key={ri} style={{ background: ri % 2 ? "#F6F4FB" : "#fff" }}>
+                    <tr key={ri} style={{ background: ri % 2 ? `color-mix(in srgb, var(--surface) 88%, ${lc})` : "var(--surface)" }}>
                       {row.map((cell, ci) => (
-                        <td key={ci} style={{ padding: "10px 14px", borderTop: "1px solid #EDE8F5", textAlign: gtLtr ? "left" : "right", color: ci === 0 ? "#1A1F2E" : "#7B6BB5", fontWeight: ci === 0 ? 700 : 500 }}>
+                        <td key={ci} style={{ padding: "10px 14px", borderTop: "1px solid rgba(127,127,127,.22)", textAlign: gtLtr ? "left" : "right", color: ci === 0 ? "var(--ink)" : `color-mix(in srgb, color-mix(in srgb, ${lc} var(--lvmix, 100%), #fff) 80%, var(--ink))`, fontWeight: ci === 0 ? 700 : 500 }}>
                           <span dir="auto" style={{ fontFamily: /[A-Za-zÄÖÜäöüß]/.test(cell) ? "'Satoshi',system-ui,sans-serif" : "inherit" }}>{cell}</span>
                         </td>
                       ))}
@@ -10651,7 +10653,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
               <div style={{ minWidth:0 }}>
                 <div style={{ display:"flex", alignItems:"baseline", gap:10, flexWrap:"wrap" }}>
                   <span style={{ fontSize:40, fontWeight:900, color:"var(--ice)", lineHeight:1, letterSpacing:"-.03em" }}>{level}</span>
-                  <span style={{ fontSize:16, fontWeight:700, color:"var(--acc-lt)" }}>
+                  <span style={{ fontSize:16, fontWeight:700, color:"rgba(255,255,255,.9)" }}>
                     {(() => { const lv = LEVELS.find(l=>l.id===level); return lv?.['label' + lang.charAt(0).toUpperCase() + lang.slice(1)] || lv?.label; })()}
                   </span>
                 </div>
@@ -10909,7 +10911,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
 
       {mode === "pre" && (
         <div className="rise">
-          <div style={{ background: `linear-gradient(225deg, ${C.gold}, #8a5a12)`, color: "#fff8ec", borderRadius: 18, padding: "22px 20px", marginBottom: 6 }}>
+          <div style={{ background: "linear-gradient(225deg, var(--acc-btn), var(--acc-dk))", color: "#fff", borderRadius: 18, padding: "22px 20px", marginBottom: 6 }}>
             <div style={{ marginBottom: 6 }}><ClipboardCheck size={30} color="#fff8ec" /></div>
             <div style={{ fontWeight: 700, fontSize: 21 }}>{tL("pretest_title")} — {tL("level_label")} {level}</div>
             <div style={{ fontSize: 14, opacity: .92, marginTop: 8, lineHeight: 1.9 }}>
@@ -11715,9 +11717,9 @@ function Flashcards({ fixedLevel, onBack, favs = [], toggleFav, lang = "ku" } = 
                         <div style={{ background:artInfo.color, color:"#fff", fontSize:12, fontWeight:700,
                           padding:"2px 12px", borderRadius:99 }}>{artInfo.art}</div>
                       )}
-                      <De size={displayWord.length <= 9 ? 34 : displayWord.length <= 13 ? 26 : displayWord.length <= 18 ? 20 : 16} color={C.ink}>{displayWord}</De>
+                      <De size={displayWord.length <= 9 ? 34 : displayWord.length <= 13 ? 26 : displayWord.length <= 18 ? 20 : 16} color="#1A1F2E">{displayWord}</De>
                       <div><Speak text={card.de} size={22} /></div>
-                      <div style={{ fontSize:12, letterSpacing:".07em", color:C.muted, fontWeight:600 }}>Deutsch</div>
+                      <div style={{ fontSize:12, letterSpacing:".07em", color:"#5A6577", fontWeight:600 }}>Deutsch</div>
                     </div>
 
                     {/* ── BACK: example sentence ── */}

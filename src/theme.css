@@ -630,3 +630,9 @@ html[data-glass="night"] .s-dt.s-radio-home.s-dt-frost {
 html[data-glass="night"] .s-radio-home .s-radio-chip { background: rgba(255,255,255,.12); }
 html[data-glass="night"] .s-radio-dots button { background: rgba(255,255,255,.3); }
 html[data-glass="night"] .s-radio-dots button.on { background: #fff; }
+html[data-glass="night"] .lessons-root .s-plate { color: #fff; background: linear-gradient(150deg, color-mix(in srgb, var(--acc-btn) 85%, transparent), color-mix(in srgb, var(--acc-btn) 55%, transparent)); }
+
+/* readable level-coloured text on dark glass (night): lift the tile colour toward white */
+html[data-glass="night"] .s-tb-sub,
+html[data-glass="night"] .s-tb-box i { color: color-mix(in srgb, var(--tb) 45%, #fff); }
+html[data-glass="night"] .s-tb-box b { color: color-mix(in srgb, var(--tb) 25%, #fff); }

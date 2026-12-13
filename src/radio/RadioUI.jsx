@@ -1,7 +1,7 @@
 // Radio & Hören: home card, internal screen, persistent mini player and full player.
 // All strings are German on purpose (the feature is about listening to German).
 import { stationText, langDir, tipsText, ui, errText } from "./i18n.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Radio, ChevronLeft, Play, Pause, Heart, Lock, Moon, Volume2, X, Headphones, Info, ExternalLink, Loader2, SkipBack, SkipForward } from "lucide-react";
 import { LEVEL_PALETTE, A } from "../theme";
@@ -120,43 +120,90 @@ export function HomeRadioTile({ onOpen, lang }) {
   const list = STATIONS.filter(isPlayable).length ? STATIONS.filter(isPlayable) : STATIONS;
   const cur = list.find((x) => x.id === r.stationId) || list[0];
   const playing = r.stationId === cur.id && (r.status === "playing" || r.status === "buffering" || r.status === "loading");
+  const busy = r.stationId === cur.id && (r.status === "loading" || r.status === "buffering");
   const vol = Math.round((r.volume ?? 1) * 100);
-  const bar = useRef(null);
-  const setFrom = (e) => { const el = bar.current; if (!el || !r.volumeSupported) return; const b = el.getBoundingClientRect(); radio.setVolume(1 - (e.clientY - b.top) / b.height); };
-  const [open, setOpen] = useState(false);
-  const onBox = (e) => { if (e.target.closest("button, .s-rt-vol, .s-rt-list")) return; setOpen((o) => !o); };
-  const pick = (id) => { if (r.stationId === id) radio.toggle(); else radio.play(id); setOpen(false); };
   const step = (d) => { const i = list.findIndex((x) => x.id === cur.id); radio.play(list[(i + d + list.length) % list.length].id); };
+  const toggle = () => (r.stationId === cur.id ? radio.toggle() : radio.play(cur.id));
+  // grow-into-sheet animation, same as Word of the day
+  const DUR = 420;
+  const [phase, setPhase] = useState("closed"); const [from, setFrom] = useState(null); const [target, setTarget] = useState(null);
+  const cardRef = useRef(null); const timer = useRef(null);
+  const reduce = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+  const openSheet = () => {
+    if (!cardRef.current || phase !== "closed") return;
+    const rc = cardRef.current.getBoundingClientRect();
+    setFrom({ top: rc.top, left: rc.left, width: rc.width, height: rc.height });
+    const vw = window.innerWidth, vh = window.innerHeight; const w = Math.min(vw - 32, 480), h = Math.min(vh - 96, 640);
+    setTarget({ top: Math.max(16, (vh - h) / 2), left: (vw - w) / 2, width: w, height: h });
+    setPhase("opening"); requestAnimationFrame(() => requestAnimationFrame(() => setPhase("open")));
+  };
+  const close = useCallback(() => {
+    if (phase === "closed" || phase === "closing") return;
+    if (cardRef.current) { const rc = cardRef.current.getBoundingClientRect(); setFrom({ top: rc.top, left: rc.left, width: rc.width, height: rc.height }); }
+    setPhase("closing"); clearTimeout(timer.current); timer.current = setTimeout(() => setPhase("closed"), reduce() ? 0 : DUR);
+  }, [phase]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const shown = phase !== "closed"; const open_ = phase === "open";
+  useNavLayer(shown && phase !== "closing", close, { depth: 2, modal: true }, "radiotile");
+  const box = open_ ? target : from;
+  const bs = box ? { top: box.top, left: box.left, width: box.width, height: box.height, borderRadius: open_ ? 30 : 22,
+    transition: reduce() ? "none" : `top ${DUR}ms cubic-bezier(.22,1,.36,1), left ${DUR}ms cubic-bezier(.22,1,.36,1), width ${DUR}ms cubic-bezier(.22,1,.36,1), height ${DUR}ms cubic-bezier(.22,1,.36,1), border-radius ${DUR}ms ease` } : {};
+  const bar = useRef(null);
+  const setFromY = (e) => { const el = bar.current; if (!el || !r.volumeSupported) return; const bb = el.getBoundingClientRect(); radio.setVolume(1 - (e.clientY - bb.top) / bb.height); };
+  const Vol = ({ big }) => (
+    <div ref={big ? bar : null} className={`s-rt-vol${big ? " big" : ""}`} role="slider" aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} aria-disabled={!r.volumeSupported} tabIndex={0}
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => { if (!big) return; e.currentTarget.setPointerCapture(e.pointerId); setFromY(e); }}
+      onPointerMove={(e) => { if (big && e.buttons) setFromY(e); }}
+      onKeyDown={(e) => { if (e.key === "ArrowUp") radio.setVolume((r.volume ?? 1) + 0.05); if (e.key === "ArrowDown") radio.setVolume((r.volume ?? 1) - 0.05); }}>
+      <i style={{ height: `${vol}%` }} />
+    </div>);
+  const Ctl = () => (
+    <div className="s-rt-ctl">
+      <button type="button" className="s-rt-sk" aria-label="‹" onClick={(e) => { e.stopPropagation(); step(-1); }}><SkipBack size={15} fill="currentColor" /></button>
+      <button type="button" className="s-rt-play" data-on={playing ? "1" : "0"} aria-label={playing ? `${cur.name} – ${u.pause}` : `${cur.name} – ${u.play}`} onClick={(e) => { e.stopPropagation(); toggle(); }}>
+        {busy ? <Loader2 size={18} className="s-radio-spin" /> : playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+      </button>
+      <button type="button" className="s-rt-sk" aria-label="›" onClick={(e) => { e.stopPropagation(); step(1); }}><SkipForward size={15} fill="currentColor" /></button>
+    </div>);
   return (
-    <div className={`s-rt s-dt s-dt-teal s-half${open ? " s-rt-x" : ""}`} dir="ltr" role="region" aria-label={u.title} onClick={onBox}>
-      <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
-      <div ref={bar} className="s-rt-vol" role="slider" aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} aria-disabled={!r.volumeSupported} tabIndex={0}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setFrom(e); }}
-        onPointerMove={(e) => { if (e.buttons) setFrom(e); }}
-        onKeyDown={(e) => { if (e.key === "ArrowUp") radio.setVolume((r.volume ?? 1) + 0.05); if (e.key === "ArrowDown") radio.setVolume((r.volume ?? 1) - 0.05); }}>
-        <i style={{ height: `${vol}%` }} />
+    <>
+      <div ref={cardRef} className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title} onClick={(e) => { if (!e.target.closest("button, .s-rt-vol")) openSheet(); }}>
+        <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
+        <Vol />
+        <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={cur.name}>{cur.name}</button>
+        <Ctl />
       </div>
-      <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={`${cur.name}`}>{cur.name}</button>
-      <div className="s-rt-ctl">
-        <button type="button" className="s-rt-sk" aria-label="‹" onClick={() => step(-1)}><SkipBack size={15} fill="currentColor" /></button>
-        <button type="button" className="s-rt-play" data-on={playing ? "1" : "0"} aria-label={playing ? `${cur.name} – ${u.pause}` : `${cur.name} – ${u.play}`}
-          onClick={() => (r.stationId === cur.id ? radio.toggle() : radio.play(cur.id))}>
-          {r.stationId === cur.id && (r.status === "loading" || r.status === "buffering") ? <Loader2 size={18} className="s-radio-spin" /> : playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-        </button>
-        <button type="button" className="s-rt-sk" aria-label="›" onClick={() => step(1)}><SkipForward size={15} fill="currentColor" /></button>
-      </div>
-      {open && (
-        <div className="s-rt-list" role="listbox" aria-label={u.sender}>
-          {list.map((x) => (
-            <button key={x.id} type="button" role="option" aria-selected={x.id === cur.id} className={x.id === cur.id ? "on" : ""} onClick={() => pick(x.id)}>
-              <StationLogo s={x} size={26} icon={14} plate={false} />
-              <span className="s-rt-n">{x.name}</span>
-              {x.id === cur.id && playing && <i className="s-rt-eq" aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+      {shown && createPortal(
+        <div className="s-rt-layer" role="dialog" aria-modal="true" aria-label={u.title} dir="ltr">
+          <div className="s-rt-backdrop" onClick={close} style={{ opacity: open_ ? 1 : 0, transition: reduce() ? "none" : `opacity ${DUR}ms ease` }} />
+          <div className="s-rt-box" style={bs}>
+            <div className="s-rt-inner" style={{ opacity: open_ ? 1 : 0, transition: reduce() ? "none" : `opacity ${open_ ? 260 : 120}ms ease ${open_ ? 140 : 0}ms` }}>
+              <div className="s-rt-top">
+                <span className="s-rt-title"><Headphones size={16} /> {u.title}</span>
+                <button type="button" className="s-rt-sk" onClick={close} aria-label={u.back}><X size={15} /></button>
+              </div>
+              <div className="s-rt-now">
+                <Vol big />
+                <div className="s-rt-now-r">
+                  <StationLogo s={cur} size={44} icon={22} plate={false} />
+                  <div className="s-rt-now-n">{cur.name}</div>
+                  <Ctl />
+                </div>
+              </div>
+              <div className="s-rt-list" role="listbox" aria-label={u.sender}>
+                {list.map((x) => (
+                  <button key={x.id} type="button" role="option" aria-selected={x.id === cur.id} className={x.id === cur.id ? "on" : ""} onClick={() => { if (r.stationId === x.id) radio.toggle(); else radio.play(x.id); }}>
+                    <StationLogo s={x} size={26} icon={14} plate={false} />
+                    <span className="s-rt-n">{x.name}</span>
+                    {x.id === x.id && r.stationId === x.id && playing && <i className="s-rt-eq" aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>, document.body)}
+    </>
   );
 }
 

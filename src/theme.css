@@ -448,7 +448,7 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
 .s-fav-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .s-fav-card.pressing { transform: scale(.985); transition: transform .12s; }
 /* overlays drawn on <body> do not inherit the app font */
-.s-fd-box, .s-wotd-box, .s-radio-full { font-family: 'Vazirmatn', sans-serif; }
+.s-fd-box, .s-wotd-box, .s-radio-full, .s-rt-box { font-family: 'Vazirmatn', sans-serif; }
 
 /* ── Topic boxes: horizontal neon strip + content stage (Seviyeler: Grammatik / Wörter / Übung) ── */
 .s-tb-wrap{--rail:var(--acc);margin:0 0 18px;position:relative}
@@ -717,11 +717,6 @@ html[data-glass="day"] .s-rt-play { background: #1F2A1A; color: var(--acc-lt, #D
 
 .s-rt.s-dt { align-items: center; justify-content: space-between; gap: 6px; position: relative; }
 
-/* Radio tile: tap an empty spot to grow and pick a channel */
-.s-trio:has(.s-rt-x) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.s-trio .s-rt.s-rt-x { grid-column: 1 / -1; aspect-ratio: auto; cursor: pointer; }
-.s-rt { cursor: pointer; }
-.s-rt-x .s-rt-vol { flex: none; height: 70px; width: 100%; max-width: 160px; }
 .s-rt-list { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; cursor: default; }
 .s-rt-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: none; border-radius: 14px; background: rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; font-weight: 700; text-align: start; cursor: pointer; }
 .s-rt-list button.on { background: color-mix(in srgb, var(--acc) 35%, transparent); }
@@ -731,6 +726,27 @@ html[data-glass="day"] .s-rt-list button.on { background: color-mix(in srgb, var
 .s-rt-eq { width: 14px; height: 14px; border-radius: 3px; background: var(--acc); animation: s-rt-eq .8s ease-in-out infinite alternate; }
 @keyframes s-rt-eq { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .s-rt-eq { animation: none; } }
-.s-rt-x .s-rt-vol { width: 34px; height: 64px; }
-.s-trio:has(.s-rt-x) .s-dt.s-half:not(.s-rt) { aspect-ratio: auto; min-height: 150px; height: 150px; }
 .s-rt-list button > :first-child { flex: none; width: 26px; height: 26px; border-radius: 7px; overflow: hidden; }
+
+.s-rt-layer { position: fixed; inset: 0; z-index: 320; }
+.s-rt-backdrop { position: absolute; inset: 0; background: rgba(14,28,20,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.s-rt-box { position: fixed; overflow: hidden; background: color-mix(in srgb, var(--hero) 70%, #fff); color: #1F2A1A; box-shadow: 0 24px 60px -12px rgba(8,20,12,.55); }
+html[data-glass="night"] .s-rt-box { background: linear-gradient(170deg, #20291C, #11160F); color: #F2F6EA; border: 1px solid rgba(214,232,184,.16); }
+.s-rt-inner { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16px 18px; gap: 14px; min-width: 0; }
+.s-rt-top { display: flex; align-items: center; justify-content: space-between; }
+.s-rt-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; }
+.s-rt-now { display: flex; align-items: center; gap: 18px; }
+.s-rt-vol.big { flex: none; width: 46px; height: 130px; margin-top: 0; }
+.s-rt-now-r { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.s-rt-now-n { font-weight: 900; font-size: 16px; text-align: center; }
+.s-rt-box .s-rt-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 0; }
+.s-rt-box .s-rt-sk { background: rgba(31,42,26,.1); color: #1F2A1A; }
+.s-rt-box .s-rt-vol { background: rgba(31,42,26,.12); border-color: rgba(31,42,26,.18); }
+.s-rt-box .s-rt-play { background: #1F2A1A; color: var(--acc-lt, #D6F36A); }
+html[data-glass="night"] .s-rt-box .s-rt-sk { background: rgba(255,255,255,.1); color: #F2F6EA; }
+html[data-glass="night"] .s-rt-box .s-rt-vol { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); }
+html[data-glass="night"] .s-rt-box .s-rt-play { background: linear-gradient(160deg, var(--acc-lt, #D6F36A), var(--acc, #BDEB1F)); color: #1F2A1A; }
+.s-rt-box .s-rt-list button { background: rgba(31,42,26,.08); color: #1F2A1A; }
+.s-rt-box .s-rt-list button.on { background: color-mix(in srgb, var(--acc) 55%, #fff); }
+html[data-glass="night"] .s-rt-box .s-rt-list button { background: rgba(255,255,255,.1); color: #F2F6EA; }
+html[data-glass="night"] .s-rt-box .s-rt-list button.on { background: color-mix(in srgb, var(--acc) 35%, transparent); }

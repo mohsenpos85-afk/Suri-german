@@ -815,3 +815,5 @@ html[data-glass="night"] .s-pw-plan.on { background: color-mix(in srgb, var(--ac
 .s-pw2-back { display: block; margin: 8px auto 0; }
 .s-pc-sub { color: #D6F36A; }
 .s-pw2 { padding-bottom: 120px; }
+.s-rt-vol { touch-action: none; -webkit-user-select: none; user-select: none; }
+.s-rt-vol::before { content: ""; position: absolute; inset: -14px -18px; } /* bigger touch area */

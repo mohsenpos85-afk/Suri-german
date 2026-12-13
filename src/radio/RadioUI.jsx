@@ -115,6 +115,30 @@ function StationCard({ s, onOpenFull, lang }) {
 
 // ── Home card ──
 // ── Compact home tile: one vertical volume slider, channel name, icon-only play/pause ──
+// Vertical volume pill: once pressed it keeps the finger until release (pointer capture + window listeners),
+// and the click that follows a drag is swallowed so it cannot close the sheet or open the page behind it.
+let volDragAt = 0;
+function VolBar({ vol, supported, cur, big }) {
+  const ref = useRef(null);
+  const apply = (y) => { const el = ref.current; if (!el || !supported) return; const b = el.getBoundingClientRect(); radio.setVolume(1 - (y - b.top) / b.height); };
+  const down = (e) => {
+    if (!supported) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = e.pointerId; try { e.currentTarget.setPointerCapture(id); } catch { /* */ }
+    volDragAt = Date.now(); apply(e.clientY);
+    const move = (ev) => { if (ev.pointerId !== id) return; ev.preventDefault(); volDragAt = Date.now(); apply(ev.clientY); };
+    const up = (ev) => { if (ev.pointerId !== id) return; volDragAt = Date.now(); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+    window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  };
+  return (
+    <div ref={ref} className={`s-rt-vol${big ? " big" : ""}`} role="slider" aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} aria-disabled={!supported} tabIndex={0}
+      onPointerDown={down} onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => { if (e.key === "ArrowUp") radio.setVolume(cur + 0.05); if (e.key === "ArrowDown") radio.setVolume(cur - 0.05); }}>
+      <i style={{ height: `${vol}%` }} />
+    </div>
+  );
+}
+
 export function HomeRadioTile({ onOpen, lang }) {
   const r = useRadio(); const u = ui(lang);
   const list = STATIONS.filter(isPlayable).length ? STATIONS.filter(isPlayable) : STATIONS;
@@ -148,16 +172,6 @@ export function HomeRadioTile({ onOpen, lang }) {
   const box = open_ ? target : from;
   const bs = box ? { top: box.top, left: box.left, width: box.width, height: box.height, borderRadius: open_ ? 30 : 22,
     transition: reduce() ? "none" : `top ${DUR}ms cubic-bezier(.22,1,.36,1), left ${DUR}ms cubic-bezier(.22,1,.36,1), width ${DUR}ms cubic-bezier(.22,1,.36,1), height ${DUR}ms cubic-bezier(.22,1,.36,1), border-radius ${DUR}ms ease` } : {};
-  const bar = useRef(null);
-  const setFromY = (e) => { const el = bar.current; if (!el || !r.volumeSupported) return; const bb = el.getBoundingClientRect(); radio.setVolume(1 - (e.clientY - bb.top) / bb.height); };
-  const Vol = ({ big }) => (
-    <div ref={big ? bar : null} className={`s-rt-vol${big ? " big" : ""}`} role="slider" aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} aria-disabled={!r.volumeSupported} tabIndex={0}
-      onClick={(e) => e.stopPropagation()}
-      onPointerDown={(e) => { if (!big) return; e.currentTarget.setPointerCapture(e.pointerId); setFromY(e); }}
-      onPointerMove={(e) => { if (big && e.buttons) setFromY(e); }}
-      onKeyDown={(e) => { if (e.key === "ArrowUp") radio.setVolume((r.volume ?? 1) + 0.05); if (e.key === "ArrowDown") radio.setVolume((r.volume ?? 1) - 0.05); }}>
-      <i style={{ height: `${vol}%` }} />
-    </div>);
   const Ctl = () => (
     <div className="s-rt-ctl">
       <button type="button" className="s-rt-sk" aria-label="‹" onClick={(e) => { e.stopPropagation(); step(-1); }}><SkipBack size={15} fill="currentColor" /></button>
@@ -168,15 +182,15 @@ export function HomeRadioTile({ onOpen, lang }) {
     </div>);
   return (
     <>
-      <div ref={cardRef} className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title} onClick={(e) => { if (!e.target.closest("button, .s-rt-vol")) openSheet(); }}>
+      <div ref={cardRef} className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title} onClick={(e) => { if (Date.now() - volDragAt > 400 && !e.target.closest("button, .s-rt-vol")) openSheet(); }}>
         <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
-        <Vol />
+        <VolBar vol={vol} supported={r.volumeSupported} cur={r.volume ?? 1} />
         <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={cur.name}>{cur.name}</button>
         <Ctl />
       </div>
       {shown && createPortal(
         <div className="s-rt-layer" role="dialog" aria-modal="true" aria-label={u.title} dir="ltr">
-          <div className="s-rt-backdrop" onClick={close} style={{ opacity: open_ ? 1 : 0, transition: reduce() ? "none" : `opacity ${DUR}ms ease` }} />
+          <div className="s-rt-backdrop" onClick={() => { if (Date.now() - volDragAt > 400) close(); }} style={{ opacity: open_ ? 1 : 0, transition: reduce() ? "none" : `opacity ${DUR}ms ease` }} />
           <div className="s-rt-box" style={bs}>
             <div className="s-rt-inner" style={{ opacity: open_ ? 1 : 0, transition: reduce() ? "none" : `opacity ${open_ ? 260 : 120}ms ease ${open_ ? 140 : 0}ms` }}>
               <div className="s-rt-top">
@@ -184,7 +198,7 @@ export function HomeRadioTile({ onOpen, lang }) {
                 <button type="button" className="s-rt-sk" onClick={close} aria-label={u.back}><X size={15} /></button>
               </div>
               <div className="s-rt-now">
-                <Vol big />
+                <VolBar big vol={vol} supported={r.volumeSupported} cur={r.volume ?? 1} />
                 <div className="s-rt-now-r">
                   <StationLogo s={cur} size={44} icon={22} plate={false} />
                   <div className="s-rt-now-n">{cur.name}</div>

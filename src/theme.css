@@ -636,3 +636,10 @@ html[data-glass="night"] .lessons-root .s-plate { color: #fff; background: linea
 html[data-glass="night"] .s-tb-sub,
 html[data-glass="night"] .s-tb-box i { color: color-mix(in srgb, var(--tb) 45%, #fff); }
 html[data-glass="night"] .s-tb-box b { color: color-mix(in srgb, var(--tb) 25%, #fff); }
+
+/* Home tiles: keep the title horizontal; the Statistik pill stays compact and never squeezes it */
+.s-dt-head { gap: 8px; }
+.s-dt-head .s-dt-t { flex: 1 1 auto; min-width: 0; writing-mode: horizontal-tb; white-space: normal; overflow-wrap: anywhere; }
+.s-dt-head .s-capsule { flex: none; padding: 5px 9px; font-size: 11px; white-space: nowrap; margin-inline-start: 0 !important; }
+.s-dt-head .s-capsule { font-size: 0; width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.s-dt-head .s-capsule::after { content: "›"; font-size: 20px; line-height: 1; font-weight: 700; }

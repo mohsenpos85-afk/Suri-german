@@ -1,5 +1,6 @@
 // Daily plan: five short steps per day at the learner's chosen level, with an XP level ring.
 import { recordDaily } from "./lib/stats.js";
+import { isLevelOpen } from "./lib/plan.js";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { LESSONS } from "./data/lessons";
 import { GRAMMAR_QUIZ } from "./data/grammarQuiz";
@@ -55,8 +56,8 @@ function readState() {
 }
 function writeState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage blocked */ } }
 export function dailyLevel() {
-  try { const l = localStorage.getItem("suri_daily_level"); if (LEVEL_IDS.includes(l)) return l; } catch { /* */ }
-  try { const o = JSON.parse(localStorage.getItem("ob_data") || "{}"); if (LEVEL_IDS.includes(o.level)) return o.level; } catch { /* */ }
+  try { const l = localStorage.getItem("suri_daily_level"); if (LEVEL_IDS.includes(l) && isLevelOpen(l)) return l; } catch { /* */ }
+  try { const o = JSON.parse(localStorage.getItem("ob_data") || "{}"); if (LEVEL_IDS.includes(o.level) && isLevelOpen(o.level)) return o.level; } catch { /* */ }
   return "A1";
 }
 export function dailyStatus() {
@@ -286,9 +287,9 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
             <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, margin: "0 0 8px" }}>{t.level}</div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
               {LEVEL_IDS.map(l => (
-                <button key={l} type="button" className="s-press" onClick={() => setLevel(l)} aria-pressed={l === level}
+                <button key={l} type="button" className="s-press" onClick={() => { if (isLevelOpen(l)) setLevel(l); }} aria-pressed={l === level} aria-disabled={!isLevelOpen(l)}
                   style={{ minWidth: 52, minHeight: 40, padding: "0 14px", borderRadius: 99, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 800, fontSize: 14,
-                    background: l === level ? PRIMARY : "#fff", color: l === level ? "#fff" : PRIMARY, boxShadow: l === level ? "0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent)" : "var(--sh-card)" }}>{l}</button>
+                    background: l === level ? PRIMARY : "#fff", color: l === level ? "#fff" : PRIMARY, boxShadow: l === level ? "0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent)" : "var(--sh-card)", opacity: isLevelOpen(l) ? 1 : .5 }}>{l}{!isLevelOpen(l) && " 🔒"}</button>
               ))}
             </div>
 

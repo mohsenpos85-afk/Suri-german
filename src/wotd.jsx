@@ -8,6 +8,7 @@ import { WOTD_GEMS } from "./data/wotdGems.js";
 import { recordWotd, forgetWotd } from "./lib/stats.js";
 import { LEVEL_PALETTE, A } from "./theme";
 import { useNavLayer } from "./lib/nav";
+import { isLevelOpen, isPro } from "./lib/plan.js";
 import { kuDialect } from "./data/kuDialects.js";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
@@ -19,8 +20,10 @@ const LS_KNOWN = "suri_wotd_known";
 
 // ── Word pool: 60 evenly spread words per level that have an example sentence and translations ──
 let _pool = null;
+let _poolPro = null;
 export function wordPool() {
-  if (_pool) return _pool;
+  const pro = isPro();
+  if (_pool && _poolPro === pro) return _pool;
   const out = [];
   for (const lv of LEVELS) {
     const cand = [], seen = new Set();
@@ -47,8 +50,8 @@ export function wordPool() {
   const mixed = []; let gi = 0;
   out.forEach((w, k) => { mixed.push(w); if ((k + 1) % GEM_EVERY === 0 && gi < gems.length) mixed.push(gems[gi++]); });
   while (gi < gems.length) mixed.push(gems[gi++]);
-  _pool = mixed;
-  return mixed;
+  _pool = mixed.filter((w) => isLevelOpen(w._level)); _poolPro = pro;
+  return _pool;
 }
 
 const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };

@@ -20023,6 +20023,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
   };
   const doneT = DONE_T[lang] || DONE_T.tr;
 
+  const [proGate, setProGate] = useState(null);
   const getState = id => {
     if (journeyDone && id === 60) return 'done';
     if (id < currentLevel) return 'done';
@@ -20039,6 +20040,8 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
     }
     if(id === currentLevel && currentLevel < 60){
       const next = currentLevel+1;
+      // chapters 1–10 are A1 (free); the rest of the journey belongs to the Pro plan
+      if (!isLevelOpen(LEVELS[Math.min(5, Math.ceil(next / 10) - 1)].id)) { setProGate(LEVELS[Math.min(5, Math.ceil(next / 10) - 1)].id); return; }
       localStorage.setItem('fuxi_journey', String(next));
       setCurrentLevel(next);
       const pk = { fromLevelId: id, toLevelId: next };
@@ -20117,6 +20120,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
 
   return (
     <div style={{ maxWidth:400, margin:'0 auto', position:'relative', paddingBottom:120 }}>
+      {proGate && <div className="s-gate-over"><UpgradeGate level={proGate} lang={lang} onBack={() => setProGate(null)} /></div>}
 
       {/* ── Back button ── */}
       <div style={{ padding:'12px 16px 0' }}>
@@ -20191,6 +20195,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
                     ref={pendingKey?.toLevelId === lv.id ? targetNodeRef : null}
                     className={`journey-node${state==='active'?' journey-active':''}`}
                     onClick={(e)=>{
+                      { const cl = LEVELS[Math.min(5, Math.ceil(lv.id / 10) - 1)].id; if (!isLevelOpen(cl)) { setProGate(cl); return; } }
                       if(state==='locked') {
                         const r = e.currentTarget.getBoundingClientRect();
                         setLockedMsg({ x: r.left + r.width / 2, y: r.top });
@@ -20307,6 +20312,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
           <button
             onClick={()=>{
               const lv = JOURNEY_LEVELS[currentLevel-1];
+              if (lv) { const cl = LEVELS[Math.min(5, Math.ceil(lv.id / 10) - 1)].id; if (!isLevelOpen(cl)) { setProGate(cl); return; } }
               if(lv && JOURNEY_STORIES[lv.id]) setBookReader({ scenes: JOURNEY_STORIES[lv.id], levelId: lv.id });
               else if(lv) completeLevel(lv.id);
             }}

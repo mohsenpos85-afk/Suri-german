@@ -123,15 +123,18 @@ export function HomeRadioTile({ onOpen, lang }) {
   const vol = Math.round((r.volume ?? 1) * 100);
   const bar = useRef(null);
   const setFrom = (e) => { const el = bar.current; if (!el || !r.volumeSupported) return; const b = el.getBoundingClientRect(); radio.setVolume(1 - (e.clientY - b.top) / b.height); };
+  const [open, setOpen] = useState(false);
+  const onBox = (e) => { if (e.target.closest("button, .s-rt-vol, .s-rt-list")) return; setOpen((o) => !o); };
+  const pick = (id) => { if (r.stationId === id) radio.toggle(); else radio.play(id); setOpen(false); };
   const step = (d) => { const i = list.findIndex((x) => x.id === cur.id); radio.play(list[(i + d + list.length) % list.length].id); };
   return (
-    <div className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title}>
+    <div className={`s-rt s-dt s-dt-teal s-half${open ? " s-rt-x" : ""}`} dir="ltr" role="region" aria-label={u.title} onClick={onBox}>
       <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
       <div ref={bar} className="s-rt-vol" role="slider" aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} aria-disabled={!r.volumeSupported} tabIndex={0}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setFrom(e); }}
         onPointerMove={(e) => { if (e.buttons) setFrom(e); }}
         onKeyDown={(e) => { if (e.key === "ArrowUp") radio.setVolume((r.volume ?? 1) + 0.05); if (e.key === "ArrowDown") radio.setVolume((r.volume ?? 1) - 0.05); }}>
-        <i style={{ height: `${vol}%` }} /><b style={{ bottom: `calc(${vol}% - 4px)` }} />
+        <i style={{ height: `${vol}%` }} />
       </div>
       <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={`${cur.name}`}>{cur.name}</button>
       <div className="s-rt-ctl">
@@ -142,6 +145,17 @@ export function HomeRadioTile({ onOpen, lang }) {
         </button>
         <button type="button" className="s-rt-sk" aria-label="›" onClick={() => step(1)}><SkipForward size={15} fill="currentColor" /></button>
       </div>
+      {open && (
+        <div className="s-rt-list" role="listbox" aria-label={u.sender}>
+          {list.map((x) => (
+            <button key={x.id} type="button" role="option" aria-selected={x.id === cur.id} className={x.id === cur.id ? "on" : ""} onClick={() => pick(x.id)}>
+              <StationLogo s={x} size={26} icon={14} plate={false} />
+              <span className="s-rt-n">{x.name}</span>
+              {x.id === cur.id && playing && <i className="s-rt-eq" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -296,10 +310,14 @@ export function RadioFullPlayer({ lang }) {
 }
 
 // ── Persistent mini player (one shared audio element underneath) ──
-export function RadioMiniPlayer({ lang }) {
+export function RadioMiniPlayer({ lang, tab }) {
   const r = useRadio(); const u = ui(lang);
+  // visible while you use other pages; after leaving Home and coming back it disappears until a new play starts
+  const left = useRef(false); const [hid, setHid] = useState(false);
+  useEffect(() => { if (tab !== "home") left.current = true; else if (left.current) { left.current = false; setHid(true); } }, [tab]);
+  useEffect(() => { if (r.status === "loading") setHid(false); }, [r.status]);
   const st = getStation(r.stationId);
-  if (!st) return null;
+  if (!st || hid) return null;
   const busy = r.status === "loading" || r.status === "buffering";
   const playing = r.status === "playing";
   return (

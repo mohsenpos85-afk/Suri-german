@@ -2964,7 +2964,7 @@ export default function App() {
         <DailyPlan lang={appLang} onClose={() => setShowDaily(false)} SbQuiz={SbQuiz} sbForLevel={sbForLevel} addXp={addXp} getXp={getXp} Confetti={Confetti} />
       )}
       {showRadio && !intro && !onboarding && <RadioScreen onClose={() => setShowRadio(false)} onNavigate={goToTab} lang={appLang} />}
-      {!intro && !onboarding && <RadioMiniPlayer lang={appLang} />}
+      {!intro && !onboarding && <RadioMiniPlayer lang={appLang} tab={tab} />}
       {!intro && !onboarding && <RadioFullPlayer lang={appLang} />}
       {!intro && !onboarding && <GlobalBackButton lang={appLang} />}
       {/* ── Streak badge — sağ üst köşe ──────────────────────────────── */}

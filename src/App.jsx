@@ -3014,17 +3014,49 @@ export default function App() {
             const active = key!=='__menu' && (tab===key || (key==='levels' && tab==='lessons'));
             return (
               <button key={key} type="button" className="gs-bitem" aria-label={tApp(appLang, labelKey)} aria-current={active ? "page" : undefined}
-                onClick={()=> key==='__menu' ? setShowMenu(true) : goToTab(key)}>
+                onClick={()=> { tapHaptic(); key==='__menu' ? setShowMenu(true) : goToTab(key); }}>
                 <Icon size={21} strokeWidth={active?2.2:1.8} fill={active&&key==='favs'?'currentColor':'none'} />
                 <span>{tApp(appLang, labelKey)}</span>
                 {key==='favs' && favs.length > 0 ? <em className="gs-bbadge">{favs.length}</em> : null}
               </button>
             );
           })}
+          <GlowLine activeKey={tab === 'lessons' ? 'levels' : tab} lang={appLang} />
         </nav>
       )}
     </div>
   );
+}
+
+// light haptic tick for tab presses: native Capacitor haptics when the app is wrapped, vibration API otherwise
+function tapHaptic() {
+  try {
+    const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+    if (H && H.impact) H.impact({ style: "LIGHT" });
+    else if (navigator.vibrate) navigator.vibrate(8);
+  } catch { /* no haptics available */ }
+}
+
+// Glow Line: one light bar that stretches from the old tab to the one you pressed, then settles (phone tab bar)
+function GlowLine({ activeKey, lang }) {
+  const ref = useRef(null);
+  const prev = useRef(null);
+  const [st, setSt] = useState({ l: 0, r: 0, dir: "right", on: false });
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = ref.current; if (!el) return;
+      const bar = el.parentElement; const a = bar && bar.querySelector('[aria-current="page"]');
+      if (!a) { setSt(o => ({ ...o, on: false })); return; }
+      const c = a.offsetLeft + a.offsetWidth / 2, W = bar.clientWidth, h = 11;
+      const l = c - h, r = W - (c + h);
+      setSt(o => ({ l, r, dir: prev.current == null || l >= prev.current ? "right" : "left", on: true }));
+      prev.current = l;
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeKey, lang]);
+  return <i ref={ref} className="gs-line" data-dir={st.dir} style={{ left: st.l, right: st.r, opacity: st.on ? 1 : 0 }} aria-hidden="true" />;
 }
 
 // ── Seviyeler Karşılaştırması — data ─────────────────────────────

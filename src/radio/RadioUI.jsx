@@ -3,7 +3,7 @@
 import { stationText, langDir, tipsText, ui, errText } from "./i18n.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Radio, ChevronLeft, Play, Pause, Heart, Lock, Moon, Volume2, X, Headphones, Info, ExternalLink, Loader2 } from "lucide-react";
+import { Radio, ChevronLeft, Play, Pause, Heart, Lock, Moon, Volume2, X, Headphones, Info, ExternalLink, Loader2, SkipBack, SkipForward } from "lucide-react";
 import { LEVEL_PALETTE, A } from "../theme";
 import { useNavLayer } from "../lib/nav";
 import { STATIONS, RADIO_PREVIEW_UNLICENSED } from "./stations.js";
@@ -123,7 +123,7 @@ export function HomeRadioTile({ onOpen, lang }) {
   const vol = Math.round((r.volume ?? 1) * 100);
   const bar = useRef(null);
   const setFrom = (e) => { const el = bar.current; if (!el || !r.volumeSupported) return; const b = el.getBoundingClientRect(); radio.setVolume(1 - (e.clientY - b.top) / b.height); };
-  const next = () => { const i = list.findIndex((x) => x.id === cur.id); const n = list[(i + 1) % list.length]; if (playing) radio.play(n.id); else radio.play(n.id); };
+  const step = (d) => { const i = list.findIndex((x) => x.id === cur.id); radio.play(list[(i + d + list.length) % list.length].id); };
   return (
     <div className="s-rt s-dt s-half" dir="ltr" role="region" aria-label={u.title}>
       <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
@@ -133,11 +133,15 @@ export function HomeRadioTile({ onOpen, lang }) {
         onKeyDown={(e) => { if (e.key === "ArrowUp") radio.setVolume((r.volume ?? 1) + 0.05); if (e.key === "ArrowDown") radio.setVolume((r.volume ?? 1) - 0.05); }}>
         <i style={{ height: `${vol}%` }} /><b style={{ bottom: `calc(${vol}% - 4px)` }} />
       </div>
-      <button type="button" className="s-rt-name" onClick={next} aria-label={`${cur.name}`}>{cur.name}</button>
-      <button type="button" className="s-rt-play" data-on={playing ? "1" : "0"} aria-label={playing ? `${cur.name} – ${u.pause}` : `${cur.name} – ${u.play}`}
-        onClick={() => (r.stationId === cur.id ? radio.toggle() : radio.play(cur.id))}>
-        {r.stationId === cur.id && (r.status === "loading" || r.status === "buffering") ? <Loader2 size={18} className="s-radio-spin" /> : playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-      </button>
+      <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={`${cur.name}`}>{cur.name}</button>
+      <div className="s-rt-ctl">
+        <button type="button" className="s-rt-sk" aria-label="‹" onClick={() => step(-1)}><SkipBack size={15} fill="currentColor" /></button>
+        <button type="button" className="s-rt-play" data-on={playing ? "1" : "0"} aria-label={playing ? `${cur.name} – ${u.pause}` : `${cur.name} – ${u.play}`}
+          onClick={() => (r.stationId === cur.id ? radio.toggle() : radio.play(cur.id))}>
+          {r.stationId === cur.id && (r.status === "loading" || r.status === "buffering") ? <Loader2 size={18} className="s-radio-spin" /> : playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+        </button>
+        <button type="button" className="s-rt-sk" aria-label="›" onClick={() => step(1)}><SkipForward size={15} fill="currentColor" /></button>
+      </div>
     </div>
   );
 }

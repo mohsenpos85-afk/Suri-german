@@ -705,3 +705,12 @@ html[data-glass="night"] .s-dt.s-prog-row .s-prog-xp { background: rgba(255,255,
 .s-rt-play { width: 34px; height: 34px; border-radius: 50%; border: none; display: grid; place-items: center; cursor: pointer; padding: 0; color: #1F2A1A; background: linear-gradient(160deg, var(--acc-lt, #D6F36A), var(--acc, #BDEB1F)); box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--acc) 60%, transparent); }
 .s-rt-play[data-on="1"] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 25%, transparent), 0 4px 14px color-mix(in srgb, var(--acc) 70%, transparent); }
 .s-trio .s-half-daily > div > span { zoom: .62; }
+.s-rt-ctl { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+.s-rt-sk { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(255,255,255,.1); color: #F2F6EA; display: grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
+/* day mode: light glass tile instead of black */
+html[data-glass="day"] .s-rt.s-dt { background: linear-gradient(170deg, rgba(255,255,255,.7), color-mix(in srgb, var(--hero) 55%, #fff)); color: #1F2A1A; border: 1px solid rgba(255,255,255,.7); box-shadow: 0 10px 24px -10px rgba(31,42,26,.35), inset 0 1px 0 #fff; }
+html[data-glass="day"] .s-rt-open, html[data-glass="day"] .s-rt-sk { background: rgba(31,42,26,.1); color: #1F2A1A; }
+html[data-glass="day"] .s-rt-name { color: #1F2A1A; }
+html[data-glass="day"] .s-rt-vol { background: rgba(31,42,26,.12); border-color: rgba(31,42,26,.18); }
+html[data-glass="day"] .s-rt-vol b { background: #fff; box-shadow: 0 2px 6px rgba(31,42,26,.4); }
+html[data-glass="day"] .s-rt-play { background: #1F2A1A; color: var(--acc-lt, #D6F36A); box-shadow: 0 4px 12px -2px rgba(31,42,26,.5); }

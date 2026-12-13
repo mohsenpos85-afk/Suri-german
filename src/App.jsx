@@ -4140,33 +4140,17 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
         {onOpenRadio && <HomeRadioCard onOpen={onOpenRadio} lang={lang} />}
 
-        {/* Current level summary */}
-        <div className="s-dt s-dt-rose s-dt-sq">
-          <div className="s-dt-head"><span className="s-dt-ic"><Target size={18} /></span><span className="s-dt-t">{ht.current}</span></div>
-          <div className="s-dt-big">{currentLevelId}</div>
-          <div className="s-dt-s">{levelsWithStats.find(l=>l.id===currentLevelId)?.stats.completion}% {ht.done}</div>
-          <div className="s-dt-bar"><i style={{ width:`${levelsWithStats.find(l=>l.id===currentLevelId)?.stats.completion}%` }} /></div>
-          <div className="s-dt-pill">👑 {xp}</div>
-        </div>
-
-        {/* Level pyramid */}
-        <div className="s-dt s-dt-amber s-dt-sq">
-          <div className="s-dt-head"><span className="s-dt-ic"><TrendingUp size={18} /></span><span className="s-dt-t">{ht.pyramidTitle}</span>{setTab && <button type="button" className="s-capsule" style={{ marginInlineStart:"auto" }} onClick={() => setTab("stats")}>{(ST[lang]||ST.en).nav} ›</button>}</div>
-          <div className="s-dt-s">{ht.pyramidSub}</div>
-          <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center" }}>
-            <LevelPyramid levels={levelsWithStats} currentLevelId={currentLevelId}
-              selectedLevelId={selectedLevelId} onSelect={setSelectedLevelId} lang={lang} scale={wideTiles ? 0.8 : (typeof window !== "undefined" && window.innerWidth < 400 ? 0.46 : 0.52)} />
-          </div>
-        </div>
-
-        {/* Skill hexagon */}
-        <div className="s-dt s-dt-green s-dt-sq">
-          <div className="s-dt-head"><span className="s-dt-ic"><Star size={18} /></span><span className="s-dt-t">{ht.hexTitle}</span>{setTab && <button type="button" className="s-capsule" style={{ marginInlineStart:"auto" }} onClick={() => setTab("stats")}>{(ST[lang]||ST.en).nav} ›</button>}</div>
-          <div className="s-dt-s">{ht.hexSub(selectedLevelId)}</div>
-          <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", minWidth:0 }}>
-            <SkillHexagon data={hexData} />
-          </div>
-        </div>
+        {/* Progress summary — pyramid & hexagon live in the Statistics tab */}
+        {(() => { const cur = levelsWithStats.find(l=>l.id===currentLevelId); const pc = cur?.stats.completion || 0; return (
+        <button type="button" className="s-dt s-dt-rose s-dt-span s-prog-row" onClick={() => setTab && setTab("stats")}>
+          <span className="s-dt-ic"><Target size={18} /></span>
+          <span className="s-prog-mid">
+            <span className="s-prog-t">{currentLevelId} · {pc}% {ht.done}</span>
+            <span className="s-dt-bar"><i style={{ width:`${pc}%` }} /></span>
+          </span>
+          <span className="s-prog-xp">👑 {xp}</span>
+          <span className="s-prog-go">›</span>
+        </button>); })()}
 
       </div>
 

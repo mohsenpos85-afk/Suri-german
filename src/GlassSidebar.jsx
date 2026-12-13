@@ -17,6 +17,24 @@ const GS_T = {
 };
 const LEVEL_IDS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
+// Day/night switch: raised knob slides along a recessed track; the sun dissolves into pixels and becomes the moon
+const PX = Array.from({ length: 36 }, (_, i) => { const r = ((i * 7919) % 97) / 97; const q = ((i * 104729) % 89) / 89; return { d: Math.round(r * 380), x: Math.round((q - .5) * 26), y: Math.round((r - .6) * 22) }; });
+function DayNightSwitch({ night }) {
+  const first = useRef(true);
+  const [from, setFrom] = useState(night ? "day" : "night");
+  const [tick, setTick] = useState(0);
+  useEffect(() => { if (first.current) { first.current = false; return; } setFrom(night ? "day" : "night"); setTick(t => t + 1); }, [night]);
+  return (
+    <span className="gs-sw" data-on={night ? "1" : "0"} aria-hidden="true">
+      <span className="gs-sw-knob">
+        <svg className="gs-sw-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
+        <svg className="gs-sw-moon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" /></svg>
+        {tick > 0 && <span className="gs-sw-px" key={tick} data-from={from}>{PX.map((c, i) => <b key={i} style={{ "--d": c.d + "ms", "--x": c.x + "px", "--y": c.y + "px" }} />)}</span>}
+      </span>
+    </span>
+  );
+}
+
 // Glass sidebar for desktop (≥1024px): collapsible rail, tooltips, badges, sub-menu,
 // quick search, night-mode switch and a user card.
 export default function GlassSidebar({
@@ -141,7 +159,7 @@ export default function GlassSidebar({
         {<button type="button" className="gs-item gs-night" data-tip={g.night} onClick={() => setNight(!night)} role="switch" aria-checked={night}>
           {night ? <Moon size={19} strokeWidth={1.9} /> : <Sun size={19} strokeWidth={1.9} />}
           <span className="gs-label">{g.night}</span>
-          <span className="gs-switch" data-on={night ? "1" : "0"}><i /></span>
+          <DayNightSwitch night={night} />
         </button>}
         <div className="gs-user">
           <button type="button" className="gs-usermain" data-tip={userName} onClick={() => go("profile")}>

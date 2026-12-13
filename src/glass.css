@@ -141,10 +141,6 @@ html[data-glass="day"] .gs {
     transition: width .38s cubic-bezier(.2,.8,.2,1);
   }
   .gs-desk[data-min="1"] { width: 74px; padding-inline: 10px; }
-  html[data-glass="day"] .gs-desk {
-    background: linear-gradient(170deg, color-mix(in srgb, var(--nav) 80%, #fff 20%) 0%, var(--nav) 55%, color-mix(in srgb, var(--nav) 85%, #000) 100%);
-    border-color: rgba(255,255,255,.12);
-  }
   /* ── shell background ── */
   html[data-glass="night"], html[data-glass="night"] body { background-color: color-mix(in srgb, var(--nav) 30%, #050505); }
   html[data-glass="night"] body {
@@ -230,21 +226,21 @@ html[data-glass="day"] .gs {
 }
 
 /* ── phone day mode: light frosted glass (night = the dark neon above) ── */
-html[data-glass="day"] .gs-drawer {
+html[data-glass="day"] .gs-drawer, html[data-glass="day"] .gs-desk {
   color: #1F2A1A;
   background: radial-gradient(120% 55% at 0% 100%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 62%), linear-gradient(165deg, rgba(247,242,228,.95), rgba(225,232,205,.96));
   border-color: rgba(255,255,255,.7); box-shadow: 20px 0 60px -10px rgba(0,0,0,.35), inset 1px 1px 0 #fff;
 }
-html[data-glass="day"] .gs-drawer .gs-brand small, html[data-glass="day"] .gs-drawer .gs-sec, html[data-glass="day"] .gs-drawer .gs-empty { color: rgba(31,42,26,.55); }
-html[data-glass="day"] .gs-drawer .gs-item { color: rgba(31,42,26,.85); }
-html[data-glass="day"] .gs-drawer .gs-item:hover, html[data-glass="day"] .gs-drawer .gs-item[aria-current="page"] { background: rgba(31,42,26,.09); color: #1F2A1A; border-color: rgba(31,42,26,.14); }
-html[data-glass="day"] .gs-drawer .gs-search { background: rgba(31,42,26,.07); border-color: rgba(31,42,26,.14); color: rgba(31,42,26,.7); }
-html[data-glass="day"] .gs-drawer .gs-search input { color: #1F2A1A; }
-html[data-glass="day"] .gs-drawer .gs-search input::placeholder { color: rgba(31,42,26,.5); }
-html[data-glass="day"] .gs-drawer .gs-foot { border-top-color: rgba(31,42,26,.14); }
-html[data-glass="day"] .gs-drawer .gs-switch { background: rgba(31,42,26,.25); }
-html[data-glass="day"] .gs-drawer .gs-uinfo, html[data-glass="day"] .gs-drawer .gs-uinfo b, html[data-glass="day"] .gs-drawer .gs-logout { color: #1F2A1A; }
-html[data-glass="day"] .gs-drawer .gs-toggle { background: #1F2A1A; color: #fff; }
+html[data-glass="day"] .gs-drawer .gs-brand small, html[data-glass="day"] .gs-drawer .gs-sec, html[data-glass="day"] .gs-drawer .gs-empty, html[data-glass="day"] .gs-desk .gs-brand small, html[data-glass="day"] .gs-desk .gs-sec, html[data-glass="day"] .gs-desk .gs-empty { color: rgba(31,42,26,.55); }
+html[data-glass="day"] .gs-drawer .gs-item, html[data-glass="day"] .gs-desk .gs-item { color: rgba(31,42,26,.85); }
+html[data-glass="day"] .gs-drawer .gs-item:hover, html[data-glass="day"] .gs-drawer .gs-item[aria-current="page"], html[data-glass="day"] .gs-desk .gs-item:hover, html[data-glass="day"] .gs-desk .gs-item[aria-current="page"] { background: rgba(31,42,26,.09); color: #1F2A1A; border-color: rgba(31,42,26,.14); }
+html[data-glass="day"] .gs-drawer .gs-search, html[data-glass="day"] .gs-desk .gs-search { background: rgba(31,42,26,.07); border-color: rgba(31,42,26,.14); color: rgba(31,42,26,.7); }
+html[data-glass="day"] .gs-drawer .gs-search input, html[data-glass="day"] .gs-desk .gs-search input { color: #1F2A1A; }
+html[data-glass="day"] .gs-drawer .gs-search input::placeholder, html[data-glass="day"] .gs-desk .gs-search input::placeholder { color: rgba(31,42,26,.5); }
+html[data-glass="day"] .gs-drawer .gs-foot, html[data-glass="day"] .gs-desk .gs-foot { border-top-color: rgba(31,42,26,.14); }
+html[data-glass="day"] .gs-drawer .gs-switch, html[data-glass="day"] .gs-desk .gs-switch { background: rgba(31,42,26,.25); }
+html[data-glass="day"] .gs-drawer .gs-uinfo, html[data-glass="day"] .gs-drawer .gs-uinfo b, html[data-glass="day"] .gs-drawer .gs-logout, html[data-glass="day"] .gs-desk .gs-uinfo, html[data-glass="day"] .gs-desk .gs-uinfo b, html[data-glass="day"] .gs-desk .gs-logout { color: #1F2A1A; }
+html[data-glass="day"] .gs-drawer .gs-toggle, html[data-glass="day"] .gs-desk .gs-toggle { background: #1F2A1A; color: #fff; }
 html[data-glass="day"] .gs-bottom {
   color: #1F2A1A; background: linear-gradient(165deg, rgba(250,246,234,.92), rgba(228,235,210,.94)); border-color: rgba(255,255,255,.8);
   box-shadow: inset 1px 1px 0 #fff, 0 18px 40px -14px rgba(0,0,0,.35);
@@ -308,7 +304,7 @@ html[data-glass="day"] .gs-line { background: var(--acc-dk); box-shadow: 0 0 10p
 .gs-sw-px[data-from="day"] b { background: #F2F0E8; }
 .gs-sw-px[data-from="night"] b { background: #2A3624; }
 @keyframes gs-px { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.3); } }
-html[data-glass="day"] .gs-drawer .gs-sw[data-on="0"] { background: linear-gradient(180deg, #CFCCBF, #E4E1D4); }
+html[data-glass="day"] .gs-drawer .gs-sw[data-on="0"], html[data-glass="day"] .gs-desk .gs-sw[data-on="0"] { background: linear-gradient(180deg, #CFCCBF, #E4E1D4); }
 @media (prefers-reduced-motion: reduce) { .gs-sw-knob, .gs-sw-knob svg { transition: none; } .gs-sw-px { display: none; } }
 /* day/night: bars change colour smoothly instead of snapping */
 .gs-bottom, .gs-bitem, .gs-drawer { transition: background .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease; }

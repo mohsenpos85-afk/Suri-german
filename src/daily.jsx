@@ -146,7 +146,7 @@ function LevelRing({ xp, size = 132, t }) {
 export function DailyHomeCard({ lang, onOpen, getXp }) {
   const t = tx(lang); const st = dailyStatus();
   return (
-    <button type="button" onClick={onOpen} className="s-dt s-dt-teal s-dt-span s-press" style={{ font: "inherit", textAlign: "start", cursor: "pointer" }}>
+    <button type="button" onClick={onOpen} className="s-dt s-dt-teal s-half s-half-daily s-press" style={{ font: "inherit", textAlign: "start", cursor: "pointer" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <span style={{ background: "rgba(255,255,255,.94)", borderRadius: "50%", padding: 4, display: "grid", boxShadow: "inset 0 2px 4px rgba(22,40,58,.15), 0 6px 14px -4px rgba(0,0,0,.3)", flexShrink: 0 }}>
           <LevelRing xp={getXp()} size={78} t={t} />

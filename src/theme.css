@@ -659,3 +659,22 @@ html[data-glass="night"] .s-prog-t, html[data-glass="night"] .s-prog-go { color:
 .s-dt.s-prog-row .s-dt-bar { width: 100%; }
 .s-dt.s-prog-row .s-prog-t, .s-dt.s-prog-row .s-prog-go, html[data-glass="night"] .s-dt.s-prog-row .s-prog-t, html[data-glass="night"] .s-dt.s-prog-row .s-prog-go { color: var(--cta-tx, #1F2A1A); }
 html[data-glass="night"] .s-dt.s-prog-row .s-prog-xp { background: rgba(255,255,255,.4); color: #1F2A1A; }
+
+/* Two half-width square tiles side by side: Daily section + Word of the day */
+.s-dt.s-half { grid-column: auto; min-height: 0; aspect-ratio: 1 / 1; padding: 14px 12px; overflow: hidden; justify-content: space-between; }
+.s-half-daily > div { flex-direction: column; align-items: center !important; text-align: center; gap: 8px !important; }
+.s-half-daily .s-dt-go { display: none; }
+.s-half-daily .s-dt-t { font-size: 15px !important; }
+.s-half-daily > div > div { width: 100%; }
+.s-half-daily .s-dt-steps { justify-content: center; }
+.s-half-daily svg { max-width: 68px; max-height: 68px; }
+.s-half.s-wotd-card .s-wotd-label, .s-half .s-wotd-ex, .s-half .s-wotd-row > :not(.s-wotd-more) { display: none; }
+.s-half .s-wotd-head { gap: 6px; flex-wrap: wrap; }
+.s-half .s-wotd-word { font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.s-half .s-wotd-tr { font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.s-half .s-wotd-more { font-size: 11px; }
+@media (min-width: 900px) { .s-dt.s-half { aspect-ratio: auto; min-height: 150px; } }
+.s-half-daily svg { max-width: 56px; max-height: 56px; }
+.s-half-daily > div { gap: 5px !important; }
+.s-half-daily .s-dt-s { margin: 0 0 4px !important; font-size: 11px; }
+.s-dt.s-half-daily { padding: 12px 10px; }

@@ -4136,9 +4136,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
 
         {/* Word of the day */}
-        <WordOfDay className="s-dt s-dt-purple s-dt-span2" lang={lang} favs={favs} toggleFav={toggleFav} speak={speakDe} tC={tC} tEx={tEx} tF={tF} />
-
-        {onOpenRadio && <HomeRadioCard onOpen={onOpenRadio} lang={lang} />}
+        <WordOfDay className="s-dt s-dt-purple s-half" lang={lang} favs={favs} toggleFav={toggleFav} speak={speakDe} tC={tC} tEx={tEx} tF={tF} />
 
         {/* Progress summary — pyramid & hexagon live in the Statistics tab */}
         {(() => { const cur = levelsWithStats.find(l=>l.id===currentLevelId); const pc = cur?.stats.completion || 0; return (
@@ -4151,6 +4149,8 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
           <span className="s-prog-xp">👑 {xp}</span>
           <span className="s-prog-go">›</span>
         </button>); })()}
+
+        {onOpenRadio && <HomeRadioCard onOpen={onOpenRadio} lang={lang} />}
 
       </div>
 

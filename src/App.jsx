@@ -263,6 +263,7 @@ import { lidTr } from './data/lidTranslations';
 import { UBUNG_DATA } from './data/ubung';
 import { GRAMMAR_QUIZ } from './data/grammarQuiz';
 import { useNavLayer, useNavState, navBack } from './lib/nav';
+import { isLevelOpen, UP } from './lib/plan';
 import { RESUME_CTX, RESUME_AUTO, resumeGet, resumeLast, resumeSave, resumeBoxText } from './lib/resume';
 import DailyPlan, { DailyHomeCard, dailyLevel } from './daily';
 import { CARD, A, LEVEL_PALETTE, setThemeLevel } from './theme';
@@ -2948,7 +2949,8 @@ export default function App() {
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
         {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
-        {tab === "lessons" && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
+        {tab === "lessons" && lessonsLevel && !isLevelOpen(lessonsLevel) && <UpgradeGate level={lessonsLevel} lang={appLang} onBack={() => { setLessonsLevel(null); goToTab("levels"); }} />}
+        {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "cards" && <Flashcards favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "talk" && <Talk lang={appLang} />}
         {tab === "favs" && <FavPage favs={favs} toggleFav={toggleFav} lang={appLang} />}
@@ -4160,6 +4162,25 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
   );
 }
 
+// ── Level locked: upgrade prompt (A1 free, the rest Pro) ──
+function UpgradeGate({ level, lang, onBack }) {
+  const t = UP[lang] || UP.en; const [soon, setSoon] = useState(false);
+  useNavLayer(true, onBack, { depth: 1 });
+  return (
+    <div className="rise s-gate" dir={["ar","fa","ku"].includes(lang) ? "rtl" : "ltr"} data-lv={level}>
+      <div className="s-gate-card s-glass">
+        <span className="s-gate-ic"><Lock size={28} /></span>
+        <div className="s-gate-lv">{level}</div>
+        <h2>{t.t}</h2>
+        <p>{t.s}</p>
+        <button type="button" className="s-cta" onClick={() => setSoon(true)}>{t.b}</button>
+        {soon && <div className="s-gate-soon" role="status">{t.soon}</div>}
+        <button type="button" className="s-capsule" onClick={onBack}>{t.back}</button>
+      </div>
+    </div>
+  );
+}
+
 // ── ئاستەکان / Seviyeler — Levels grid (A1–C2) ──────────────────────
 function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
 
@@ -4241,7 +4262,8 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
         {cards.map((lv, i) => (
           <div key={lv.id} className="step-card"
             onClick={() => { setLessonsLevel(lv.id); setTab("lessons"); }}
-            style={{ ...CARD, overflow:"hidden" }}>
+            style={{ ...CARD, overflow:"hidden", position:"relative" }}>
+            {!isLevelOpen(lv.id) && <span className="s-lock-badge" aria-label="Pro"><Lock size={13} /></span>}
 
             {/* ── gradient header ── */}
             <div style={{

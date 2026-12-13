@@ -1,8 +1,9 @@
 import { ST } from "./lib/statsText.js";
+import { isLevelOpen } from "./lib/plan.js";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
   Home as HomeIcon, Library, Heart, Globe, Gamepad2, MessageCircle, User, SlidersHorizontal,
-  ScanText, BarChart3, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers, X,
+  ScanText, BarChart3, Lock, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers, X,
 } from "lucide-react";
 import "./glass.css";
 
@@ -111,7 +112,7 @@ export default function GlassSidebar({
           {LEVEL_IDS.map((id, i) => (
             <button key={id} type="button" className="gs-subitem"
               onClick={() => { setLessonsLevel(id); setOpenLesson(null); goToTab("lessons"); done(); }}>
-              <i className={`gs-lv gs-lv${i}`} />{id}
+              <i className={`gs-lv gs-lv${i}`} />{id}{!isLevelOpen(id) && <Lock size={11} style={{ marginInlineStart: "auto", opacity: .7 }} />}
             </button>
           ))}
         </div>

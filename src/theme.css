@@ -750,3 +750,13 @@ html[data-glass="night"] .s-rt-box .s-rt-play { background: linear-gradient(160d
 .s-rt-box .s-rt-list button.on { background: color-mix(in srgb, var(--acc) 55%, #fff); }
 html[data-glass="night"] .s-rt-box .s-rt-list button { background: rgba(255,255,255,.1); color: #F2F6EA; }
 html[data-glass="night"] .s-rt-box .s-rt-list button.on { background: color-mix(in srgb, var(--acc) 35%, transparent); }
+
+/* Locked levels (A2–C2 need Pro) */
+.s-lock-badge { position: absolute; bottom: 12px; inset-inline-end: 12px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(31,42,26,.75); color: #fff; backdrop-filter: blur(4px); }
+.s-gate { display: grid; place-items: center; padding: 24px 0; }
+.s-gate-card { max-width: 420px; width: 100%; padding: 28px 22px; border-radius: 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.s-gate-card h2 { margin: 0; font-size: 22px; font-weight: 900; color: var(--ink); }
+.s-gate-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.s-gate-ic { width: 60px; height: 60px; border-radius: 20px; display: grid; place-items: center; background: linear-gradient(150deg, var(--acc-lt), var(--acc)); color: var(--cta-tx, #1F2A1A); }
+.s-gate-lv { font-size: 34px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; }
+.s-gate-soon { font-size: 13px; font-weight: 700; color: var(--acc-tx); }

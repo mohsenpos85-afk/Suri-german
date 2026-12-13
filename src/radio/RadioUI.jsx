@@ -125,7 +125,7 @@ export function HomeRadioTile({ onOpen, lang }) {
   const setFrom = (e) => { const el = bar.current; if (!el || !r.volumeSupported) return; const b = el.getBoundingClientRect(); radio.setVolume(1 - (e.clientY - b.top) / b.height); };
   const step = (d) => { const i = list.findIndex((x) => x.id === cur.id); radio.play(list[(i + d + list.length) % list.length].id); };
   return (
-    <div className="s-rt s-dt s-half" dir="ltr" role="region" aria-label={u.title}>
+    <div className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title}>
       <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
       <div ref={bar} className="s-rt-vol" role="slider" aria-label="Volume" aria-valuemin={0} aria-valuemax={100} aria-valuenow={vol} aria-disabled={!r.volumeSupported} tabIndex={0}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setFrom(e); }}

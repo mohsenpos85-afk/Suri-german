@@ -694,8 +694,8 @@ html[data-glass="night"] .s-dt.s-prog-row .s-prog-xp { background: rgba(255,255,
 @media (min-width: 900px) { .s-trio .s-dt.s-half { aspect-ratio: auto; min-height: 190px; } }
 
 /* Radio tile — dark skeuomorphic card, one vertical volume pill (lime fill, white knob) */
-.s-rt.s-dt { background: linear-gradient(170deg, #20291C, #11160F); color: #F2F6EA; align-items: center; justify-content: space-between; gap: 6px; position: relative; border: 1px solid rgba(214,232,184,.16); box-shadow: 0 10px 24px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
-.s-rt.s-dt::after { display: none; }
+html[data-glass="night"] .s-rt.s-dt { background: linear-gradient(170deg, #20291C, #11160F); color: #F2F6EA; border: 1px solid rgba(214,232,184,.16); box-shadow: 0 10px 24px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
+html[data-glass="night"] .s-rt.s-dt::after { display: none; }
 .s-rt-open { position: absolute; top: 6px; inset-inline-end: 6px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(255,255,255,.1); color: #F2F6EA; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .s-rt-vol { position: relative; flex: 1; width: 34px; min-height: 0; margin-top: 12px; border-radius: 17px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); overflow: hidden; touch-action: none; cursor: pointer; }
 .s-rt-vol i { position: absolute; inset-inline: 0; bottom: 0; background: linear-gradient(180deg, var(--acc-lt, #D6F36A), var(--acc, #BDEB1F)); box-shadow: 0 0 14px color-mix(in srgb, var(--acc) 55%, transparent); transition: height .08s; }
@@ -708,9 +708,11 @@ html[data-glass="night"] .s-dt.s-prog-row .s-prog-xp { background: rgba(255,255,
 .s-rt-ctl { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
 .s-rt-sk { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(255,255,255,.1); color: #F2F6EA; display: grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
 /* day mode: light glass tile instead of black */
-html[data-glass="day"] .s-rt.s-dt { background: linear-gradient(170deg, rgba(255,255,255,.7), color-mix(in srgb, var(--hero) 55%, #fff)); color: #1F2A1A; border: 1px solid rgba(255,255,255,.7); box-shadow: 0 10px 24px -10px rgba(31,42,26,.35), inset 0 1px 0 #fff; }
+html[data-glass="day"] .s-rt.s-dt { color: #1F2A1A; }
 html[data-glass="day"] .s-rt-open, html[data-glass="day"] .s-rt-sk { background: rgba(31,42,26,.1); color: #1F2A1A; }
 html[data-glass="day"] .s-rt-name { color: #1F2A1A; }
 html[data-glass="day"] .s-rt-vol { background: rgba(31,42,26,.12); border-color: rgba(31,42,26,.18); }
 html[data-glass="day"] .s-rt-vol b { background: #fff; box-shadow: 0 2px 6px rgba(31,42,26,.4); }
 html[data-glass="day"] .s-rt-play { background: #1F2A1A; color: var(--acc-lt, #D6F36A); box-shadow: 0 4px 12px -2px rgba(31,42,26,.5); }
+
+.s-rt.s-dt { align-items: center; justify-content: space-between; gap: 6px; position: relative; }

@@ -19,7 +19,7 @@ import GlassSidebar from "./GlassSidebar.jsx";
 import { SB_EXTRA } from "./data/sprachbausteine.js";
 import { KU_DIALECTS, KU_DIALECT_UI, KU_DIALECT_OB, kuDialect } from "./data/kuDialects.js";
 import WordOfDay from "./wotd.jsx";
-import { HomeRadioCard, RadioScreen, RadioMiniPlayer, RadioFullPlayer } from "./radio/RadioUI.jsx";
+import { HomeRadioCard, HomeRadioTile, RadioScreen, RadioMiniPlayer, RadioFullPlayer } from "./radio/RadioUI.jsx";
 import { JOURNEY_LEVELS, JOURNEY_STORIES, CEFR_META } from "./data/journey.js";
 
 // ── Shared video singleton — one decode, N canvases ──────────────────
@@ -4132,11 +4132,14 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
 
 
+        <div className="s-trio">
         {onOpenDaily && <DailyHomeCard lang={lang} onOpen={onOpenDaily} getXp={getXp} />}
 
 
         {/* Word of the day */}
         <WordOfDay className="s-dt s-dt-purple s-half" lang={lang} favs={favs} toggleFav={toggleFav} speak={speakDe} tC={tC} tEx={tEx} tF={tF} />
+        {onOpenRadio && <HomeRadioTile onOpen={onOpenRadio} lang={lang} />}
+        </div>
 
         {/* Progress summary — pyramid & hexagon live in the Statistics tab */}
         {(() => { const cur = levelsWithStats.find(l=>l.id===currentLevelId); const pc = cur?.stats.completion || 0; return (
@@ -4150,7 +4153,6 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
           <span className="s-prog-go">›</span>
         </button>); })()}
 
-        {onOpenRadio && <HomeRadioCard onOpen={onOpenRadio} lang={lang} />}
 
       </div>
 

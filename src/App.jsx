@@ -9,7 +9,7 @@ import {
   Home as HomeIcon, BookOpen, LayoutGrid, MessageCircle,
   AlertTriangle, GraduationCap, Briefcase,
   Library, Target, Trophy, Pin, BookMarked, BookOpenCheck,
-  CheckCircle2, XCircle, AlertCircle, RotateCcw, Zap, Layers, Sparkles, RefreshCw, Mic, Volume2,
+  Check, CheckCircle2, XCircle, AlertCircle, RotateCcw, Zap, Layers, Sparkles, RefreshCw, Mic, Volume2,
   Plane, Users, Heart, Globe, Clock, Lock, LogOut,
   Headphones, PenLine, FileText, Type, Star, TrendingUp, SlidersHorizontal, ClipboardCheck,
   ChevronDown, Gamepad2, User, Menu, ScanText, Flame
@@ -263,7 +263,8 @@ import { lidTr } from './data/lidTranslations';
 import { UBUNG_DATA } from './data/ubung';
 import { GRAMMAR_QUIZ } from './data/grammarQuiz';
 import { useNavLayer, useNavState, navBack } from './lib/nav';
-import { isLevelOpen, UP } from './lib/plan';
+import { isLevelOpen, UP, PW } from './lib/plan';
+import { PLANS, purchase, platform as payPlatform } from './lib/pay';
 import { RESUME_CTX, RESUME_AUTO, resumeGet, resumeLast, resumeSave, resumeBoxText } from './lib/resume';
 import DailyPlan, { DailyHomeCard, dailyLevel } from './daily';
 import { CARD, A, LEVEL_PALETTE, setThemeLevel } from './theme';
@@ -4162,19 +4163,45 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
   );
 }
 
-// ── Level locked: upgrade prompt (A1 free, the rest Pro) ──
+// ── Level locked: Pro paywall (A1 free, the rest Pro) ──
 function UpgradeGate({ level, lang, onBack }) {
-  const t = UP[lang] || UP.en; const [soon, setSoon] = useState(false);
+  const t = UP[lang] || UP.en; const w = PW[lang] || PW.en;
+  const [sel, setSel] = useState("yearly"); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   useNavLayer(true, onBack, { depth: 1 });
+  const pf = payPlatform();
+  const payLabel = pf.startsWith("ios") ? w.apple : pf.startsWith("android") ? w.google : w.card;
+  const money = (n) => `€${n.toFixed(2).replace(/\.00$/, "")}`;
+  const go = async () => {
+    setBusy(true); setMsg("");
+    const r = await purchase(sel);
+    setBusy(false);
+    if (r.ok && r.reason === "done") { try { localStorage.setItem("suri_plan", "pro"); } catch { /* */ } window.location.reload(); return; }
+    if (!r.ok) setMsg(r.reason === "not_configured" ? w.soon : w.err);
+  };
+  const rtl = ["ar", "fa", "ku"].includes(lang);
   return (
-    <div className="rise s-gate" dir={["ar","fa","ku"].includes(lang) ? "rtl" : "ltr"} data-lv={level}>
-      <div className="s-gate-card s-glass">
-        <span className="s-gate-ic"><Lock size={28} /></span>
-        <div className="s-gate-lv">{level}</div>
-        <h2>{t.t}</h2>
-        <p>{t.s}</p>
-        <button type="button" className="s-cta" onClick={() => setSoon(true)}>{t.b}</button>
-        {soon && <div className="s-gate-soon" role="status">{t.soon}</div>}
+    <div className="rise s-gate" dir={rtl ? "rtl" : "ltr"} data-lv={level}>
+      <div className="s-gate-card s-glass s-pw">
+        <span className="s-gate-ic"><Lock size={26} /></span>
+        <div className="s-pw-lv">{level} · {t.t}</div>
+        <h2>{w.head}</h2>
+        <p>{w.sub}</p>
+        <ul className="s-pw-feats">{w.feats.map((f) => <li key={f}><Check size={15} /> <span>{f}</span></li>)}</ul>
+        <div className="s-pw-plans" role="radiogroup">
+          {PLANS.map((pl) => (
+            <button key={pl.id} type="button" role="radio" aria-checked={sel === pl.id} className={`s-pw-plan${sel === pl.id ? " on" : ""}`} onClick={() => setSel(pl.id)}>
+              {pl.best && <span className="s-pw-badge">{w.best}</span>}
+              <span className="s-pw-name">{w[pl.id]}</span>
+              <span className="s-pw-price">{money(pl.price)}<small>{pl.per === "month" ? w.perMonth : pl.per === "year" ? w.perYear : ""}</small></span>
+              <span className="s-pw-note">{pl.per === "year" ? `${money(pl.price / 12)} ${w.approx} · ${w.save}` : pl.per === "once" ? w.once : ""}</span>
+              {pl.trialDays && <span className="s-pw-trial">{w.trial}</span>}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="s-cta s-pw-pay" disabled={busy} onClick={go}>{payLabel}</button>
+        {msg && <div className="s-gate-soon" role="status">{msg}</div>}
+        <button type="button" className="s-pw-restore" onClick={async () => { const r = await purchase("restore"); setMsg(r.ok ? "" : w.soon); }}>{w.restore}</button>
+        <div className="s-pw-terms">{w.terms}</div>
         <button type="button" className="s-capsule" onClick={onBack}>{t.back}</button>
       </div>
     </div>

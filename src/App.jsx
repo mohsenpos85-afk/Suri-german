@@ -4166,44 +4166,52 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 // ── Level locked: Pro paywall (A1 free, the rest Pro) ──
 function UpgradeGate({ level, lang, onBack }) {
   const t = UP[lang] || UP.en; const w = PW[lang] || PW.en;
-  const [sel, setSel] = useState("yearly"); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
+  const [period, setPeriod] = useState("yearly"); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   useNavLayer(true, onBack, { depth: 1 });
   const pf = payPlatform();
   const payLabel = pf.startsWith("ios") ? w.apple : pf.startsWith("android") ? w.google : w.card;
   const money = (n) => `€${n.toFixed(2).replace(/\.00$/, "")}`;
-  const go = async () => {
+  const P = (id) => PLANS.find((x) => x.id === id);
+  const go = async (id) => {
     setBusy(true); setMsg("");
-    const r = await purchase(sel);
+    const r = await purchase(id);
     setBusy(false);
     if (r.ok && r.reason === "done") { try { localStorage.setItem("suri_plan", "pro"); } catch { /* */ } window.location.reload(); return; }
     if (!r.ok) setMsg(r.reason === "not_configured" ? w.soon : w.err);
   };
   const rtl = ["ar", "fa", "ku"].includes(lang);
+  const pro = P(period);
+  const Card = ({ cls, name, price, per, sub, desc, feats, btn, onClick, disabled }) => (
+    <div className={`s-pc ${cls}`}>
+      <div className="s-pc-name">{name}</div>
+      <div className="s-pc-price">{price}{per && <small>{per}</small>}</div>
+      <div className="s-pc-sub">{sub}</div>
+      <p className="s-pc-desc">{desc}</p>
+      <ul>{feats.map((f) => <li key={f}><i><Check size={12} strokeWidth={3} /></i><span>{f}</span></li>)}</ul>
+      <button type="button" className="s-pc-btn" disabled={disabled || busy} onClick={onClick}>{btn}</button>
+    </div>);
   return (
-    <div className="rise s-gate" dir={rtl ? "rtl" : "ltr"} data-lv={level}>
-      <div className="s-gate-card s-glass s-pw">
-        <span className="s-gate-ic"><Lock size={26} /></span>
-        <div className="s-pw-lv">{level} · {t.t}</div>
-        <h2>{w.head}</h2>
-        <p>{w.sub}</p>
-        <ul className="s-pw-feats">{w.feats.map((f) => <li key={f}><Check size={15} /> <span>{f}</span></li>)}</ul>
-        <div className="s-pw-plans" role="radiogroup">
-          {PLANS.map((pl) => (
-            <button key={pl.id} type="button" role="radio" aria-checked={sel === pl.id} className={`s-pw-plan${sel === pl.id ? " on" : ""}`} onClick={() => setSel(pl.id)}>
-              {pl.best && <span className="s-pw-badge">{w.best}</span>}
-              <span className="s-pw-name">{w[pl.id]}</span>
-              <span className="s-pw-price">{money(pl.price)}<small>{pl.per === "month" ? w.perMonth : pl.per === "year" ? w.perYear : ""}</small></span>
-              <span className="s-pw-note">{pl.per === "year" ? `${money(pl.price / 12)} ${w.approx} · ${w.save}` : pl.per === "once" ? w.once : ""}</span>
-              {pl.trialDays && <span className="s-pw-trial">{w.trial}</span>}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="s-cta s-pw-pay" disabled={busy} onClick={go}>{payLabel}</button>
+    <div className="rise s-pw2" dir={rtl ? "rtl" : "ltr"}>
+      <div className="s-pw2-top">
+        <div className="s-pw2-lv"><Lock size={14} /> {level} · {t.t}</div>
+        <h2>{w.pick}</h2>
+      </div>
+      <div className="s-pc-grid">
+        <Card cls="free" name="A1" price={w.freeN} sub=" " desc={w.freeD} feats={w.freeF} btn={w.cur} disabled />
+        <Card cls="pro" name="Pro" price={money(pro.price)} per={period === "yearly" ? w.perYear : w.perMonth}
+          sub={period === "yearly" ? `${money(P("yearly").price / 12)} ${w.approx} · ${w.save}` : " "}
+          desc={w.proD} feats={w.feats.concat(period === "yearly" ? [w.trial] : [])} btn={payLabel} onClick={() => go(period)} />
+        <Card cls="lt" name={w.lifetime} price={money(P("lifetime").price)} sub={w.once} desc={w.ltD} feats={w.ltF} btn={payLabel} onClick={() => go("lifetime")} />
+      </div>
+      <div className="s-pw2-bar">
+        <button type="button" className="s-pw2-sw" role="switch" aria-checked={period === "yearly"} onClick={() => setPeriod(period === "yearly" ? "monthly" : "yearly")}>
+          <i /><span>{period === "yearly" ? w.yearly : w.monthly}</span>
+        </button>
         {msg && <div className="s-gate-soon" role="status">{msg}</div>}
         <button type="button" className="s-pw-restore" onClick={async () => { const r = await purchase("restore"); setMsg(r.ok ? "" : w.soon); }}>{w.restore}</button>
-        <div className="s-pw-terms">{w.terms}</div>
-        <button type="button" className="s-capsule" onClick={onBack}>{t.back}</button>
+        <span className="s-pw-terms">{w.terms}</span>
       </div>
+      <button type="button" className="s-capsule s-pw2-back" onClick={onBack}>{t.back}</button>
     </div>
   );
 }

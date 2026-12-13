@@ -262,3 +262,21 @@ html[data-glass="day"] .gs-bitem[aria-current="page"] svg { color: var(--acc-dk)
 
 /* phones: keep the page title clear of the floating Back button / notch */
 @media (max-width: 1023px) { .s-app:not([data-tab="home"]) > main { padding-top: calc(64px + env(safe-area-inset-top)) !important; } }
+
+/* ── Glow Line tab bar (phone): icon-only, active icon lifts and glows with a light line under it ── */
+.gs-bitem { height: 52px; margin: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 18px; color: rgba(255,255,255,.5); }
+.gs-bitem span:not(.gs-keep) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0; }
+.gs-bitem svg { transition: transform .25s cubic-bezier(.3,1.4,.5,1), color .2s, filter .2s; }
+.gs-bitem::after {
+  content: ""; position: absolute; bottom: 7px; left: 50%; width: 22px; height: 3px; border-radius: 3px;
+  background: var(--acc); box-shadow: 0 0 10px var(--acc), 0 0 22px color-mix(in srgb, var(--acc) 70%, transparent);
+  transform: translateX(-50%) scaleX(0); opacity: 0; transition: transform .28s cubic-bezier(.3,1.3,.5,1), opacity .2s;
+}
+.gs-bitem[aria-current="page"] { color: #fff; }
+.gs-bitem[aria-current="page"] svg { transform: translateY(-4px); color: color-mix(in srgb, var(--acc) 40%, #fff); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--acc) 70%, transparent)); }
+.gs-bitem[aria-current="page"]::after { transform: translateX(-50%) scaleX(1); opacity: 1; }
+.gs-bbadge { top: 6px; }
+html[data-glass="day"] .gs-bitem { color: rgba(31,42,26,.5); }
+html[data-glass="day"] .gs-bitem[aria-current="page"] { color: #1F2A1A; background: transparent !important; }
+html[data-glass="day"] .gs-bitem[aria-current="page"] svg { color: var(--acc-dk); filter: none; }
+html[data-glass="day"] .gs-bitem::after { background: var(--acc-dk); box-shadow: 0 0 10px color-mix(in srgb, var(--acc-dk) 55%, transparent); }

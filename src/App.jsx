@@ -3013,7 +3013,7 @@ export default function App() {
           ].map(({key, icon:Icon, labelKey})=>{
             const active = key!=='__menu' && (tab===key || (key==='levels' && tab==='lessons'));
             return (
-              <button key={key} type="button" className="gs-bitem" aria-current={active ? "page" : undefined}
+              <button key={key} type="button" className="gs-bitem" aria-label={tApp(appLang, labelKey)} aria-current={active ? "page" : undefined}
                 onClick={()=> key==='__menu' ? setShowMenu(true) : goToTab(key)}>
                 <Icon size={21} strokeWidth={active?2.2:1.8} fill={active&&key==='favs'?'currentColor':'none'} />
                 <span>{tApp(appLang, labelKey)}</span>

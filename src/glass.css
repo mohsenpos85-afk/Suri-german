@@ -310,3 +310,6 @@ html[data-glass="day"] .gs-line { background: var(--acc-dk); box-shadow: 0 0 10p
 @keyframes gs-px { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.3); } }
 html[data-glass="day"] .gs-drawer .gs-sw[data-on="0"] { background: linear-gradient(180deg, #CFCCBF, #E4E1D4); }
 @media (prefers-reduced-motion: reduce) { .gs-sw-knob, .gs-sw-knob svg { transition: none; } .gs-sw-px { display: none; } }
+/* day/night: bars change colour smoothly instead of snapping */
+.gs-bottom, .gs-bitem, .gs-drawer { transition: background .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease; }
+@media (prefers-reduced-motion: reduce) { .gs-bottom, .gs-bitem, .gs-drawer { transition: none; } }

@@ -2528,7 +2528,18 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem("suri_side_min", sideMin ? "1" : "0"); } catch { /* storage unavailable */ } }, [sideMin]);
   useEffect(() => { try { localStorage.setItem("suri_glass_night", glassNight ? "1" : "0"); } catch { /* storage unavailable */ } }, [glassNight]);
   // browser / status-bar colour follows the day-night switch (installed app too)
-  useEffect(() => { try { const m = document.querySelector('meta[name="theme-color"]'); if (m && !intro && !onboarding && appLoaded) m.setAttribute("content", glassNight ? "#11180F" : "#EADFCB"); } catch { /* */ } }, [glassNight, intro, onboarding, appLoaded]);
+  // Browser / phone chrome follows day-night: re-create theme-color (iOS ignores in-place edits) and flip color-scheme
+  useEffect(() => {
+    try {
+      if (intro || onboarding || !appLoaded) return;
+      const col = glassNight ? "#11180F" : "#EADFCB";
+      const old = document.querySelector('meta[name="theme-color"]'); const m = document.createElement("meta");
+      m.setAttribute("name", "theme-color"); m.setAttribute("content", col);
+      if (old) old.replaceWith(m); else document.head.appendChild(m);
+      for (const n of ["color-scheme", "supported-color-schemes"]) { const c = document.querySelector(`meta[name="${n}"]`); if (c) c.setAttribute("content", glassNight ? "dark" : "light"); }
+      document.documentElement.style.colorScheme = glassNight ? "dark" : "light";
+    } catch { /* */ }
+  }, [glassNight, intro, onboarding, appLoaded]);
   useEffect(() => {
     if (intro || onboarding || !appLoaded) return;
     const el = document.documentElement;

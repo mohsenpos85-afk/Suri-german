@@ -817,3 +817,47 @@ html[data-glass="night"] .s-pw-plan.on { background: color-mix(in srgb, var(--ac
 .s-pw2 { padding-bottom: 120px; }
 .s-rt-vol { touch-action: none; -webkit-user-select: none; user-select: none; }
 .s-rt-vol::before { content: ""; position: absolute; inset: -14px -18px; } /* bigger touch area */
+
+/* ───────── Home intro: tiles inflate from soft blobs, then the content fades in (plays once per session) ───────── */
+.s-fx .s-dt { animation: fx-blob 1.15s cubic-bezier(.22,1,.36,1) var(--fxd, 0s) both; transform-origin: 50% 60%; }
+.s-fx .s-dt > * { animation: fx-kid .55s ease calc(var(--fxd, 0s) + .8s) both; }
+.s-fx > .journey-featured { --fxd: 0s; --tc: var(--hero); }
+.s-fx .s-trio > :nth-child(1) { --fxd: .14s; }
+.s-fx .s-trio > :nth-child(2) { --fxd: .24s; }
+.s-fx .s-trio > :nth-child(3) { --fxd: .34s; }
+.s-fx > .s-prog-row { --fxd: .46s; }
+@keyframes fx-blob {
+  0%   { opacity: 0; transform: translateY(54px) scale(.18); border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%;
+         box-shadow: 8px 8px 18px rgba(0,0,0,.14), -7px -7px 16px rgba(255,255,255,.5); }
+  30%  { opacity: 1; }
+  55%  { transform: translateY(-8px) scale(1.07, .93); border-radius: 44% 56% 38% 62% / 58% 40% 60% 42%; }
+  78%  { transform: translateY(1px) scale(.985, 1.015); border-radius: 34px; }
+  100% { transform: none; }
+}
+@keyframes fx-kid { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .s-fx .s-dt, .s-fx .s-dt > * { animation: none !important; } }
+
+/* ───────── Radio: soft "clay" controls (raised buttons, recessed volume groove) ───────── */
+.s-rt { --nm-bg: color-mix(in srgb, var(--hero) 80%, #fff); --nm-hi: rgba(255,255,255,.7); --nm-lo: rgba(31,42,26,.22); }
+html[data-glass="night"] .s-rt, html[data-glass="night"] .s-rt-box { --nm-bg: #1d2619; --nm-hi: rgba(255,255,255,.07); --nm-lo: rgba(0,0,0,.6); }
+.s-rt-box { --nm-bg: color-mix(in srgb, var(--hero) 80%, #fff); --nm-hi: rgba(255,255,255,.7); --nm-lo: rgba(31,42,26,.22); }
+.s-rt-sk, .s-rt-open, .s-rt-box .s-rt-sk, html[data-glass="day"] .s-rt-sk, html[data-glass="day"] .s-rt-open, html[data-glass="night"] .s-rt-box .s-rt-sk {
+  background: var(--nm-bg); border: none; color: inherit;
+  box-shadow: 4px 4px 9px var(--nm-lo), -3px -3px 7px var(--nm-hi); transition: box-shadow .16s ease, transform .16s ease; }
+.s-rt-sk:active, .s-rt-open:active { box-shadow: inset 3px 3px 6px var(--nm-lo), inset -2px -2px 5px var(--nm-hi); transform: scale(.96); }
+.s-rt-sk { width: 28px; height: 28px; }
+.s-rt-play, html[data-glass="day"] .s-rt-play, .s-rt-box .s-rt-play {
+  width: 38px; height: 38px; color: var(--cta-tx, #1F2A1A);
+  background: linear-gradient(150deg, var(--acc-lt, #D6F36A), var(--acc, #BDEB1F));
+  box-shadow: 5px 5px 11px var(--nm-lo), -4px -4px 9px var(--nm-hi), inset 1px 1px 0 rgba(255,255,255,.55); transition: box-shadow .18s ease, transform .18s ease; }
+.s-rt-play[data-on="1"] { box-shadow: inset 3px 3px 7px color-mix(in srgb, var(--acc) 55%, #000), inset -2px -2px 5px rgba(255,255,255,.5), 0 0 0 4px color-mix(in srgb, var(--acc) 22%, transparent); transform: scale(.97); }
+.s-rt-vol, html[data-glass="day"] .s-rt-vol, .s-rt-box .s-rt-vol, html[data-glass="night"] .s-rt-box .s-rt-vol {
+  background: var(--nm-bg); border: none; box-shadow: inset 4px 4px 8px var(--nm-lo), inset -3px -3px 7px var(--nm-hi); }
+.s-rt-vol i { box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 50%, transparent); }
+.s-rt-vol b, html[data-glass="day"] .s-rt-vol b { height: 11px; border-radius: 6px; background: var(--nm-bg); box-shadow: 2px 3px 7px var(--nm-lo), -1px -1px 4px var(--nm-hi), inset 0 0 0 1px rgba(255,255,255,.35); }
+.s-rt-list button, html[data-glass="day"] .s-rt-list button { background: var(--nm-bg); box-shadow: 4px 4px 9px var(--nm-lo), -3px -3px 7px var(--nm-hi); }
+.s-rt-list button.on, html[data-glass="day"] .s-rt-list button.on { background: var(--nm-bg); box-shadow: inset 3px 3px 7px var(--nm-lo), inset -2px -2px 6px var(--nm-hi); color: var(--acc-tx); }
+.s-rt.s-dt { box-shadow: 0 14px 26px -14px rgba(0,0,0,.45); }
+.s-rt-play, .s-rt-sk { flex: none; aspect-ratio: 1; }
+.s-rt-ctl { gap: 6px; }
+.s-rt .s-rt-sk { width: 25px; height: 25px; } .s-rt .s-rt-play { width: 34px; height: 34px; } .s-rt .s-rt-ctl { gap: 5px; }

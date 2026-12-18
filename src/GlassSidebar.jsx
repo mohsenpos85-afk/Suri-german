@@ -42,7 +42,8 @@ export default function GlassSidebar({
   tab, goToTab, setOpenLesson, setLessonsLevel, lang = "tr", t, favsCount = 0, streakCount = 0,
   onLogout, min: minProp, setMin, night, setNight, drawer = false, onClose, rtl = false,
 }) {
-  const min = drawer ? false : minProp;
+  const hidden = drawer ? false : !!minProp; // desktop: the whole panel slides out of view
+  const min = false;
   const g = GS_T[lang] || GS_T.en;
   const [q, setQ] = useState("");
   const [lvOpen, setLvOpen] = useState(false);
@@ -121,16 +122,17 @@ export default function GlassSidebar({
   );
 
   return (
-    <aside className={`gs ${drawer ? "gs-drawer" : "gs-desk"}`} dir={rtl ? "rtl" : "ltr"} data-min={min ? "1" : "0"} aria-label="Navigation">
+    <>
+    <aside className={`gs ${drawer ? "gs-drawer" : "gs-desk"}`} dir={rtl ? "rtl" : "ltr"} data-min="0" data-hide={hidden ? "1" : "0"} inert={hidden ? true : undefined} aria-hidden={hidden ? "true" : undefined} aria-label="Navigation">
       <div className="gs-head">
         <img src="/fuxi-mascot.png" alt="SURI" className="gs-logo" />
         <div className="gs-brand"><b>SURI</b><small>{t("app_name")}</small></div>
         {drawer ? (
           <button type="button" className="gs-toggle" onClick={onClose} aria-label="Close"><X size={17} /></button>
         ) : (
-          <button type="button" className="gs-toggle" data-tip={min ? g.expand : g.collapse}
-            onClick={() => setMin(!min)} aria-label={min ? g.expand : g.collapse}>
-            {min ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          <button type="button" className="gs-toggle" data-tip={g.collapse}
+            onClick={() => setMin(true)} aria-label={g.collapse}>
+            {rtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
           </button>
         )}
       </div>
@@ -176,5 +178,12 @@ export default function GlassSidebar({
         </div>
       </div>
     </aside>
+    {!drawer && (
+      <button type="button" className="gs-reveal" data-show={hidden ? "1" : "0"} tabIndex={hidden ? 0 : -1} aria-label={g.expand}
+        onClick={() => setMin(false)}>
+        {rtl ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+      </button>
+    )}
+    </>
   );
 }

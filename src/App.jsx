@@ -3992,6 +3992,9 @@ function StatsPage({ lang = "tr", progress = {} }) {
 
 // ── ماڵەوە / Home ──────────────────────────────────────────────────
 function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav }) {
+  // first time Home is shown after the app opens: tiles inflate from soft blobs, content fades in (plays once per session)
+  const [homeFx] = useState(() => { try { return !window.__suriHomeFx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } });
+  useEffect(() => { try { window.__suriHomeFx = 1; } catch { /* ignore */ } }, []);
   const [wideTiles, setWideTiles] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
   useEffect(() => {
     const on = () => setWideTiles(window.innerWidth >= 900);
@@ -4115,7 +4118,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
         </div>
       </div>
 
-      <div className="s-dash">
+      <div className={"s-dash" + (homeFx ? " s-fx" : "")}>
       {/* ── Featured: Your Journey ── */}
       <div className="journey-featured s-dt s-dt-span"
         onClick={()=>{ if(setSpielInitialGame) setSpielInitialGame('journey'); if(setTab) setTab('spiel'); }}

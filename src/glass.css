@@ -309,3 +309,29 @@ html[data-glass="day"] .gs-drawer .gs-sw[data-on="0"], html[data-glass="day"] .g
 /* day/night: bars change colour smoothly instead of snapping */
 .gs-bottom, .gs-bitem, .gs-drawer { transition: background .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease; }
 @media (prefers-reduced-motion: reduce) { .gs-bottom, .gs-bitem, .gs-drawer { transition: none; } }
+
+/* ───────── Desktop sidebar: slides fully out of view (smooth), content frame glides to the edge ───────── */
+.gs-reveal { display: none; }
+@media (min-width: 1024px) {
+  .gs-desk {
+    transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .4s ease, filter .4s ease;
+    will-change: transform;
+  }
+  .gs-desk[data-hide="1"] { transform: translateX(calc(-100% - 36px)); opacity: 0; filter: blur(6px); pointer-events: none; }
+  .gs-desk[dir="rtl"][data-hide="1"] { transform: translateX(calc(100% + 36px)); }
+  .s-app[data-side="min"] > main { margin-inline-start: 36px !important; }
+  .s-app[data-side="min"] .s-gback { inset-inline-start: 64px !important; }
+  .s-app > main { transition: margin-inline-start .55s cubic-bezier(.22,1,.36,1); }
+  .gs-reveal {
+    display: grid; place-items: center; position: fixed; z-index: 31; top: 50%; inset-inline-start: 0; width: 22px; height: 72px; margin-top: -36px; padding: 0; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.22); border-inline-start: none; border-radius: 0 18px 18px 0; color: #fff;
+    background: linear-gradient(165deg, rgba(255,255,255,.2), rgba(255,255,255,.07)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,.5); opacity: 0; transform: translateX(-100%); pointer-events: none;
+    transition: opacity .35s ease, transform .5s cubic-bezier(.22,1,.36,1) .12s, width .2s ease;
+  }
+  .gs-reveal[data-show="1"] { opacity: 1; transform: none; pointer-events: auto; }
+  .gs-reveal:hover { width: 30px; }
+  html[dir="rtl"] .gs-reveal, .s-app[dir="rtl"] ~ .gs-reveal { border-radius: 18px 0 0 18px; }
+  html[data-glass="day"] .gs-reveal { color: #1F2A1A; border-color: rgba(31,42,26,.16); background: linear-gradient(165deg, color-mix(in srgb, var(--nav) 80%, #fff 20%), var(--nav)); }
+}
+@media (prefers-reduced-motion: reduce) { .gs-desk, .s-app > main, .gs-reveal { transition: none !important; } }

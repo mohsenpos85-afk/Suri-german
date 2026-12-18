@@ -818,28 +818,6 @@ html[data-glass="night"] .s-pw-plan.on { background: color-mix(in srgb, var(--ac
 .s-rt-vol { touch-action: none; -webkit-user-select: none; user-select: none; }
 .s-rt-vol::before { content: ""; position: absolute; inset: -14px -18px; } /* bigger touch area */
 
-/* ───────── Home intro: ONE lump of dough in the middle splits and flows into the tiles; content fades in after (once per session) ───────── */
-.s-fx .s-hero-fx, .s-fx .s-dt { animation: fx-dough 1.55s cubic-bezier(.33,1,.5,1) var(--fxd, 0s) both; }
-.s-fx .s-hero-fx { --fxd: 0s; }
-.s-fx .journey-featured { --fxd: .04s; --tc: var(--hero); }
-.s-fx .s-trio > :nth-child(1) { --fxd: .08s; }
-.s-fx .s-trio > :nth-child(2) { --fxd: .12s; }
-.s-fx .s-trio > :nth-child(3) { --fxd: .16s; }
-.s-fx .s-prog-row { --fxd: .2s; }
-.s-fx .s-dt > *, .s-fx .s-hero-in { animation: fx-kid .6s ease 1.5s both; }
-.s-fx:not(.s-fx-go) .s-hero-fx, .s-fx:not(.s-fx-go) .s-dt, .s-fx:not(.s-fx-go) .s-dt > *, .s-fx:not(.s-fx-go) .s-hero-in { animation-play-state: paused; }
-.rise.s-fx-goo { filter: url(#suri-goo); }
-@keyframes fx-dough {
-  0%   { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.1); border-radius: 50%; }
-  14%  { opacity: 1; }
-  36%  { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.3, .26); border-radius: 50%; }
-  60%  { transform: translate(calc(var(--dx, 0) * .4), calc(var(--dy, 0) * .4)) scale(.72, .66); border-radius: 46% 54% 40% 60% / 56% 40% 60% 44%; }
-  82%  { transform: translate(calc(var(--dx, 0) * .03), calc(var(--dy, 0) * .03)) scale(1.04, .97); border-radius: 36px; }
-  100% { transform: none; }
-}
-@keyframes fx-kid { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .s-fx *, .s-fx { animation: none !important; } .rise.s-fx-goo { filter: none; } }
-
 /* ───────── Radio: soft "clay" controls (raised buttons, recessed volume groove) ───────── */
 .s-rt { --nm-bg: color-mix(in srgb, var(--hero) 80%, #fff); --nm-hi: rgba(255,255,255,.7); --nm-lo: rgba(31,42,26,.22); }
 html[data-glass="night"] .s-rt, html[data-glass="night"] .s-rt-box { --nm-bg: #1d2619; --nm-hi: rgba(255,255,255,.07); --nm-lo: rgba(0,0,0,.6); }
@@ -864,4 +842,3 @@ html[data-glass="night"] .s-rt, html[data-glass="night"] .s-rt-box { --nm-bg: #1
 .s-rt-play, .s-rt-sk { flex: none; aspect-ratio: 1; }
 .s-rt-ctl { gap: 6px; }
 .s-rt .s-rt-sk { width: 25px; height: 25px; } .s-rt .s-rt-play { width: 34px; height: 34px; } .s-rt .s-rt-ctl { gap: 5px; }
-.s-fx:not(.s-fx-go) .s-dt, .s-fx:not(.s-fx-go) .s-dt > * { animation-play-state: paused; }

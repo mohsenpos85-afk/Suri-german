@@ -2959,7 +2959,7 @@ export default function App() {
         </div>
       )}
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
-        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} fxReady={appLoaded && !intro && !onboarding} />}
+        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
         {tab === "lessons" && lessonsLevel && !isLevelOpen(lessonsLevel) && <UpgradeGate level={lessonsLevel} lang={appLang} onBack={() => { setLessonsLevel(null); goToTab("levels"); }} />}
         {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
@@ -3991,24 +3991,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
 }
 
 // ── ماڵەوە / Home ──────────────────────────────────────────────────
-function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav, fxReady = true }) {
-  // first time Home is shown after the app opens: tiles inflate from soft blobs, content fades in (plays once per session)
-  const [homeFx] = useState(() => { try { return !window.__suriHomeFx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } });
-  const [fxGo, setFxGo] = useState(false); const [fxGoo, setFxGoo] = useState(false); const fxRoot = useRef(null);
-  // everything starts as ONE lump of dough in the middle, then splits and flows into its place (plays once per session, after the splash is gone)
-  useEffect(() => {
-    if (!homeFx || !fxReady || !fxRoot.current) return undefined;
-    const root = fxRoot.current; const rr = root.getBoundingClientRect();
-    const tx = rr.left + rr.width / 2, ty = Math.max(rr.top, 0) + Math.min(window.innerHeight - Math.max(rr.top, 0), rr.height) * 0.42;
-    root.querySelectorAll(".s-hero-fx, .s-dt").forEach((el) => {
-      el.style.animation = "none"; const r = el.getBoundingClientRect(); el.style.animation = "";
-      el.style.setProperty("--dx", `${tx - (r.left + r.width / 2)}px`); el.style.setProperty("--dy", `${ty - (r.top + r.height / 2)}px`);
-    });
-    const t0 = setTimeout(() => { setFxGo(true); setFxGoo(true); try { window.__suriHomeFx = 1; } catch { /* ignore */ } }, 120);
-    const t1 = setTimeout(() => setFxGoo(false), 120 + 1500);
-    const t2 = setTimeout(() => setFxGo(false), 120 + 3400);
-    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); };
-  }, [homeFx, fxReady]);
+function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav }) {
   const [wideTiles, setWideTiles] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
   useEffect(() => {
     const on = () => setWideTiles(window.innerWidth >= 900);
@@ -4057,8 +4040,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
   ];
 
   return (
-    <div className={"rise" + (homeFx ? " s-fx" : "") + (fxGo ? " s-fx-go" : "") + (fxGoo ? " s-fx-goo" : "")} ref={fxRoot}>
-      <svg aria-hidden="true" width="0" height="0" style={{ position:"absolute" }}><defs><filter id="suri-goo" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b" /><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" /></filter></defs></svg>
+    <div className="rise">
       {/* ══ HERO STRIP ════════════════════════════════════════════════ */}
       <style>{`
         @keyframes hero-glow {
@@ -4066,7 +4048,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
         }
         .hero-flag-dot { animation: hero-glow 2.4s ease-in-out infinite; }
       `}</style>
-      <div className="s-hero-fx" style={{
+      <div style={{
         borderRadius:24, overflow:"hidden", marginBottom:18,
         boxShadow:"0 20px 56px rgba(0,0,0,.28)",
         position:"relative",
@@ -4096,7 +4078,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
           <div style={{ position:"absolute",top:-40,right:-20,width:180,height:180,borderRadius:"50%",background:"radial-gradient(circle,color-mix(in srgb, var(--acc) 42%, transparent),transparent 70%)",pointerEvents:"none" }} />
           <div style={{ position:"absolute",bottom:-30,left:10,width:120,height:120,borderRadius:"50%",background:"radial-gradient(circle,color-mix(in srgb, var(--acc) 16%, transparent),transparent 70%)",pointerEvents:"none" }} />
 
-          <div dir="ltr" className="s-hero-in" style={{ position:"relative", display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
+          <div dir="ltr" style={{ position:"relative", display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
             {/* ── left: text ── */}
             <div style={{ flex:1, minWidth:0 }}>
 

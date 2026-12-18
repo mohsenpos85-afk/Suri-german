@@ -861,3 +861,4 @@ html[data-glass="night"] .s-rt, html[data-glass="night"] .s-rt-box { --nm-bg: #1
 .s-rt-play, .s-rt-sk { flex: none; aspect-ratio: 1; }
 .s-rt-ctl { gap: 6px; }
 .s-rt .s-rt-sk { width: 25px; height: 25px; } .s-rt .s-rt-play { width: 34px; height: 34px; } .s-rt .s-rt-ctl { gap: 5px; }
+.s-fx:not(.s-fx-go) .s-dt, .s-fx:not(.s-fx-go) .s-dt > * { animation-play-state: paused; }

@@ -2959,7 +2959,7 @@ export default function App() {
         </div>
       )}
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
-        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
+        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} fxReady={appLoaded && !intro && !onboarding} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
         {tab === "lessons" && lessonsLevel && !isLevelOpen(lessonsLevel) && <UpgradeGate level={lessonsLevel} lang={appLang} onBack={() => { setLessonsLevel(null); goToTab("levels"); }} />}
         {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
@@ -3991,10 +3991,12 @@ function StatsPage({ lang = "tr", progress = {} }) {
 }
 
 // ── ماڵەوە / Home ──────────────────────────────────────────────────
-function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav }) {
+function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav, fxReady = true }) {
   // first time Home is shown after the app opens: tiles inflate from soft blobs, content fades in (plays once per session)
   const [homeFx] = useState(() => { try { return !window.__suriHomeFx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } });
-  useEffect(() => { try { window.__suriHomeFx = 1; } catch { /* ignore */ } }, []);
+  const [fxGo, setFxGo] = useState(false);
+  // tiles stay hidden (paused) while the splash / loader / onboarding is on top, and start the moment Home is really visible
+  useEffect(() => { if (!homeFx || !fxReady) return undefined; const t = setTimeout(() => { setFxGo(true); try { window.__suriHomeFx = 1; } catch { /* ignore */ } }, 120); return () => clearTimeout(t); }, [homeFx, fxReady]);
   const [wideTiles, setWideTiles] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
   useEffect(() => {
     const on = () => setWideTiles(window.innerWidth >= 900);
@@ -4118,7 +4120,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
         </div>
       </div>
 
-      <div className={"s-dash" + (homeFx ? " s-fx" : "")}>
+      <div className={"s-dash" + (homeFx ? " s-fx" : "") + (fxGo ? " s-fx-go" : "")}>
       {/* ── Featured: Your Journey ── */}
       <div className="journey-featured s-dt s-dt-span"
         onClick={()=>{ if(setSpielInitialGame) setSpielInitialGame('journey'); if(setTab) setTab('spiel'); }}

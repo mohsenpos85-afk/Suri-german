@@ -842,3 +842,15 @@ html[data-glass="night"] .s-rt, html[data-glass="night"] .s-rt-box { --nm-bg: #1
 .s-rt-play, .s-rt-sk { flex: none; aspect-ratio: 1; }
 .s-rt-ctl { gap: 6px; }
 .s-rt .s-rt-sk { width: 25px; height: 25px; } .s-rt .s-rt-play { width: 34px; height: 34px; } .s-rt .s-rt-ctl { gap: 5px; }
+
+/* ───────── Home trio: bigger, nicer text on Daily + Word of the day ───────── */
+.s-trio .s-half-daily .s-dt-t { font-size: 15.5px !important; font-weight: 900; line-height: 1.12; letter-spacing: -.01em; }
+.s-trio .s-half-daily .s-dt-s { display: inline-block; margin: 0 auto 2px !important; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1.25; white-space: nowrap; background: rgba(255,255,255,.5); color: var(--on30); }
+html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,255,255,.16); color: #F2F6EA; }
+.s-trio .s-half-daily svg { max-width: 54px; max-height: 54px; }
+.s-trio .s-half.s-wotd-card .s-wotd-label { display: block; flex: 0 0 100%; order: 3; margin-top: 4px; font-size: 9.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-trio .s-half .s-wotd-word { font-size: 23px; font-weight: 900; line-height: 1.08; letter-spacing: -.02em; margin-top: 2px; gap: 4px; flex-wrap: nowrap; align-items: baseline; }
+.s-trio .s-half .s-wotd-art { font-size: 11px; font-weight: 900; padding: 1px 5px; border-radius: 7px; background: rgba(255,255,255,.55); }
+.s-trio .s-half .s-wotd-tr { font-size: 15px; font-weight: 800; line-height: 1.2; -webkit-line-clamp: 3; }
+.s-trio .s-half .s-wotd-lv { font-size: 11px; padding: 2px 8px; font-weight: 900; }
+@media (max-width: 372px) { .s-trio .s-half-daily svg { max-width: 46px; max-height: 46px; } .s-trio .s-half-daily .s-dt-t { font-size: 14px !important; } .s-trio .s-half .s-wotd-word { font-size: 21px; } .s-trio .s-half .s-wotd-tr { font-size: 14px; } }

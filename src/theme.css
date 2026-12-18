@@ -893,3 +893,21 @@ html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,25
 @media (max-width: 372px) { .s-trio .s-half .s-wotd-word { font-size: 19px; } .s-rt-water { width: min(46px, 44%); } .s-trio .s-half-daily .s-dt-t { font-size: 13.5px !important; } }
 .s-trio .s-half-daily .s-dt-s { font-size: 10px; padding: 2px 6px; max-width: 100%; letter-spacing: -.01em; }
 .s-rt-water { transform: translate(-50%, -64%); }
+
+/* livelier water: bigger, faster waves, sloshing, rising bubbles, ripple ring (only while playing) */
+.s-rt-water .rtw-bob { transform-origin: 50px 50px; }
+.s-rt-water[data-on="1"] .rtw-bob { animation: rtw-slosh 1.7s ease-in-out infinite alternate; }
+.s-rt-water .rtw-w1 { animation-duration: 1.25s; }
+.s-rt-water .rtw-w2 { animation-duration: 1.9s; }
+.s-rt-water .rtw-b { opacity: 0; }
+.s-rt-water[data-on="1"] .rtw-b { animation: rtw-rise 2.2s ease-in infinite; }
+.s-rt-water[data-on="1"] .rtw-b2 { animation-duration: 1.7s; animation-delay: .6s; }
+.s-rt-water[data-on="1"] .rtw-b3 { animation-duration: 2.6s; animation-delay: 1.1s; }
+.s-rt-water::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--acc, #BDEB1F); opacity: 0; pointer-events: none; }
+.s-rt-water[data-on="1"]::after { animation: rtw-ring 2s ease-out infinite; }
+@keyframes rtw-slosh { 0% { transform: translateY(-11px) rotate(-7deg); } 100% { transform: translateY(-1px) rotate(7deg); } }
+@keyframes rtw-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .75; } 100% { transform: translateY(-34px); opacity: 0; } }
+@keyframes rtw-ring { 0% { transform: scale(.92); opacity: .55; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .s-rt-water[data-on="1"] .rtw-bob, .s-rt-water[data-on="1"] .rtw-b, .s-rt-water[data-on="1"]::after { animation: none; } }
+.s-rt-water { overflow: visible; }
+.s-rt-water svg { overflow: hidden; }

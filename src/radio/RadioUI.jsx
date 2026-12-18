@@ -193,8 +193,11 @@ export function HomeRadioTile({ onOpen, lang }) {
             </defs>
             <g clipPath="url(#rtw-clip)">
               <g className="rtw-bob">
-                <path className="rtw-w2" d="M0 46 Q 12.5 36 25 46 T 50 46 T 75 46 T 100 46 T 125 46 T 150 46 T 175 46 T 200 46 V130 H0 Z" fill="url(#rtw-g)" opacity=".5" />
-                <path className="rtw-w1" d="M0 50 Q 12.5 40 25 50 T 50 50 T 75 50 T 100 50 T 125 50 T 150 50 T 175 50 T 200 50 V130 H0 Z" fill="url(#rtw-g)" />
+                <path className="rtw-w2" d="M0 44 Q 12.5 28 25 44 T 50 44 T 75 44 T 100 44 T 125 44 T 150 44 T 175 44 T 200 44 V130 H0 Z" fill="url(#rtw-g)" opacity=".45" />
+                <path className="rtw-w1" d="M0 50 Q 12.5 34 25 50 T 50 50 T 75 50 T 100 50 T 125 50 T 150 50 T 175 50 T 200 50 V130 H0 Z" fill="url(#rtw-g)" />
+                <circle className="rtw-b rtw-b1" cx="36" cy="84" r="3.2" fill="#fff" opacity=".7" />
+                <circle className="rtw-b rtw-b2" cx="58" cy="90" r="2.4" fill="#fff" opacity=".6" />
+                <circle className="rtw-b rtw-b3" cx="68" cy="82" r="3.8" fill="#fff" opacity=".55" />
               </g>
             </g>
           </svg>

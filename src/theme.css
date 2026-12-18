@@ -854,3 +854,22 @@ html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,25
 .s-trio .s-half .s-wotd-tr { font-size: 15px; font-weight: 800; line-height: 1.2; -webkit-line-clamp: 3; }
 .s-trio .s-half .s-wotd-lv { font-size: 11px; padding: 2px 8px; font-weight: 900; }
 @media (max-width: 372px) { .s-trio .s-half-daily svg { max-width: 46px; max-height: 46px; } .s-trio .s-half-daily .s-dt-t { font-size: 14px !important; } .s-trio .s-half .s-wotd-word { font-size: 21px; } .s-trio .s-half .s-wotd-tr { font-size: 14px; } }
+
+/* ───────── Radio tile: volume bar moved to the side, water-filled circle in the middle (waves move while playing) ───────── */
+.s-rt.s-dt { justify-content: flex-end; }
+.s-rt > .s-rt-vol { position: absolute; inset-inline-start: 8px; top: 14px; width: 20px; height: 62px; margin: 0; flex: none; border-radius: 10px; }
+.s-rt > .s-rt-vol b { height: 9px; border-radius: 5px; left: 2px; right: 2px; }
+.s-rt-water { position: absolute; top: 50%; left: 50%; width: min(44px, 40%); aspect-ratio: 1; transform: translate(-50%, -62%); border-radius: 50%; pointer-events: none;
+  background: var(--nm-bg); box-shadow: inset 3px 3px 7px var(--nm-lo), inset -2px -2px 5px var(--nm-hi), 0 0 0 3px var(--nm-bg), 3px 3px 8px 3px var(--nm-lo); overflow: hidden; padding: 3px; box-sizing: border-box; }
+.s-rt-water svg { display: block; border-radius: 50%; }
+.s-rt-water .rtw-bob { transform: translateY(14px); transition: transform .8s ease; }
+.s-rt-water[data-on="1"] .rtw-bob { transform: translateY(0); animation: rtw-bob 2.4s ease-in-out infinite alternate; }
+.s-rt-water .rtw-w1 { animation: rtw-run 2.2s linear infinite; animation-play-state: paused; }
+.s-rt-water .rtw-w2 { animation: rtw-run 3.4s linear infinite reverse; animation-play-state: paused; }
+.s-rt-water[data-on="1"] .rtw-w1, .s-rt-water[data-on="1"] .rtw-w2 { animation-play-state: running; }
+@keyframes rtw-run { from { transform: translateX(0); } to { transform: translateX(-100px); } }
+@keyframes rtw-bob { from { transform: translateY(-3px); } to { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .s-rt-water .rtw-w1, .s-rt-water .rtw-w2, .s-rt-water[data-on="1"] .rtw-bob { animation: none; } }
+.s-rt-water { width: min(38px, 36%); transform: translate(-50%, -78%); padding: 2px; }
+.s-rt > .s-rt-vol { height: 58px; top: 12px; }
+.s-rt .s-rt-name { font-size: 10.5px; margin-bottom: -2px; }

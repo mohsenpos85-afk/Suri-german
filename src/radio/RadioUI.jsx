@@ -185,6 +185,20 @@ export function HomeRadioTile({ onOpen, lang }) {
       <div ref={cardRef} className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title} onClick={(e) => { if (Date.now() - volDragAt > 400 && !e.target.closest("button, .s-rt-vol")) openSheet(); }}>
         <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
         <VolBar vol={vol} supported={r.volumeSupported} cur={r.volume ?? 1} />
+        <div className="s-rt-water" data-on={playing && !busy ? "1" : "0"} aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <defs>
+              <clipPath id="rtw-clip"><circle cx="50" cy="50" r="46" /></clipPath>
+              <linearGradient id="rtw-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--acc-lt, #D6F36A)" /><stop offset="1" stopColor="var(--acc, #BDEB1F)" /></linearGradient>
+            </defs>
+            <g clipPath="url(#rtw-clip)">
+              <g className="rtw-bob">
+                <path className="rtw-w2" d="M0 46 Q 12.5 36 25 46 T 50 46 T 75 46 T 100 46 T 125 46 T 150 46 T 175 46 T 200 46 V130 H0 Z" fill="url(#rtw-g)" opacity=".5" />
+                <path className="rtw-w1" d="M0 50 Q 12.5 40 25 50 T 50 50 T 75 50 T 100 50 T 125 50 T 150 50 T 175 50 T 200 50 V130 H0 Z" fill="url(#rtw-g)" />
+              </g>
+            </g>
+          </svg>
+        </div>
         <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={cur.name}>{cur.name}</button>
         <Ctl />
       </div>

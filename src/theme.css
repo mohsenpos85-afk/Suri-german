@@ -873,3 +873,23 @@ html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,25
 .s-rt-water { width: min(38px, 36%); transform: translate(-50%, -78%); padding: 2px; }
 .s-rt > .s-rt-vol { height: 58px; top: 12px; }
 .s-rt .s-rt-name { font-size: 10.5px; margin-bottom: -2px; }
+
+/* ───────── Home trio: more room (taller tiles, wider gaps), bigger water circle ───────── */
+.s-trio { gap: 12px; }
+.s-trio .s-dt.s-half { aspect-ratio: auto; min-height: 204px; padding: 14px 10px; }
+.s-trio .s-half-daily { justify-content: center; gap: 10px; }
+.s-trio .s-half-daily svg { max-width: 60px; max-height: 60px; }
+.s-trio .s-half.s-wotd-card { justify-content: flex-start; gap: 8px; }
+.s-trio .s-half .s-wotd-word { font-size: 24px; }
+.s-rt-water { width: min(60px, 52%); transform: translate(-50%, -58%); }
+.s-rt > .s-rt-vol { height: 92px; top: 14px; width: 22px; inset-inline-start: 9px; }
+.s-rt .s-rt-name { font-size: 11px; margin-bottom: 4px; }
+@media (max-width: 372px) { .s-trio .s-half-daily svg { max-width: 50px; max-height: 50px; } .s-rt-water { width: min(52px, 50%); } }
+@media (max-width: 1023px) { .gs-reveal { display: none !important; } }
+.s-trio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.28fr); }
+.s-trio .s-half .s-wotd-word { font-size: 22px; flex-wrap: wrap; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.s-rt-water { width: min(54px, 46%); transform: translate(-50%, -56%); }
+.s-rt > .s-rt-vol { width: 20px; height: 90px; }
+@media (max-width: 372px) { .s-trio .s-half .s-wotd-word { font-size: 19px; } .s-rt-water { width: min(46px, 44%); } .s-trio .s-half-daily .s-dt-t { font-size: 13.5px !important; } }
+.s-trio .s-half-daily .s-dt-s { font-size: 10px; padding: 2px 6px; max-width: 100%; letter-spacing: -.01em; }
+.s-rt-water { transform: translate(-50%, -64%); }

@@ -934,3 +934,14 @@ html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,25
 .s-rt-water::after { border-radius: 28px; }
 @media (max-width: 372px) { .s-rt-water { width: min(66px, 58%); left: calc(50% + 9px); } }
 .s-rt-water { transform: translate(-50%, -73%); }
+
+/* radio tile: smaller overall */
+.s-trio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.14fr); gap: 10px; }
+.s-trio .s-dt.s-half { min-height: 178px; padding: 12px 9px; }
+.s-rt-water { width: min(62px, 54%); left: calc(50% + 8px); transform: translate(-50%, -68%); border-radius: 20px; }
+.s-rt-water svg { border-radius: 17px; }
+.s-rt-water::after { border-radius: 24px; }
+.s-rt > .s-rt-vol { height: 74px; top: 12px; width: 18px; inset-inline-start: 8px; }
+.s-rt .s-rt-sk { width: 24px; height: 24px; } .s-rt .s-rt-play { width: 32px; height: 32px; }
+@media (max-width: 372px) { .s-rt-water { width: min(54px, 52%); left: calc(50% + 7px); } .s-trio .s-dt.s-half { min-height: 172px; } }
+.s-rt-water { width: min(58px, 52%); transform: translate(-50%, -78%); }

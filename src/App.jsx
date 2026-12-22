@@ -19,6 +19,7 @@ import GlassSidebar from "./GlassSidebar.jsx";
 import { SB_EXTRA } from "./data/sprachbausteine.js";
 import { KU_DIALECTS, KU_DIALECT_UI, KU_DIALECT_OB, kuDialect } from "./data/kuDialects.js";
 import WordOfDay from "./wotd.jsx";
+import FocusTimer from "./timer.jsx";
 import { HomeRadioCard, HomeRadioTile, RadioScreen, RadioMiniPlayer, RadioFullPlayer } from "./radio/RadioUI.jsx";
 import { JOURNEY_LEVELS, JOURNEY_STORIES, CEFR_META } from "./data/journey.js";
 
@@ -4154,6 +4155,9 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
         <WordOfDay className="s-dt s-dt-purple s-half" lang={lang} favs={favs} toggleFav={toggleFav} speak={speakDe} tC={tC} tEx={tEx} tF={tF} />
         {onOpenRadio && <HomeRadioTile onOpen={onOpenRadio} lang={lang} />}
         </div>
+
+        {/* Focus timer */}
+        <FocusTimer lang={lang} />
 
         {/* Progress summary — pyramid & hexagon live in the Statistics tab */}
         {(() => { const cur = levelsWithStats.find(l=>l.id===currentLevelId); const pc = cur?.stats.completion || 0; return (

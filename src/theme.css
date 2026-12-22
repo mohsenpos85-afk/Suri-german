@@ -1019,3 +1019,8 @@ html[data-glass] .s-trio .s-rt .s-rt-play { width: 22px; height: 22px; }
 .s-rt .s-rt-mid > .s-rt-water, html[data-glass] .s-rt .s-rt-mid > .s-rt-water { border-radius: 13px; padding: 2px; }
 .s-rt .s-rt-mid > .s-rt-water svg { border-radius: 11px; }
 html[data-glass] .s-trio .s-rt .s-rt-sk { width: 16px; height: 16px; } html[data-glass] .s-trio .s-rt .s-rt-play { width: 20px; height: 20px; } .s-trio .s-rt .s-rt-ctl { gap: 2px; margin: 0 -2px; width: calc(100% + 4px); }
+
+/* liquid box is a SQUARE; the bar is exactly as tall as it */
+.s-rt .s-rt-mid { height: auto; align-items: stretch; padding: 0 2px; gap: 5px; }
+.s-rt .s-rt-mid > .s-rt-water, html[data-glass] .s-rt .s-rt-mid > .s-rt-water { flex: 1 1 0; height: auto; aspect-ratio: 1 / 1; border-radius: 12px; }
+.s-rt .s-rt-mid > .s-rt-vol { height: auto; align-self: stretch; }

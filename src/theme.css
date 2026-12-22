@@ -945,3 +945,17 @@ html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,25
 .s-rt .s-rt-sk { width: 24px; height: 24px; } .s-rt .s-rt-play { width: 32px; height: 32px; }
 @media (max-width: 372px) { .s-rt-water { width: min(54px, 52%); left: calc(50% + 7px); } .s-trio .s-dt.s-half { min-height: 172px; } }
 .s-rt-water { width: min(58px, 52%); transform: translate(-50%, -78%); }
+
+/* radio tile: narrow column (room beside it for a new item) */
+.s-trio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .72fr); gap: 8px; }
+.s-trio .s-rt.s-dt { padding: 10px 6px; }
+.s-rt > .s-rt-vol { width: 14px; height: 66px; top: 10px; inset-inline-start: 6px; border-radius: 8px; }
+.s-rt > .s-rt-vol b { height: 7px; }
+.s-rt-water { width: min(46px, 56%); left: calc(50% + 9px); transform: translate(-50%, -88%); border-radius: 15px; padding: 2px; }
+.s-rt-water svg { border-radius: 13px; }
+.s-rt-water::after { border-radius: 18px; }
+.s-rt .s-rt-name { font-size: 9.5px; margin-bottom: 4px; max-width: 100%; }
+.s-rt .s-rt-ctl { gap: 2px; }
+.s-rt .s-rt-sk { width: 20px; height: 20px; } .s-rt .s-rt-play { width: 28px; height: 28px; }
+.s-rt .s-rt-open { width: 24px; height: 24px; }
+.s-rt .s-rt-sk { width: 18px; height: 18px; } .s-rt .s-rt-play { width: 26px; height: 26px; } .s-rt .s-rt-ctl { gap: 1px; justify-content: center; }

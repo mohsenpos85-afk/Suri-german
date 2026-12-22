@@ -981,14 +981,3 @@ html[data-glass] .s-trio .s-rt .s-rt-play { width: 24px; height: 24px; }
 html[data-glass] .s-trio .s-rt .s-rt-sk { width: 16px; height: 16px; }
 .s-trio .s-rt .s-rt-ctl { gap: 3px; width: 100%; justify-content: space-between; }
 .s-trio .s-rt .s-rt-sk svg, .s-trio .s-rt .s-rt-play svg { width: 55%; height: 55%; }
-
-/* radio tile: contents fill the card (just a little smaller than the card itself) */
-.s-trio .s-rt.s-dt { padding: 34px 5px 8px; }
-.s-rt .s-rt-mid { align-items: stretch; gap: 5px; }
-.s-rt .s-rt-mid > .s-rt-vol { width: 15px; height: auto; align-self: stretch; }
-.s-rt .s-rt-mid > .s-rt-water, html[data-glass] .s-rt .s-rt-mid > .s-rt-water { flex: 1 1 auto; width: auto; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 18px; padding: 3px; }
-.s-rt .s-rt-mid > .s-rt-water svg { border-radius: 15px; }
-.s-rt .s-rt-name { font-size: 10.5px; }
-.s-trio .s-rt .s-rt-ctl { gap: 2px; }
-html[data-glass] .s-trio .s-rt .s-rt-play { width: 32%; height: auto; aspect-ratio: 1; }
-html[data-glass] .s-trio .s-rt .s-rt-sk { width: 24%; height: auto; aspect-ratio: 1; }

@@ -184,6 +184,7 @@ export function HomeRadioTile({ onOpen, lang }) {
     <>
       <div ref={cardRef} className="s-rt s-dt s-dt-teal s-half" dir="ltr" role="region" aria-label={u.title} onClick={(e) => { if (Date.now() - volDragAt > 400 && !e.target.closest("button, .s-rt-vol")) openSheet(); }}>
         <button type="button" className="s-rt-open" onClick={onOpen} aria-label={`${u.title} – ${u.open}`}><Headphones size={14} /></button>
+        <div className="s-rt-mid">
         <VolBar vol={vol} supported={r.volumeSupported} cur={r.volume ?? 1} />
         <div className="s-rt-water" data-on={playing && !busy ? "1" : "0"} aria-hidden="true">
           <svg viewBox="0 0 100 100" width="100%" height="100%">
@@ -207,6 +208,7 @@ export function HomeRadioTile({ onOpen, lang }) {
               </g>
             </g>
           </svg>
+        </div>
         </div>
         <button type="button" className="s-rt-name" onClick={() => step(1)} aria-label={cur.name}>{cur.name}</button>
         <Ctl />

@@ -219,7 +219,7 @@ export default function WordOfDay({ lang = "tr", favs = [], toggleFav, speak, tC
           <span className="s-wotd-label">{T.title}</span>
           <span className="s-wotd-lv" style={{ background: A(pal.acc, "26"), color: pal.dk }}>{w._level}</span>{kindT && <span className="s-wotd-lv s-wotd-kind" style={{ background: "rgba(255,255,255,.5)", color: "var(--on30)" }}>{kindT[0]}</span>}
         </div>
-        <div className="s-wotd-word" dir="ltr">
+        <div className="s-wotd-word" dir="ltr" data-len={base.length > 11 ? "xl" : base.length > 8 ? "l" : "s"}>
           {art && <span className="s-wotd-art" style={{ color: ART[art].m }}>{art}</span>}
           <span>{base}</span>
         </div>

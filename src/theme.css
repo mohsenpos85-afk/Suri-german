@@ -1073,3 +1073,12 @@ html[data-glass="night"] .s-tm-ic { background: #232d1f; box-shadow: 4px 4px 9px
 .s-tm-ic:active { box-shadow: inset 3px 3px 6px rgba(0,0,0,.3); transform: scale(.95); }
 @media (max-width: 372px) { .s-tm-grid { grid-template-columns: 116px minmax(0, 1fr); gap: 10px; } .s-tm-dialwrap { width: 116px; height: 116px; } .s-tm-time { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { .s-tm-ticks line { transition: none; } }
+
+/* Word of the day: the word sits big in the middle of the card */
+.s-trio .s-half.s-wotd-card .s-wotd-word { margin-top: auto; justify-content: center; text-align: center; font-size: 32px; flex-wrap: wrap; line-height: 1.05; }
+.s-trio .s-half.s-wotd-card .s-wotd-word[data-len="l"] { font-size: 25px; }
+.s-trio .s-half.s-wotd-card .s-wotd-word[data-len="xl"] { font-size: 19px; }
+.s-trio .s-half.s-wotd-card .s-wotd-word { flex-direction: column; align-items: center; gap: 3px; }
+.s-trio .s-half.s-wotd-card .s-wotd-art { flex: none; align-self: center; width: auto; padding: 1px 9px; font-size: 14px; line-height: 1.3; }
+.s-trio .s-half.s-wotd-card .s-wotd-tr { margin-bottom: auto; text-align: center; font-size: 15px; }
+@media (max-width: 372px) { .s-trio .s-half.s-wotd-card .s-wotd-word { font-size: 28px; } .s-trio .s-half.s-wotd-card .s-wotd-word[data-len="l"] { font-size: 22px; } .s-trio .s-half.s-wotd-card .s-wotd-word[data-len="xl"] { font-size: 17px; } }

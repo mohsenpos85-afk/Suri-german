@@ -187,9 +187,9 @@ export function HomeRadioTile({ onOpen, lang }) {
         <div className="s-rt-mid">
         <VolBar vol={vol} supported={r.volumeSupported} cur={r.volume ?? 1} />
         <div className="s-rt-water" data-on={playing && !busy ? "1" : "0"} aria-hidden="true">
-          <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
             <defs>
-              <clipPath id="rtw-clip"><rect x="3" y="3" width="94" height="94" rx="22" /></clipPath>
+              <clipPath id="rtw-clip"><rect x="-200" y="-300" width="500" height="500" /></clipPath>
               <linearGradient id="rtw-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--acc-lt, #D6F36A)" /><stop offset="1" stopColor="var(--acc, #BDEB1F)" /></linearGradient>
               <filter id="rtw-goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.4" result="b" /><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" /></filter>
             </defs>

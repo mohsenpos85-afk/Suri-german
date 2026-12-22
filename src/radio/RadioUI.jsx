@@ -188,16 +188,22 @@ export function HomeRadioTile({ onOpen, lang }) {
         <div className="s-rt-water" data-on={playing && !busy ? "1" : "0"} aria-hidden="true">
           <svg viewBox="0 0 100 100" width="100%" height="100%">
             <defs>
-              <clipPath id="rtw-clip"><circle cx="50" cy="50" r="46" /></clipPath>
+              <clipPath id="rtw-clip"><rect x="3" y="3" width="94" height="94" rx="22" /></clipPath>
               <linearGradient id="rtw-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--acc-lt, #D6F36A)" /><stop offset="1" stopColor="var(--acc, #BDEB1F)" /></linearGradient>
+              <filter id="rtw-goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.4" result="b" /><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" /></filter>
             </defs>
             <g clipPath="url(#rtw-clip)">
-              <g className="rtw-bob">
-                <path className="rtw-w2" d="M0 44 Q 12.5 28 25 44 T 50 44 T 75 44 T 100 44 T 125 44 T 150 44 T 175 44 T 200 44 V130 H0 Z" fill="url(#rtw-g)" opacity=".45" />
-                <path className="rtw-w1" d="M0 50 Q 12.5 34 25 50 T 50 50 T 75 50 T 100 50 T 125 50 T 150 50 T 175 50 T 200 50 V130 H0 Z" fill="url(#rtw-g)" />
-                <circle className="rtw-b rtw-b1" cx="36" cy="84" r="3.2" fill="#fff" opacity=".7" />
-                <circle className="rtw-b rtw-b2" cx="58" cy="90" r="2.4" fill="#fff" opacity=".6" />
-                <circle className="rtw-b rtw-b3" cx="68" cy="82" r="3.8" fill="#fff" opacity=".55" />
+              <g filter="url(#rtw-goo)">
+                <g className="rtw-bob">
+                  <path className="rtw-w2" d="M0 68 Q 12.5 58 25 68 T 50 68 T 75 68 T 100 68 T 125 68 T 150 68 T 175 68 T 200 68 V130 H0 Z" fill="url(#rtw-g)" opacity=".55" />
+                  <path className="rtw-w1" d="M0 72 Q 12.5 62 25 72 T 50 72 T 75 72 T 100 72 T 125 72 T 150 72 T 175 72 T 200 72 V130 H0 Z" fill="url(#rtw-g)" />
+                  <circle className="rtw-d" style={{ "--sx": -6, "--sy": -46, "--ss": 1.0, animationDelay: "0.00s" }} cx="24" cy="80" r="11" fill="url(#rtw-g)" />
+                  <circle className="rtw-d" style={{ "--sx": 12, "--sy": -30, "--ss": 1.25, animationDelay: "0.18s" }} cx="44" cy="84" r="13" fill="url(#rtw-g)" />
+                  <circle className="rtw-d" style={{ "--sx": 6, "--sy": -56, "--ss": 0.9, animationDelay: "0.36s" }} cx="66" cy="80" r="11" fill="url(#rtw-g)" />
+                  <circle className="rtw-d" style={{ "--sx": -10, "--sy": -22, "--ss": 1.1, animationDelay: "0.54s" }} cx="82" cy="86" r="9" fill="url(#rtw-g)" />
+                  <circle className="rtw-d" style={{ "--sx": 30, "--sy": -36, "--ss": 1.2, animationDelay: "0.72s" }} cx="34" cy="72" r="8" fill="url(#rtw-g)" />
+                  <circle className="rtw-d" style={{ "--sx": -28, "--sy": -50, "--ss": 1.0, animationDelay: "0.90s" }} cx="58" cy="74" r="9" fill="url(#rtw-g)" />
+                </g>
               </g>
             </g>
           </svg>

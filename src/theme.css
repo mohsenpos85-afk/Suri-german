@@ -911,3 +911,21 @@ html[data-glass="night"] .s-trio .s-half-daily .s-dt-s { background: rgba(255,25
 @media (prefers-reduced-motion: reduce) { .s-rt-water[data-on="1"] .rtw-bob, .s-rt-water[data-on="1"] .rtw-b, .s-rt-water[data-on="1"]::after { animation: none; } }
 .s-rt-water { overflow: visible; }
 .s-rt-water svg { overflow: hidden; }
+
+/* water v3: big soft square; liquid blobs scatter and merge again while playing */
+.s-rt-water { width: min(68px, 54%); aspect-ratio: 1; border-radius: 20px; transform: translate(-50%, -64%); padding: 3px; }
+.s-rt-water svg { border-radius: 17px; }
+.s-rt-water::after { border-radius: 24px; inset: -3px; }
+.s-rt-water .rtw-bob, .s-rt-water[data-on="1"] .rtw-bob { transform: none; animation: none; }
+.s-rt-water[data-on="1"] .rtw-bob { animation: rtw-bob2 2.6s ease-in-out infinite alternate; }
+.s-rt-water .rtw-d { transform-box: fill-box; transform-origin: center; }
+.s-rt-water[data-on="1"] .rtw-d { animation: rtw-split 4.6s cubic-bezier(.45,0,.35,1) infinite; }
+.s-rt-water .rtw-w1 { animation-duration: 1.5s; } .s-rt-water .rtw-w2 { animation-duration: 2.2s; }
+@keyframes rtw-bob2 { from { transform: translateY(-2px); } to { transform: translateY(2px); } }
+@keyframes rtw-split {
+  0%, 10%  { transform: translate(0, 0) scale(1); }
+  42%, 58% { transform: translate(calc(var(--sx) * 1px), calc(var(--sy) * 1px)) scale(var(--ss, 1)); }
+  90%, 100% { transform: translate(0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .s-rt-water[data-on="1"] .rtw-d, .s-rt-water[data-on="1"] .rtw-bob { animation: none; } }
+.s-rt-water { width: min(62px, 52%); }

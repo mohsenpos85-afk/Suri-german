@@ -1082,3 +1082,10 @@ html[data-glass="night"] .s-tm-ic { background: #232d1f; box-shadow: 4px 4px 9px
 .s-trio .s-half.s-wotd-card .s-wotd-art { flex: none; align-self: center; width: auto; padding: 1px 9px; font-size: 14px; line-height: 1.3; }
 .s-trio .s-half.s-wotd-card .s-wotd-tr { margin-bottom: auto; text-align: center; font-size: 15px; }
 @media (max-width: 372px) { .s-trio .s-half.s-wotd-card .s-wotd-word { font-size: 28px; } .s-trio .s-half.s-wotd-card .s-wotd-word[data-len="l"] { font-size: 22px; } .s-trio .s-half.s-wotd-card .s-wotd-word[data-len="xl"] { font-size: 17px; } }
+
+/* Radio tile: liquid box ~20% smaller, still square, bar keeps the same height */
+.s-rt .s-rt-mid { justify-content: center; }
+.s-rt .s-rt-mid > .s-rt-water, html[data-glass] .s-rt .s-rt-mid > .s-rt-water { flex: 0 1 54%; border-radius: 8px; }
+.s-rt .s-rt-mid > .s-rt-water svg { border-radius: 6px; }
+/* Timer: selected preset must stay readable at night */
+html[data-glass="night"] .s-tm-pre button[data-on="1"] { background: var(--acc, #BDEB1F); }

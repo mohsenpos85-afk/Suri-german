@@ -1,0 +1,13 @@
+{
+  "_hinweis": "Isletme bilgileri. Buraya gercek bilgileri yaz, sonra: npm run legal. Bos kalan alanlar sayfada kirmizi EKSIK olarak gorunur.",
+  "name": "",
+  "street": "",
+  "zipCity": "",
+  "country": "Deutschland",
+  "email": "",
+  "phone": "",
+  "vatId": "",
+  "register": "",
+  "supabaseRegion": "",
+  "stand": "2026-12-23"
+}

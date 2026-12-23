@@ -270,7 +270,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
   const info = levelInfo(xp);
 
   return (
-    <div role="dialog" data-lv={level} aria-label={t.title} style={{ position: "fixed", inset: 0, zIndex: 205, overflowY: "auto", background: "var(--page)", color: "var(--ink)", fontFamily: "'Vazirmatn','Satoshi',system-ui,sans-serif" }}>
+    <div role="dialog" data-lv={level} aria-label={t.title} style={{ position: "fixed", inset: 0, zIndex: 205, overflowY: "auto", background: "var(--page)", color: "var(--ink)", fontFamily: "'Vazirmatn Variable','Plus Jakarta Sans Variable',system-ui,sans-serif" }}>
       {burst && Confetti && <div style={{ position: "fixed", inset: 0, zIndex: 1, pointerEvents: "none" }}><Confetti /></div>}
       <div style={{ maxWidth: 560, margin: "0 auto", padding: "68px 18px 40px", position: "relative" }}>
         {!step ? (

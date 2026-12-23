@@ -140,7 +140,7 @@ export function HorDiktat({ lang, onBack, addXp }) {
             </div>
             {noSpeech && <div className="pk-tr" style={{ textAlign: "center", fontWeight: 700 }}>{it.de}</div>}
             {hint > 0 && !it.sent && <div className="pk-mask">{it.de.split("").map((c, k) => (k < hint ? c : "•")).join(" ")}</div>}
-            <input ref={inputRef} className={"pk-input" + (fb ? (fb.ok ? " ok" : " bad") : "")} value={val} placeholder={T.type}
+            <input ref={inputRef} aria-label={T.type} className={"pk-input" + (fb ? (fb.ok ? " ok" : " bad") : "")} value={val} placeholder={T.type}
               onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") (fb ? next() : check()); }}
               autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="off" disabled={!!fb} />
             {!fb && (
@@ -472,7 +472,7 @@ export function Wortschlange({ lang, onBack, addXp }) {
             <span style={{ color: "var(--muted)", fontWeight: 700, fontSize: 13 }}>{T.lastLetter}</span>
             <div className="pk-letter">{need}</div>
           </div>
-          <input className="pk-input" value={val} placeholder={`${need.toUpperCase()}…`} onChange={(e) => { setVal(e.target.value); setErr(""); }}
+          <input className="pk-input" aria-label={need} value={val} placeholder={`${need.toUpperCase()}…`} onChange={(e) => { setVal(e.target.value); setErr(""); }}
             onKeyDown={(e) => { if (e.key === "Enter") submit(); }} autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="off" disabled={thinking} />
           <div className="pk-err">{err}</div>
           <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>

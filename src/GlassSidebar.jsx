@@ -1,3 +1,4 @@
+import { LegalLinks } from "./legal.jsx";
 import { ST } from "./lib/statsText.js";
 import { isLevelOpen } from "./lib/plan.js";
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -145,7 +146,7 @@ export default function GlassSidebar({
       ) : (
         <label className="gs-search">
           <Search size={16} strokeWidth={2} />
-          <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={g.search} />
+          <input ref={searchRef} aria-label={g.search} value={q} onChange={(e) => setQ(e.target.value)} placeholder={g.search} />
           <kbd>⌘K</kbd>
         </label>
       )}
@@ -176,6 +177,7 @@ export default function GlassSidebar({
             <LogOut size={16} strokeWidth={2} />
           </button>
         </div>
+        <LegalLinks lang={lang} className="gs-legal" />
       </div>
     </aside>
     {!drawer && (

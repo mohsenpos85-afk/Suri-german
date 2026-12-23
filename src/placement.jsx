@@ -280,7 +280,7 @@ export default function PlacementTest({ lang, kmj, dir, levelText, onUse, onCanc
 }
 
 const CSS = `
-.pt-wrap { font-family: 'Vazirmatn', sans-serif; }
+.pt-wrap { font-family: 'Vazirmatn Variable', sans-serif; }
 @keyframes pt-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pt-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes pt-grow { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }

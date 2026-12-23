@@ -29,3 +29,9 @@ export function Chip({ children, active, style, ...rest }) {
     </span>
   );
 }
+
+// Makes a clickable <div role="button"> work with Enter and Space, like a real button.
+export function keyClick(e) {
+  if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault(); e.currentTarget.click();
+}

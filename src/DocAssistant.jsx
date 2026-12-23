@@ -219,12 +219,12 @@ const INFO_ICONS = {
   case: FileText, appointment: Calendar, email: Mail, phone: Phone,
 };
 
-const T = {
-  bg: "var(--page)", card: "#FFFFFF", ink: "var(--ink)", ink2: "#3F3F46", muted: "var(--muted)", faint: "#A1A1AA",
-  line: "#ECECEF", line2: "#F6F6F7",
-  accent: "var(--acc)", accentSoft: "#EEEEFC", accentDk: "var(--acc-dk)",
-  green: "#16A06F", greenSoft: "#E7F6EF", amber: "#B7791F", amberSoft: "#FEF3E2",
-  rose: "#E5484D", roseSoft: "#FDECEC", blue: "#2F6FED", blueSoft: "#EAF1FE",
+const T = { // theme variables, so the screen follows day/night (light-dark() follows the root color-scheme)
+  bg: "var(--page)", card: "var(--surface)", ink: "var(--ink)", ink2: "var(--ink)", muted: "var(--muted)", faint: "var(--muted)",
+  line: "var(--line)", line2: "var(--surface-hi)",
+  accent: "var(--acc)", accentTx: "var(--acc-tx)", accentSoft: "color-mix(in srgb, var(--acc) 18%, transparent)", accentDk: "var(--acc-dk)",
+  green: "light-dark(#0B6B49, #6FE0B4)", greenSoft: "rgba(22,160,111,.16)", amber: "light-dark(#7A4B08, #F5C878)", amberSoft: "rgba(245,165,36,.18)",
+  rose: "light-dark(#A81E25, #FF9A9D)", roseSoft: "rgba(229,72,77,.14)", blue: "light-dark(#1F4FB8, #9DBEFF)", blueSoft: "rgba(47,111,237,.14)",
 };
 
 function fileToBase64(file) {
@@ -442,7 +442,7 @@ Here is the full text of the user's document (may be in another language):
   };
 
   // ── shared styles ──────────────────────────────────────────────────────
-  const wrap = { direction: dir, maxWidth: 720, margin: "0 auto", fontFamily: "'Vazirmatn', system-ui, sans-serif", color: T.ink };
+  const wrap = { direction: dir, maxWidth: 720, margin: "0 auto", fontFamily: "'Vazirmatn Variable', system-ui, sans-serif", color: T.ink };
   const cardStyle = { background: T.card, border: `1px solid ${T.line}`, borderRadius: 20, padding: 20, boxShadow: "0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.04)" };
   const pill = (bg, fg) => ({ display: "inline-flex", alignItems: "center", gap: 6, background: bg, color: fg, borderRadius: 999, padding: "5px 12px", fontSize: 12.5, fontWeight: 700 });
 
@@ -463,7 +463,7 @@ Here is the full text of the user's document (may be in another language):
         </div>
         <div style={{ ...cardStyle, padding: "44px 28px", textAlign: "center", minHeight: 380, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
           <div style={{ width: 92, height: 92, borderRadius: 26, background: T.accentSoft, display: "grid", placeItems: "center", marginBottom: 26 }}>
-            <Icon size={42} color={T.accent} strokeWidth={1.6} />
+            <Icon size={42} color={T.accentTx} strokeWidth={1.6} />
           </div>
           <h2 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 12px", letterSpacing: "-.01em" }}>{s.t}</h2>
           <p style={{ fontSize: 15.5, lineHeight: 1.6, color: T.muted, margin: 0, maxWidth: 420 }}>{s.b}</p>
@@ -474,7 +474,7 @@ Here is the full text of the user's document (may be in another language):
           ))}
         </div>
         <button onClick={() => last ? finishOnboarding() : setObStep(obStep + 1)}
-          style={{ width: "100%", padding: "15px", borderRadius: 15, border: "none", background: T.accent, color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 20px color-mix(in srgb, var(--acc) 28%, transparent)" }}>
+          style={{ width: "100%", padding: "15px", borderRadius: 15, border: "none", background: T.accent, color: "var(--cta-tx)", fontSize: 16, fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 20px color-mix(in srgb, var(--acc) 28%, transparent)" }}>
           {last ? L(lang, "start") : L(lang, "next")}
         </button>
       </div>
@@ -488,7 +488,7 @@ Here is the full text of the user's document (may be in another language):
         <div style={{ position: "relative", width: 96, height: 96 }}>
           <div style={{ position: "absolute", inset: 0, borderRadius: 26, background: T.accentSoft }} />
           <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-            <FileText size={40} color={T.accent} strokeWidth={1.5} />
+            <FileText size={40} color={T.accentTx} strokeWidth={1.5} />
           </div>
           <div className="da-scan" />
         </div>
@@ -496,7 +496,7 @@ Here is the full text of the user's document (may be in another language):
           <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 6 }}>{L(lang, "analysing")}</div>
           <div style={{ fontSize: 14, color: T.muted }}>{L(lang, "analysingHint")}</div>
         </div>
-        <Loader2 size={22} color={T.accent} className="da-spin" />
+        <Loader2 size={22} color={T.accentTx} className="da-spin" />
         <style>{`
           @keyframes daSpin { to { transform: rotate(360deg); } }
           .da-spin { animation: daSpin 1s linear infinite; }
@@ -518,7 +518,7 @@ Here is the full text of the user's document (may be in another language):
           </div>
           <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 8 }}>{L(lang, "errTitle")}</div>
           <p style={{ color: T.muted, fontSize: 14.5, lineHeight: 1.55, margin: "0 0 22px" }}>{error}</p>
-          <button onClick={() => setStage("home")} style={{ padding: "13px 26px", borderRadius: 13, border: "none", background: T.accent, color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>{L(lang, "retry")}</button>
+          <button onClick={() => setStage("home")} style={{ padding: "13px 26px", borderRadius: 13, border: "none", background: T.accent, color: "var(--cta-tx)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>{L(lang, "retry")}</button>
         </div>
       </div>
     );
@@ -590,7 +590,7 @@ Here is the full text of the user's document (may be in another language):
             <span>{L(lang, "takePhoto")}</span>
           </button>
           <button onClick={() => requestScan("file")} style={bigBtn(T.card, T.ink, false)}>
-            <Upload size={26} strokeWidth={1.8} color={T.accent} />
+            <Upload size={26} strokeWidth={1.8} color={T.accentTx} />
             <span>{L(lang, "importFile")}</span>
           </button>
         </div>
@@ -606,7 +606,7 @@ Here is the full text of the user's document (may be in another language):
                 {rec.map((it) => (
                   <button key={it.ts} onClick={() => openRecent(it)}
                     style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "start", width: "100%", background: T.card, border: `1px solid ${T.line}`, borderRadius: 14, padding: "12px 14px", cursor: "pointer" }}>
-                    <span style={{ width: 36, height: 36, borderRadius: 10, background: T.accentSoft, display: "grid", placeItems: "center", flexShrink: 0 }}><FileText size={17} color={T.accent} /></span>
+                    <span style={{ width: 36, height: 36, borderRadius: 10, background: T.accentSoft, display: "grid", placeItems: "center", flexShrink: 0 }}><FileText size={17} color={T.accentTx} /></span>
                     <span style={{ minWidth: 0, flex: 1 }}>
                       <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: T.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.documentType || "—"}</span>
                       <span style={{ display: "block", fontSize: 12, color: T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.summary || it.detectedLanguage || ""}</span>
@@ -631,7 +631,7 @@ Here is the full text of the user's document (may be in another language):
               style={{ background: T.card, width: "100%", maxWidth: 480, maxHeight: "92vh", overflowY: "auto", borderRadius: "24px 24px 0 0", padding: "24px 22px calc(24px + env(safe-area-inset-bottom))", boxShadow: "0 -8px 40px rgba(0,0,0,.2)" }}>
               <div style={{ width: 44, height: 5, borderRadius: 999, background: T.line, margin: "0 auto 18px" }} />
               <div style={{ width: 58, height: 58, borderRadius: 17, background: T.accentSoft, display: "grid", placeItems: "center", margin: "0 auto 14px" }}>
-                <ShieldCheck size={27} color={T.accent} strokeWidth={1.7} />
+                <ShieldCheck size={27} color={T.accentTx} strokeWidth={1.7} />
               </div>
               <h3 style={{ fontSize: 19, fontWeight: 800, textAlign: "center", margin: "0 0 16px" }}>{L(lang, "pv_title")}</h3>
               <div style={{ display: "grid", gap: 11, marginBottom: 14 }}>
@@ -646,21 +646,21 @@ Here is the full text of the user's document (may be in another language):
               </div>
 
               <div style={{ display: "flex", gap: 14, justifyContent: "center", margin: "0 0 16px", fontSize: 13, fontWeight: 600 }}>
-                <a href={privacyUrl || "#"} target="_blank" rel="noopener noreferrer" style={{ color: T.accent, textDecoration: "underline" }}>{L(lang, "pv_privacy")}</a>
+                <a href={privacyUrl || "#"} target="_blank" rel="noopener noreferrer" style={{ color: T.accentTx, textDecoration: "underline" }}>{L(lang, "pv_privacy")}</a>
                 <span style={{ color: T.line }}>·</span>
-                <a href={impressumUrl || "#"} target="_blank" rel="noopener noreferrer" style={{ color: T.accent, textDecoration: "underline" }}>{L(lang, "pv_impressum")}</a>
+                <a href={impressumUrl || "#"} target="_blank" rel="noopener noreferrer" style={{ color: T.accentTx, textDecoration: "underline" }}>{L(lang, "pv_impressum")}</a>
               </div>
 
               <button onClick={() => setAgree(!agree)}
                 style={{ display: "flex", gap: 11, alignItems: "flex-start", textAlign: "start", width: "100%", background: agree ? T.accentSoft : T.line2, border: `1.5px solid ${agree ? T.accent : T.line}`, borderRadius: 14, padding: "13px 14px", cursor: "pointer", marginBottom: 16 }}>
                 <span style={{ width: 22, height: 22, borderRadius: 7, flexShrink: 0, marginTop: 1, display: "grid", placeItems: "center", background: agree ? T.accent : T.card, border: `1.5px solid ${agree ? T.accent : T.faint}` }}>
-                  {agree && <Check size={14} color="#fff" strokeWidth={3} />}
+                  {agree && <Check size={14} color="var(--cta-tx)" strokeWidth={3} />}
                 </span>
                 <span style={{ fontSize: 13, lineHeight: 1.5, color: T.ink2 }}>{L(lang, "pv_check")}</span>
               </button>
 
               <button onClick={acceptConsent} disabled={!agree}
-                style={{ width: "100%", padding: "15px", borderRadius: 15, border: "none", background: agree ? T.accent : T.line, color: agree ? "#fff" : T.faint, fontSize: 15.5, fontWeight: 700, cursor: agree ? "pointer" : "default", boxShadow: agree ? "0 8px 20px color-mix(in srgb, var(--acc) 28%, transparent)" : "none", marginBottom: 6, transition: "all .2s" }}>
+                style={{ width: "100%", padding: "15px", borderRadius: 15, border: "none", background: agree ? T.accent : T.line, color: agree ? "var(--cta-tx)" : T.faint, fontSize: 15.5, fontWeight: 700, cursor: agree ? "pointer" : "default", boxShadow: agree ? "0 8px 20px color-mix(in srgb, var(--acc) 28%, transparent)" : "none", marginBottom: 6, transition: "all .2s" }}>
                 {L(lang, "pv_accept")}
               </button>
               <button onClick={() => setPending(null)}
@@ -714,7 +714,7 @@ Here is the full text of the user's document (may be in another language):
             return (
               <div key={i} style={{ display: "flex", gap: 12, alignItems: "center", background: T.line2, borderRadius: 13, padding: "12px 14px" }}>
                 <div style={{ width: 34, height: 34, borderRadius: 10, background: T.card, display: "grid", placeItems: "center", flexShrink: 0, border: `1px solid ${T.line}` }}>
-                  <IC size={17} color={T.accent} />
+                  <IC size={17} color={T.accentTx} />
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 11.5, color: T.muted, fontWeight: 600 }}>{it.label}</div>
@@ -752,7 +752,7 @@ Here is the full text of the user's document (may be in another language):
         <div style={{ display: "grid", gap: 12 }}>
           {r.detailedExplanation.map((p, i) => (
             <div key={i} style={{ display: "flex", gap: 12 }}>
-              <span style={{ fontSize: 12, fontWeight: 800, color: T.accent, background: T.accentSoft, borderRadius: 8, minWidth: 24, height: 24, display: "grid", placeItems: "center", flexShrink: 0 }}>{i + 1}</span>
+              <span style={{ fontSize: 12, fontWeight: 800, color: T.accentTx, background: T.accentSoft, borderRadius: 8, minWidth: 24, height: 24, display: "grid", placeItems: "center", flexShrink: 0 }}>{i + 1}</span>
               <p style={{ ...pStyle, margin: 0 }}>{p}</p>
             </div>
           ))}
@@ -769,7 +769,7 @@ Here is the full text of the user's document (may be in another language):
         <div style={{ display: "grid", gap: 9 }}>
           {r.nextSteps.map((n, i) => (
             <div key={i} style={{ display: "flex", gap: 11, alignItems: "flex-start" }}>
-              <ArrowRight size={16} color={T.accent} style={{ flexShrink: 0, marginTop: 2, transform: dir === "rtl" ? "scaleX(-1)" : "none" }} />
+              <ArrowRight size={16} color={T.accentTx} style={{ flexShrink: 0, marginTop: 2, transform: dir === "rtl" ? "scaleX(-1)" : "none" }} />
               <span style={{ fontSize: 14.5, lineHeight: 1.5 }}>{n}</span>
             </div>
           ))}
@@ -829,7 +829,7 @@ Here is the full text of the user's document (may be in another language):
       {/* Chat */}
       <div id="da-chat" style={{ ...cardStyle, marginBottom: 30, padding: 0, overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "16px 18px", borderBottom: `1px solid ${T.line}` }}>
-          <MessageCircle size={18} color={T.accent} />
+          <MessageCircle size={18} color={T.accentTx} />
           <span style={{ fontWeight: 800, fontSize: 15 }}>{L(lang, "chatTitle")}</span>
         </div>
         <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12, maxHeight: 420, overflowY: "auto" }}>
@@ -854,12 +854,12 @@ Here is the full text of the user's document (may be in another language):
           <div ref={chatEndRef} />
         </div>
         <div style={{ display: "flex", gap: 8, padding: 12, borderTop: `1px solid ${T.line}` }}>
-          <input value={chatInput} onChange={(e) => setChatInput(e.target.value)}
+          <input aria-label={lang === "tr" ? "Sorun" : "Your question"} value={chatInput} onChange={(e) => setChatInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") sendChat(); }}
             placeholder={L(lang, "chatPlaceholder")}
             style={{ flex: 1, border: `1px solid ${T.line}`, borderRadius: 13, padding: "12px 14px", fontSize: 14.5, outline: "none", fontFamily: "inherit", background: T.bg, color: T.ink }} />
           <button onClick={() => sendChat()} disabled={chatBusy || !chatInput.trim()}
-            style={{ border: "none", borderRadius: 13, width: 46, background: chatInput.trim() ? T.accent : T.line, color: "#fff", cursor: chatInput.trim() ? "pointer" : "default", display: "grid", placeItems: "center", flexShrink: 0 }}>
+            style={{ border: "none", borderRadius: 13, width: 46, background: chatInput.trim() ? T.accent : T.line, color: "var(--cta-tx)", cursor: chatInput.trim() ? "pointer" : "default", display: "grid", placeItems: "center", flexShrink: 0 }}>
             <Send size={18} style={{ transform: dir === "rtl" ? "scaleX(-1)" : "none" }} />
           </button>
         </div>
@@ -892,7 +892,7 @@ Here is the full text of the user's document (may be in another language):
     const detail = Array.isArray(d.detailedExplanation) ? d.detailedExplanation.map((p) => `<p>${esc(p)}</p>`).join("") : "";
     const faq = Array.isArray(d.faq) ? d.faq.map((f) => `<p><b>${esc(f.q)}</b><br>${esc(f.a)}</p>`).join("") : "";
     return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><title>${esc(d.documentType || "Document")}</title>
-<style>@page{margin:22mm}body{font-family:'Vazirmatn',system-ui,Arial,sans-serif;color:var(--ink);line-height:1.6;max-width:720px;margin:0 auto;padding:20px}
+<style>@page{margin:22mm}body{font-family:'Vazirmatn Variable',system-ui,Arial,sans-serif;color:var(--ink);line-height:1.6;max-width:720px;margin:0 auto;padding:20px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 8px;color:var(--acc-dk);border-bottom:1px solid #eee;padding-bottom:4px}
 .meta{color:var(--muted);font-size:13px;margin-bottom:8px}table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}td.k{color:var(--muted);width:38%}
 ul{padding-inline-start:20px}li{margin:4px 0}p{margin:8px 0}</style></head><body>
@@ -984,7 +984,7 @@ ${block(L(lang, "s_next"), ul(d.nextSteps, "→ "))}
     return { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "26px 14px", borderRadius: 18, border: primary ? "none" : `1px solid ${T.line}`, background: bg, color: fg, fontSize: 15, fontWeight: 700, cursor: "pointer", boxShadow: primary ? "0 10px 24px color-mix(in srgb, var(--acc) 28%, transparent)" : "0 1px 2px rgba(0,0,0,.04)" };
   }
   function toastEl() {
-    return <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: T.ink, color: "#fff", padding: "10px 18px", borderRadius: 999, fontSize: 13.5, fontWeight: 600, zIndex: 300 }}>{toast}</div>;
+    return <div style={{ position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", background: T.ink, color: "var(--page)", padding: "10px 18px", borderRadius: 999, fontSize: 13.5, fontWeight: 600, zIndex: 300 }}>{toast}</div>;
   }
 }
 
@@ -996,7 +996,7 @@ function FAQItem({ q, a }) {
     <div style={{ border: `1px solid ${T.line}`, borderRadius: 13, overflow: "hidden" }}>
       <button onClick={() => setOpen(!open)} style={{ width: "100%", textAlign: "start", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, background: T.card, border: "none", padding: "13px 15px", cursor: "pointer", fontSize: 14.5, fontWeight: 700, color: T.ink }}>
         <span>{q}</span>
-        <span style={{ color: T.accent, fontSize: 20, flexShrink: 0, lineHeight: 1 }}>{open ? "−" : "+"}</span>
+        <span style={{ color: T.accentTx, fontSize: 20, flexShrink: 0, lineHeight: 1 }}>{open ? "−" : "+"}</span>
       </button>
       {open && <p style={{ ...pStyle, padding: "0 15px 14px" }}>{a}</p>}
     </div>

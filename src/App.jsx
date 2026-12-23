@@ -19,7 +19,9 @@ import GlassSidebar from "./GlassSidebar.jsx";
 import { SB_EXTRA } from "./data/sprachbausteine.js";
 import { KU_DIALECTS, KU_DIALECT_UI, KU_DIALECT_OB, kuDialect } from "./data/kuDialects.js";
 import WordOfDay from "./wotd.jsx";
+import { LegalLinks, TermsCheck, LegalNote, RevokeDocConsent, wipeLocalData, legalUrl, lg, TERMS_VERSION } from "./legal.jsx";
 import FocusTimer from "./timer.jsx";
+import { keyClick } from "./ui.jsx";
 import { HomeRadioCard, HomeRadioTile, RadioScreen, RadioMiniPlayer, RadioFullPlayer } from "./radio/RadioUI.jsx";
 import { JOURNEY_LEVELS, JOURNEY_STORIES, CEFR_META } from "./data/journey.js";
 
@@ -271,7 +273,7 @@ import DailyPlan, { DailyHomeCard, dailyLevel } from './daily';
 import { CARD, A, LEVEL_PALETTE, setThemeLevel } from './theme';
 
 function De({ children, size, color }) {
-  return <span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: size, color, display: "inline-block" }}>{children}</span>;
+  return <span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: size, color, display: "inline-block" }}>{children}</span>;
 }
 
 // ── Diyalog umgangssprachlich/formal kelime tespiti (tap-to-see-formal) ─────
@@ -588,7 +590,7 @@ function Intro({ onDone }) {
           }}>
             <span style={{
               display:"block",
-              fontFamily:"'Satoshi',system-ui,sans-serif",
+              fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif",
               fontWeight:600, fontSize:size,
               color:"var(--acc-tx)", opacity,
               whiteSpace:"nowrap", letterSpacing:"-.2px",
@@ -614,8 +616,8 @@ function Intro({ onDone }) {
           animation:"sp-logo-fl 3.8s ease-in-out infinite",
         }} />
         <div style={{ textAlign:"center", marginTop:20, animation:"sp-title-in .55s .28s ease both" }}>
-          <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", direction:"ltr", letterSpacing:"-.3px" }}>Willkommen!</div>
-          <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:400, fontSize:13, color:"var(--muted)", marginTop:6, letterSpacing:"1px", fontStyle:"italic", direction:"ltr" }}>Every language is a new life.</div>
+          <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", direction:"ltr", letterSpacing:"-.3px" }}>Willkommen!</div>
+          <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:400, fontSize:13, color:"var(--muted)", marginTop:6, letterSpacing:"1px", fontStyle:"italic", direction:"ltr" }}>Every language is a new life.</div>
         </div>
       </div>
 
@@ -627,16 +629,16 @@ function Intro({ onDone }) {
       }}>
         {[
           {val:"A1 → C2",             label:"Structured Curriculum", sub:"6 CEFR levels"},
-          {val:"AI Tutor",            label:"Personal German Coach", sub:"Always available"},
-          {val:"TR · KU · AR · +7",  label:"Your Language First",   sub:"10 UI languages"},
+          {val:"AI Tutor",            label:"German practice", sub:"Powered by AI"},
+          {val:"TR · KU · AR · +4",  label:"Your Language First",   sub:"7 UI languages"},
         ].map((s, i) => (
           <div key={s.label} style={{
             textAlign:"center", padding:"0 24px",
             borderRight: i < 2 ? "1px solid color-mix(in srgb, var(--acc) 12%, transparent)" : "none",
           }}>
-            <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:i===2?15:22, color:"var(--acc-tx)", fontVariantNumeric:"tabular-nums", lineHeight:1.3 }}>{s.val}</div>
-            <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:600, fontSize:13, color:"var(--ink)", marginTop:3 }}>{s.label}</div>
-            <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:400, fontSize:12, color:"var(--muted)", marginTop:2 }}>{s.sub}</div>
+            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:i===2?15:22, color:"var(--acc-tx)", fontVariantNumeric:"tabular-nums", lineHeight:1.3 }}>{s.val}</div>
+            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:600, fontSize:13, color:"var(--ink)", marginTop:3 }}>{s.label}</div>
+            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:400, fontSize:12, color:"var(--muted)", marginTop:2 }}>{s.sub}</div>
           </div>
         ))}
       </div>
@@ -1379,14 +1381,9 @@ function ProfileScreen({ lang="ku", onLogout }) {
         if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e?.error || `HTTP ${res.status}`); }
       }
       // wipe local data
-      try {
-        ["ob_data","fuxi_progress","fuxi_streak","fuxi_xp","ferbun_onboarded","fuxi_journey",
-         "docassist_onboarded","docassist_privacy_ok","docassist_recent",
-         "fuxi_journey_done","fuxi_pending_key","fuxi_cards","fuxi_favs","fuxi_srs","fuxi_srs_journey",
-         "fuxi_trcache_v1","fuxi_trhint","fuxi_reader_pos_v1"].forEach(k => localStorage.removeItem(k));
-      } catch {}
       stopSync();
-      await supabase.auth.signOut();
+      await supabase.auth.signOut().catch(() => {});
+      wipeLocalData();
       onLogout && onLogout();
     } catch (e) {
       setDelErr(String(e?.message || e)); setDeleting(false);
@@ -1439,10 +1436,10 @@ function ProfileScreen({ lang="ku", onLogout }) {
       <div style={{ padding:"0 16px" }}>
         <button onClick={onLogout} style={{
           width:"100%", padding:"15px", borderRadius:14, border:"none",
-          background:"rgba(229,72,77,0.08)", color:"#C93A3F", fontWeight:700, fontSize:15,
+          background:"rgba(229,72,77,0.10)", color:"light-dark(#A81E25, #FF9A9D)", fontWeight:700, fontSize:15,
           cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10,
         }}>
-          <LogOut size={18} color="#E5484D" />
+          <LogOut size={18} />
           {t("logout")}
         </button>
 
@@ -1457,11 +1454,8 @@ function ProfileScreen({ lang="ku", onLogout }) {
         </button>
 
         {/* Legal links (store requirement) */}
-        <div style={{ display:"flex", justifyContent:"center", gap:18, marginTop:14, fontSize:12.5 }}>
-          <a href="/legal/datenschutz.html" target="_blank" rel="noopener noreferrer" style={{ color:"var(--muted)", textDecoration:"none", fontWeight:600 }}>Datenschutz</a>
-          <span style={{ color:"#d1d5db" }}>·</span>
-          <a href="/legal/impressum.html" target="_blank" rel="noopener noreferrer" style={{ color:"var(--muted)", textDecoration:"none", fontWeight:600 }}>Impressum</a>
-        </div>
+        <LegalLinks lang={lang} />
+        <RevokeDocConsent lang={lang} />
       </div>
 
       {showDelete && (
@@ -1562,8 +1556,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   const [name, setName]           = useState("");
   const [pw, setPw]               = useState("");
   const [pw2, setPw2]             = useState("");
-  const [regAge, setRegAge]       = useState("");
-  const [regGender, setRegGender] = useState(null); // "male"|"female"|"other"
+  const [termsOk, setTermsOk]     = useState(false);
   const [formErr, setFormErr]     = useState("");
   const [authLoading, setAuthLoading] = useState(false);
   const [otpCode, setOtpCode]     = useState("");
@@ -1605,6 +1598,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     const pwOk = pw.length >= 8 && /[A-Z]/.test(pw) && /[0-9]/.test(pw);
     if (!pwOk) return setFormErr(t("err_pw_weak"));
     if (pw !== pw2) return setFormErr(t("err_pw_match"));
+    if (!termsOk) return setFormErr(lg(answers.lang).need);
     setFormErr("");
 
     const { error } = await supabase.auth.signUp({
@@ -1612,8 +1606,8 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
       password: pw,
       options: { data: {
         name: name.trim(),
-        age: regAge || null,
-        gender: regGender || null,
+        terms_version: TERMS_VERSION,
+        terms_accepted_at: new Date().toISOString(),
       }},
     });
     if (error) {
@@ -1625,7 +1619,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
       }
       return;
     }
-    finish({ auth: "email", email: email.trim(), name: name.trim(), age: regAge || null, gender: regGender || null });
+    finish({ auth: "email", email: email.trim(), name: name.trim() });
   }
 
   // ── Supabase Login ────────────────────────────────────
@@ -1646,6 +1640,8 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
 
   // ── Google OAuth ──────────────────────────────────────
   async function signInWithGoogle() {
+    if (!termsOk) return setFormErr(lg(answers.lang).need);
+    setFormErr("");
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin },
@@ -1686,7 +1682,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   // ── Wrapper — memoized so toggleMulti doesn't remount it ─────────
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const W = useCallback(({children, showBack=false, backTo}) => (
-    <div style={{ position:"fixed", inset:0, zIndex:9998, background:"#fff", display:"flex", flexDirection:"column", fontFamily:"'Vazirmatn',sans-serif", direction:"ltr", overflowY:"auto" }}>
+    <div style={{ position:"fixed", inset:0, zIndex:9998, background:"#fff", display:"flex", flexDirection:"column", fontFamily:"'Vazirmatn Variable',sans-serif", direction:"ltr", overflowY:"auto" }}>
       {/* Progress */}
       {screen !== "welcome" && screen !== "auth" && screen !== "login" && progressIdx >= 1 && authMode === "main" && (
         <div style={{ flexShrink:0 }}>
@@ -1704,7 +1700,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
       </div>
       <style>{`
         @keyframes ob-enter { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
-        .ob-btn { border:none; border-radius:14px; cursor:pointer; font-family:'Vazirmatn',sans-serif; font-weight:700; transition:all .15s; }
+        .ob-btn { border:none; border-radius:14px; cursor:pointer; font-family:'Vazirmatn Variable',sans-serif; font-weight:700; transition:all .15s; }
         .ob-btn:hover { filter:brightness(.95); transform:translateY(-1px); }
         .ob-btn:active { transform:translateY(0); }
       `}</style>
@@ -1721,16 +1717,16 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
         <div style={{ width:64, height:64, borderRadius:20, background:"linear-gradient(135deg,var(--acc-btn),#FF6B5E)", display:"grid", placeItems:"center", margin:"0 auto 20px", boxShadow:"0 12px 32px color-mix(in srgb, var(--acc) 28%, transparent)" }}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
         </div>
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"#18181B", marginBottom:8 }}>{t("forgot_title")}</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"#18181B", marginBottom:8 }}>{t("forgot_title")}</div>
         <div style={{ fontSize:14, color:"#71717A", lineHeight:1.6, maxWidth:300, margin:"0 auto" }}>{t("forgot_sub")}</div>
       </div>
       <div style={{ marginBottom:20 }}>
         <label style={{ display:"block", fontSize:12, fontWeight:700, color:"#71717A", marginBottom:6 }}>{t("login_email")}</label>
-        <input type="email" placeholder="your@email.com" value={email} onChange={e => { setEmail(e.target.value); setFormErr(""); }}
+        <input type="email" autoComplete="email" aria-label={t("login_email")} placeholder="your@email.com" value={email} onChange={e => { setEmail(e.target.value); setFormErr(""); }}
           onKeyDown={e => e.key==="Enter" && submitForgotEmail()}
-          style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+          style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
       </div>
-      {formErr && <div style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
+      {formErr && <div role="alert" style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
       <div style={{ display:"flex", gap:10 }}>
         <button className="ob-btn" onClick={() => { setAuthMode("main"); setFormErr(""); setEmail(""); }}
           style={{ background:"var(--surface-hi)", color:"#18181B", padding:"15px", fontSize:15, flex:"0 0 auto", paddingLeft:24, paddingRight:24 }}>
@@ -1753,19 +1749,19 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
         <div style={{ width:64, height:64, borderRadius:20, background:"linear-gradient(135deg,var(--acc-btn),#FF6B5E)", display:"grid", placeItems:"center", margin:"0 auto 20px", boxShadow:"0 12px 32px color-mix(in srgb, var(--acc) 28%, transparent)" }}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
         </div>
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"#18181B", marginBottom:8 }}>{t("forgot_otp_title")}</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"#18181B", marginBottom:8 }}>{t("forgot_otp_title")}</div>
         <div style={{ fontSize:14, color:"#71717A", lineHeight:1.6, maxWidth:320, margin:"0 auto" }}>
           {t("forgot_otp_sub")} <strong style={{ color:"#18181B" }}>{otpEmail}</strong>
         </div>
       </div>
       <div style={{ marginBottom:20 }}>
         <label style={{ display:"block", fontSize:12, fontWeight:700, color:"#71717A", marginBottom:6 }}>6-DIGIT CODE</label>
-        <input type="text" inputMode="numeric" maxLength={6} placeholder="000000" value={otpCode}
+        <input type="text" inputMode="numeric" autoComplete="one-time-code" aria-label="6-digit code" maxLength={6} placeholder="000000" value={otpCode}
           onChange={e => { setOtpCode(e.target.value.replace(/\D/g,"")); setFormErr(""); }}
           onKeyDown={e => e.key==="Enter" && submitForgotOtp()}
-          style={{ width:"100%", padding:"18px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:28, fontWeight:800, outline:"none", fontFamily:"'Satoshi',system-ui,sans-serif", letterSpacing:"0.3em", textAlign:"center", boxSizing:"border-box" }} />
+          style={{ width:"100%", padding:"18px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:28, fontWeight:800, outline:"none", fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", letterSpacing:"0.3em", textAlign:"center", boxSizing:"border-box" }} />
       </div>
-      {formErr && <div style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
+      {formErr && <div role="alert" style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
       <button className="ob-btn" onClick={submitForgotOtp} disabled={authLoading || otpCode.length < 6}
         style={{ background: (authLoading || otpCode.length<6) ? "var(--line)" : "linear-gradient(135deg,var(--acc-btn),var(--acc-dk))", color: (authLoading || otpCode.length<6) ? "#A1A1AA" : "#fff", padding:"15px", fontSize:15, width:"100%", cursor: (authLoading || otpCode.length<6) ? "default" : "pointer" }}>
         {authLoading ? "…" : t("forgot_verify")}
@@ -1784,18 +1780,18 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
         <div style={{ width:64, height:64, borderRadius:20, background:"linear-gradient(135deg,#16A06F,var(--acc-btn))", display:"grid", placeItems:"center", margin:"0 auto 20px", boxShadow:"0 12px 32px rgba(22,160,111,.28)" }}>
           <Lock size={30} color="#fff" strokeWidth={1.8} />
         </div>
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"#18181B", marginBottom:8 }}>{t("forgot_newpw_title")}</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"#18181B", marginBottom:8 }}>{t("forgot_newpw_title")}</div>
         <div style={{ fontSize:14, color:"#71717A" }}>{t("forgot_newpw_sub")}</div>
       </div>
       {[["NEW PASSWORD", newPw, setNewPw], ["CONFIRM PASSWORD", newPw2, setNewPw2]].map(([lbl, val, setter]) => (
         <div key={lbl} style={{ marginBottom:14 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"#71717A", marginBottom:6 }}>{lbl}</label>
-          <input type="password" placeholder="••••••••" value={val} onChange={e => { setter(e.target.value); setFormErr(""); }}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+          <input type="password" autoComplete="new-password" aria-label={lbl} placeholder="••••••••" value={val} onChange={e => { setter(e.target.value); setFormErr(""); }}
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
       ))}
       <div style={{ fontSize:12, color:"#A1A1AA", marginBottom:20, lineHeight:1.8 }}>Minimum 8 characters</div>
-      {formErr && <div style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
+      {formErr && <div role="alert" style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
       <button className="ob-btn" onClick={submitNewPw} disabled={authLoading}
         style={{ background: authLoading ? "#A1A1AA" : "linear-gradient(135deg,#16A06F,var(--acc-btn))", color:"#fff", padding:"15px", fontSize:15, width:"100%", cursor: authLoading ? "default" : "pointer" }}>
         {authLoading ? "…" : t("forgot_save")}
@@ -1810,7 +1806,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
         <div style={{ width:80, height:80, borderRadius:24, background:"linear-gradient(135deg,var(--acc-btn),#FF6B5E)", display:"grid", placeItems:"center", boxShadow:"0 16px 40px color-mix(in srgb, var(--acc) 30%, transparent)", marginBottom:28 }}>
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
         </div>
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:26, color:"#18181B", marginBottom:12 }}>Check Your Email</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:26, color:"#18181B", marginBottom:12 }}>Check Your Email</div>
         <div style={{ fontSize:15, color:"#71717A", lineHeight:1.7, maxWidth:300, marginBottom:8 }}>
           We sent a confirmation link to
         </div>
@@ -1835,20 +1831,20 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
             style={{ width:110, height:110, objectFit:"contain",
               filter:"drop-shadow(0 12px 28px rgba(255,140,0,.4))",
               margin:"0 auto 8px", display:"block" }} />
-          <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:26, color:"var(--ink)", marginBottom:8 }}>{t("login_title")}</div>
+          <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:26, color:"var(--ink)", marginBottom:8 }}>{t("login_title")}</div>
           <div style={{ fontSize:14, color:"var(--muted)" }}>{t("login_sub")}</div>
         </div>
 
         <div style={{ marginBottom:14 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>{t("login_email")}</label>
-          <input type="email" placeholder="your@email.com" value={email} onChange={e => { setEmail(e.target.value); setFormErr(""); }}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+          <input type="email" autoComplete="email" aria-label={t("login_email")} placeholder="your@email.com" value={email} onChange={e => { setEmail(e.target.value); setFormErr(""); }}
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
         <div style={{ marginBottom:4 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>{t("login_pass")}</label>
-          <input type="password" placeholder="••••••••" value={pw} onChange={e => { setPw(e.target.value); setFormErr(""); }}
+          <input type="password" autoComplete="current-password" aria-label={t("login_pass")} placeholder="••••••••" value={pw} onChange={e => { setPw(e.target.value); setFormErr(""); }}
             onKeyDown={e => e.key === "Enter" && submitLogin()}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
         <div style={{ textAlign:"right", marginBottom:8 }}>
           <button onClick={() => { setFormErr(""); setAuthMode("forgot_email"); }}
@@ -1858,7 +1854,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
         </div>
 
         {formErr && (
-          <div style={{ color:"#E5484D", fontSize:13, margin:"10px 0 4px", padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>
+          <div role="alert" style={{ color:"#E5484D", fontSize:13, margin:"10px 0 4px", padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>
             {formErr}
           </div>
         )}
@@ -1875,6 +1871,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
             {t("login_reg")}
           </button>
         </div>
+        <LegalLinks lang={answers.lang} />
 
         {import.meta.env.DEV && (
           <div style={{ textAlign:"center", marginTop:4, marginBottom:8 }}>
@@ -1896,7 +1893,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
           style={{ width:140, height:140, objectFit:"contain",
             filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))",
             marginBottom:16 }} />
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:32, lineHeight:1.2, color:"#18181B", marginBottom:14 }}>Learn German<br/>Faster</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:32, lineHeight:1.2, color:"#18181B", marginBottom:14 }}>Learn German</div>
         <div style={{ fontSize:15, color:"#71717A", lineHeight:1.7, maxWidth:300, marginBottom:40 }}>Personalize your learning experience in less than one minute.</div>
         <button className="ob-btn" onClick={() => go("lang")}
           style={{ background:"linear-gradient(135deg,var(--acc-btn),var(--acc-dk))", color:"#fff", padding:"16px", fontSize:16, width:"100%", maxWidth:340, borderRadius:16, marginBottom:12 }}>
@@ -1906,6 +1903,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
           style={{ background:"transparent", border:"2px solid var(--acc)", color:"var(--acc-tx)", padding:"14px", fontSize:16, width:"100%", maxWidth:340, borderRadius:16 }}>
           I already have an account
         </button>
+        <LegalLinks lang={answers.lang} />
       </div>
     </W>
   );
@@ -1913,7 +1911,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   // Language
   if (screen === "lang") return (
     <W>
-      <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("lang_title")}</div>
+      <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("lang_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("lang_sub")}</div>
       <img src="/ob-p2.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
@@ -1986,7 +1984,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
 
   if (screen === "level") return (
     <W>
-      <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("level_title")}</div>
+      <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("level_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("level_sub")}</div>
       <img src="/ob-p3.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <button type="button" onClick={() => { setPlaceFrom("level"); go("placement"); }}
@@ -2037,7 +2035,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   // Goals (multi-select)
   if (screen === "goals") return (
     <W>
-      <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("goals_title")}</div>
+      <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("goals_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("goals_sub")}</div>
       <img src="/ob-p4.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:24 }}>
@@ -2073,7 +2071,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   // Daily
   if (screen === "daily") return (
     <W>
-      <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("daily_title")}</div>
+      <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("daily_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("daily_sub")}</div>
       <img src="/ob-p5.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
@@ -2112,7 +2110,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   // Focus (multi-select)
   if (screen === "focus") return (
     <W>
-      <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("focus_title")}</div>
+      <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("focus_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("focus_sub")}</div>
       <img src="/ob-p6.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:24 }}>
@@ -2149,7 +2147,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   if (screen === "summary") return (
     <W>
       <div style={{ textAlign:"center", marginBottom:32, direction:dir }}>
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"var(--ink)", marginBottom:8 }}>{t("summary_title")}</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"var(--ink)", marginBottom:8 }}>{t("summary_title")}</div>
         <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16 }}>{t("summary_sub")}</div>
         <div style={{ position:"relative", width:130, height:130, margin:"0 auto 4px" }}>
           <div style={{ position:"absolute", inset:"-24px", borderRadius:"50%", background:"radial-gradient(ellipse, rgba(255,140,0,.35) 0%, transparent 68%)", zIndex:0 }} />
@@ -2195,65 +2193,42 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     if (authMode === "email") return (
       <W>
         <button onClick={() => { setAuthMode("main"); setFormErr(""); }} style={{ border:"none", background:"transparent", cursor:"pointer", color:"var(--muted)", fontSize:13, fontWeight:600, marginBottom:24, padding:0 }}>Back</button>
-        <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6 }}>Create your account</div>
+        <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6 }}>Create your account</div>
         <div style={{ fontSize:14, color:"var(--muted)", marginBottom:24 }}>Your progress will be saved and synced</div>
 
         {/* Full Name */}
         <div style={{ marginBottom:14 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>FULL NAME</label>
-          <input type="text" placeholder="Full Name" value={name} onChange={e => setName(e.target.value)}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
-        </div>
-
-        {/* Age + Gender row */}
-        <div style={{ display:"flex", gap:10, marginBottom:14 }}>
-          <div style={{ flex:"0 0 90px" }}>
-            <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>AGE</label>
-            <input type="number" min="10" max="80" placeholder="25" value={regAge} onChange={e => setRegAge(e.target.value)}
-              style={{ width:"100%", padding:"14px 12px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
-          </div>
-          <div style={{ flex:1 }}>
-            <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>GENDER</label>
-            <div style={{ display:"flex", gap:6, height:50, alignItems:"center" }}>
-              {[{v:"male",label:"♂ Male"},{v:"female",label:"♀ Female"}].map(g => (
-                <button key={g.v} onClick={() => setRegGender(g.v)}
-                  style={{ flex:1, height:"100%", borderRadius:12,
-                    border: regGender===g.v ? "2px solid var(--acc)" : "1.5px solid var(--line)",
-                    background: regGender===g.v ? "color-mix(in srgb, var(--acc) 10%, transparent)" : "#fff",
-                    color: regGender===g.v ? "var(--acc)" : "var(--muted)",
-                    fontWeight:700, fontSize:12, cursor:"pointer", transition:"all .15s" }}>
-                  {g.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <input type="text" autoComplete="name" aria-label="Full Name" placeholder="Full Name" value={name} onChange={e => setName(e.target.value)}
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
 
         {/* Email */}
         <div style={{ marginBottom:14 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>EMAIL ADDRESS</label>
-          <input type="email" placeholder="Email Address" value={email} onChange={e => setEmail(e.target.value)}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+          <input type="email" autoComplete="email" aria-label="Email Address" placeholder="Email Address" value={email} onChange={e => setEmail(e.target.value)}
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
 
         {/* Password */}
         <div style={{ marginBottom:14 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>PASSWORD</label>
-          <input type="password" placeholder="Password" value={pw} onChange={e => setPw(e.target.value)}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+          <input type="password" autoComplete="new-password" aria-label="Password" placeholder="Password" value={pw} onChange={e => setPw(e.target.value)}
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
 
         {/* Confirm Password */}
         <div style={{ marginBottom:14 }}>
           <label style={{ display:"block", fontSize:12, fontWeight:700, color:"var(--muted)", marginBottom:6 }}>CONFIRM PASSWORD</label>
-          <input type="password" placeholder="Confirm Password" value={pw2} onChange={e => setPw2(e.target.value)}
-            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn',sans-serif", boxSizing:"border-box" }} />
+          <input type="password" autoComplete="new-password" aria-label="Confirm Password" placeholder="Confirm Password" value={pw2} onChange={e => setPw2(e.target.value)}
+            style={{ width:"100%", padding:"14px 16px", border:"1.5px solid var(--line)", borderRadius:14, fontSize:15, outline:"none", fontFamily:"'Vazirmatn Variable',sans-serif", boxSizing:"border-box" }} />
         </div>
 
-        {formErr && <div style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
+        {formErr && <div role="alert" style={{ color:"#E5484D", fontSize:13, marginBottom:14, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
         <div style={{ fontSize:12, color:"#A1A1AA", marginBottom:20, lineHeight:1.8 }}>
           Password requirements: min. 8 characters · 1 uppercase · 1 number
         </div>
+        <TermsCheck lang={answers.lang} checked={termsOk} onChange={(v) => { setTermsOk(v); setFormErr(""); }} />
         <button className="ob-btn" onClick={submitEmail} disabled={authLoading}
           style={{ background: authLoading ? "#A1A1AA" : "linear-gradient(135deg,var(--acc-btn),var(--acc-dk))", color:"#fff", padding:"15px", fontSize:15, width:"100%", cursor: authLoading ? "default" : "pointer" }}>
           {authLoading ? "Creating account…" : "Create Account"}
@@ -2272,11 +2247,13 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
               style={{ width:110, height:110, objectFit:"contain",
                 filter:"drop-shadow(0 12px 28px rgba(255,140,0,.4))",
                 margin:"0 auto 8px", display:"block" }} />
-            <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"var(--ink)", marginBottom:8 }}>{t("auth_title")}</div>
+            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:24, color:"var(--ink)", marginBottom:8 }}>{t("auth_title")}</div>
             <div style={{ fontSize:14, color:"var(--muted)", lineHeight:1.7, maxWidth:280, margin:"0 auto" }}>{t("auth_sub")}</div>
           </div>
 
           <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+            <TermsCheck lang={answers.lang} checked={termsOk} onChange={(v) => { setTermsOk(v); setFormErr(""); }} />
+            {formErr && <div role="alert" style={{ color:"#B4232A", fontSize:13, padding:"10px 14px", background:"rgba(229,72,77,.08)", borderRadius:10 }}>{formErr}</div>}
             {/* Google */}
             <button className="ob-btn" onClick={signInWithGoogle} disabled={authLoading}
               style={{ background:"var(--surface)", border:"1.5px solid var(--line)", color:"#18181B", padding:"15px", fontSize:15, display:"flex", alignItems:"center", justifyContent:"center", gap:10, cursor: authLoading ? "default" : "pointer" }}>
@@ -2284,12 +2261,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
               {authLoading ? "…" : t("auth_google")}
             </button>
 
-            {/* Apple */}
-            <button className="ob-btn" onClick={() => finish({ auth:"apple" })}
-              style={{ background:"#18181B", color:"#fff", padding:"15px", fontSize:15, display:"flex", alignItems:"center", justifyContent:"center", gap:10 }}>
-              <svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor"><path d="M13.578 10.677c-.02-2.273 1.878-3.38 1.963-3.432-1.068-1.56-2.733-1.775-3.327-1.804-1.416-.144-2.764.838-3.481.838-.726 0-1.834-.816-3.013-.793-1.553.024-2.98.906-3.778 2.297C.29 10.32 1.524 14.448 2.657 16.645c.554.806 1.22 1.712 2.095 1.68.84-.034 1.158-.543 2.174-.543 1.016 0 1.3.543 2.188.526.906-.017 1.48-.82 2.03-1.627.64-.928.904-1.826.92-1.872-.02-.01-1.77-.68-1.79-2.695l.304-.437zM10.64 3.55c.46-.558.77-1.336.686-2.114-.662.028-1.47.44-1.946 1-.43.497-.807 1.295-.707 2.062.74.057 1.506-.38 1.967-.948z"/></svg>
-              {t("auth_apple")}
-            </button>
+            {/* Apple sign-in: add back once the Apple provider is set up in Supabase (the old button only pretended to sign in) */}
 
             <div style={{ display:"flex", alignItems:"center", gap:12, margin:"4px 0" }}>
               <div style={{ flex:1, height:1, background:"var(--line)" }} />
@@ -2310,6 +2282,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
               {t("auth_skip")}
             </button>
           </div>
+          <LegalLinks lang={answers.lang} />
 
         </div>
       </W>
@@ -2340,7 +2313,7 @@ function JourneyIntroTransition({ lang = "tr", onDone }) {
       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22,
     }}>
       <img src="/fuxi-mascot.png" alt="SURI" style={{ width: 130, height: 130, objectFit: "contain", animation: "robotFloat 3.2s ease-in-out infinite" }} />
-      <div style={{ color: "#fff", fontSize: 20, fontWeight: 800, fontFamily: "'Satoshi',system-ui,sans-serif", letterSpacing: "-.2px", textAlign: "center", padding: "0 24px" }}>
+      <div style={{ color: "#fff", fontSize: 20, fontWeight: 800, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", letterSpacing: "-.2px", textAlign: "center", padding: "0 24px" }}>
         {JOURNEY_INTRO_T[lang] || JOURNEY_INTRO_T.tr}
       </div>
     </div>
@@ -2432,7 +2405,7 @@ function SessionComplete({ lang = "tr", xpEarned = 0, sessionWords = [], streakC
     }}>
       <Confetti />
       <img src="/fuxi-mascot.png" alt="SURI" style={{ width: 96, height: 96, objectFit: "contain", animation: "robotHappy .65s cubic-bezier(.22,1,.36,1) both" }} />
-      <div style={{ color: "#fff", fontSize: 22, fontWeight: 900, fontFamily: "'Satoshi',system-ui,sans-serif", textAlign: "center" }}>{t("title")}</div>
+      <div style={{ color: "#fff", fontSize: 22, fontWeight: 900, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", textAlign: "center" }}>{t("title")}</div>
       {xpEarned > 0 && (
         <div style={{ background: "linear-gradient(135deg,var(--acc),var(--acc-dk))", color: "#fff", borderRadius: 99, padding: "8px 22px", fontSize: 22, fontWeight: 900, boxShadow: "0 6px 22px rgba(22,40,58,.35)" }}>
           +<CountUp to={xpEarned} /> XP
@@ -2698,7 +2671,7 @@ export default function App() {
   }
 
   return (
-    <div className="s-app" data-tab={tab} data-side={sideMin ? "min" : "open"} dir={LANG_DIR[appLang]==="rtl"?"rtl":"ltr"} style={{ minHeight: "100vh", color: C.ink, fontFamily: "'Vazirmatn', sans-serif" }}>
+    <div className="s-app" data-tab={tab} data-side={sideMin ? "min" : "open"} dir={LANG_DIR[appLang]==="rtl"?"rtl":"ltr"} style={{ minHeight: "100vh", color: C.ink, fontFamily: "'Vazirmatn Variable', sans-serif" }}>
       {/* Offline / back-online indicator — shown on every screen */}
       {!isOnline && (
         <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:100000,
@@ -2778,8 +2751,6 @@ export default function App() {
         />
       )}
       <style>{`
-        @import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=general-sans@400,500,600&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
         :root {
           --iris-500: var(--acc); --iris-dk: var(--acc-dk);
           --gold: #F5A524; --green: #16A06F;
@@ -2787,7 +2758,7 @@ export default function App() {
           --bg: var(--page); --panel: #FFFFFF;
           --ink: var(--ink); --muted: var(--muted);
           --line: var(--line);
-          --display:'Satoshi',system-ui,sans-serif;
+          --display:'Plus Jakarta Sans Variable',system-ui,sans-serif;
           --ease-spring: cubic-bezier(.34,1.56,.64,1);
         }
         * { box-sizing: border-box; }
@@ -2972,7 +2943,7 @@ export default function App() {
         {tab === "stats" && <StatsPage lang={appLang} progress={progress} />}
         {tab === "spiel" && <DasSpiel lang={appLang} initialGame={spielInitialGame} onConsumeInitialGame={() => setSpielInitialGame(null)} setTab={setTab} />}
         {tab === "profile" && <ProfileScreen lang={appLang} onLogout={handleLogout} />}
-        {tab === "docs" && <DocAssistant lang={appLang} onBack={() => goToTab("home")} callClaude={callClaude} privacyUrl="/legal/datenschutz.html" impressumUrl="/legal/impressum.html" />}
+        {tab === "docs" && <DocAssistant lang={appLang} onBack={() => goToTab("home")} callClaude={callClaude} privacyUrl={legalUrl("datenschutz", appLang)} impressumUrl={legalUrl("impressum", appLang)} />}
       </main>}
 
       {showDaily && !intro && !onboarding && (
@@ -3578,10 +3549,10 @@ function LevelComparison({ lang = "ku" }) {
                 onClick={() => { setCateg(active ? null : cat.key); setIdx(0); }}
                 style={{
                   flex:1, padding:"8px 4px", borderRadius:10, cursor:"pointer",
-                  fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:12,
+                  fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:12,
                   border: active ? "none" : `1.5px solid ${A(cat.color,"55")}`,
                   background: active ? cat.color : `${A(cat.color,"0D")}`,
-                  color: active ? "#fff" : cat.color,
+                  color: active ? "#fff" : `color-mix(in srgb, ${cat.color} 50%, var(--ink))`,
                   transition:"all .18s ease",
                   boxShadow: active ? `0 3px 10px ${A(cat.color,"44")}` : "none",
                 }}>
@@ -3599,9 +3570,9 @@ function LevelComparison({ lang = "ku" }) {
               <button key={lc.key} onClick={() => setSelLv(lc.key)}
                 style={{
                   flex:1, padding:"9px 4px", borderRadius:11, border:"none", cursor:"pointer",
-                  fontFamily:"'Vazirmatn',sans-serif", fontWeight:800, fontSize:13, letterSpacing:".03em",
+                  fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:800, fontSize:13, letterSpacing:".03em",
                   background: active ? `linear-gradient(135deg,${lc.from},${lc.to})` : `${A(lc.from,"18")}`,
-                  color: active ? "#fff" : lc.from,
+                  color: active ? "#fff" : `color-mix(in srgb, ${lc.from} 40%, var(--ink))`, textShadow: active ? "0 1px 3px rgba(0,0,0,.45)" : "none",
                   boxShadow: active ? `0 4px 14px ${A(lc.from,"55")}` : "none",
                   transition:"all .18s ease",
                 }}>
@@ -3615,7 +3586,7 @@ function LevelComparison({ lang = "ku" }) {
         {nothingSelected ? (
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"32px 20px", gap:8 }}>
             <div style={{ fontSize:28, opacity:.35 }}>☝️</div>
-            <div style={{ fontSize:13, fontWeight:700, color:"#A1A1AA", textAlign:"center" }}>
+            <div style={{ fontSize:13, fontWeight:700, color:"var(--muted)", textAlign:"center" }}>
               {lang==="tr" ? "Bir kategori veya seviye seçin" : lang==="en" ? "Choose a category or level" : lang==="ar" ? "اختر فئة أو مستوى" : lang==="ku" ? "کتێگۆریێک یان ئاستێک هەڵبژێرە" : lang === "es" ? "Elige una categoría o nivel" : lang==="uk" ? "Оберіть категорію або рівень" : lang === "fa" ? "یک دسته یا سطح انتخاب کنید" : "Kategorie oder Niveau wählen"}
             </div>
           </div>
@@ -3970,7 +3941,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
           <div className="s-dt-head"><span className="s-dt-ic"><Library size={18} /></span><span className="s-dt-t">{T.lv}</span></div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
             {lvs.map(l => (
-              <div key={l.id} data-lv={l.id} onClick={() => setSel(l.id)} style={{ cursor: "pointer", padding: "10px 12px", borderRadius: 16, background: "rgba(127,127,127,.12)", outline: l.id === sel ? "2px solid var(--acc)" : "none" }}>
+              <div key={l.id} data-lv={l.id} role="button" tabIndex={0} aria-pressed={l.id === sel} onKeyDown={keyClick} onClick={() => setSel(l.id)} style={{ cursor: "pointer", padding: "10px 12px", borderRadius: 16, background: "rgba(127,127,127,.12)", outline: l.id === sel ? "2px solid var(--acc)" : "none" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ background: l.color, color: "#fff", fontWeight: 900, borderRadius: 10, padding: "3px 10px", fontSize: 13 }}>{l.id}</span>
                   <div className="s-dt-bar" style={{ flex: 1, margin: 0 }}><i style={{ width: `${l.stats.completion}%` }} /></div>
@@ -4184,7 +4155,7 @@ function UpgradeGate({ level, lang, onBack }) {
   const [period, setPeriod] = useState("yearly"); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   useNavLayer(true, onBack, { depth: 1 });
   const pf = payPlatform();
-  const payLabel = pf.startsWith("ios") ? w.apple : pf.startsWith("android") ? w.google : w.card;
+  const payLabel = pf === "ios" ? w.apple : pf === "android" ? w.google : lg(lang).order; // web: § 312j(3) BGB order button
   const money = (n) => `€${n.toFixed(2).replace(/\.00$/, "")}`;
   const P = (id) => PLANS.find((x) => x.id === id);
   const go = async (id) => {
@@ -4225,6 +4196,8 @@ function UpgradeGate({ level, lang, onBack }) {
         {msg && <div className="s-gate-soon" role="status">{msg}</div>}
         <button type="button" className="s-pw-restore" onClick={async () => { const r = await purchase("restore"); setMsg(r.ok ? "" : w.soon); }}>{w.restore}</button>
         <span className="s-pw-terms">{w.terms}</span>
+        <LegalNote lang={lang} k="pay" />
+        <LegalLinks lang={lang} />
       </div>
       <button type="button" className="s-capsule s-pw2-back" onClick={onBack}>{t.back}</button>
     </div>
@@ -4280,7 +4253,7 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
         .step-card { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease; cursor:pointer; }
         .step-card:hover { transform: translateY(-5px); box-shadow: var(--sh-lift) !important; }
         .step-card:hover .step-cta { opacity:1; transform:translateX(0); }
-        .step-cta { opacity:.6; transform:translateX(4px); transition: opacity .2s, transform .2s; }
+        .step-cta { opacity:1; transform:translateX(4px); transition: opacity .2s, transform .2s; }
       `}</style>
 
       <h2 style={{ fontWeight:800, fontSize:24, margin:"0 0 18px", color:"var(--ink)", letterSpacing:"-.02em" }}>
@@ -4330,7 +4303,7 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
                   <div style={{ fontSize:28, fontWeight:900, color:"#fff", lineHeight:1, letterSpacing:"-.02em" }}>
                     {lv.id}
                   </div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,.78)", marginTop:3, fontWeight:600 }}>
+                  <div style={{ fontSize:12, color:"#fff", marginTop:3, fontWeight:600 }}>
                     {lv['label' + lang.charAt(0).toUpperCase() + lang.slice(1)] || lv.label}
                   </div>
                 </div>
@@ -4366,7 +4339,7 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
 
               {/* CTA arrow */}
               <div className="step-cta" style={{ display:"flex", alignItems:"center", gap:5,
-                fontSize:12, fontWeight:700, color:`color-mix(in srgb, ${lv.from} var(--lvmix, 100%), #fff)` }}>
+                fontSize:12, fontWeight:700, color:`color-mix(in srgb, color-mix(in srgb, ${lv.from} var(--lvmix, 100%), #fff) 65%, var(--ink))` }}>
                 <span>{STAT_LABEL.start[lang] || STAT_LABEL.start.ku}</span>
                 <span style={{ fontSize:14 }}>←</span>
               </div>
@@ -4399,7 +4372,7 @@ function Donut({ pct, size = 132 }) {
         strokeLinecap="round" strokeDasharray={`${filled} ${circ - filled}`}
         transform={`rotate(-90 ${size/2} ${size/2})`} style={{ transition:"stroke-dasharray .7s cubic-bezier(.22,1,.36,1)", filter:"drop-shadow(0 0 6px rgba(6,182,212,.45))" }} />
       <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle"
-        style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:size*0.24, fontWeight:800, fill:"var(--acc-tx)" }}>{Math.round(v)}%</text>
+        style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:size*0.24, fontWeight:800, fill:"var(--acc-tx)" }}>{Math.round(v)}%</text>
     </svg>
   );
 }
@@ -4441,7 +4414,7 @@ function StaticExercise({ questions = [], pct = 0, onBatch, lang = "ku" }) {
       <div style={{ display:"flex", justifyContent:"center", marginBottom:20 }}>
         <Donut pct={pct} />
       </div>
-      <button onClick={startQuiz} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,#f59e0b,#d97706)", color:"#fff", boxShadow:"0 4px 14px rgba(245,158,11,.32)" }}>
+      <button onClick={startQuiz} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,#f59e0b,#d97706)", color:"#fff", boxShadow:"0 4px 14px rgba(245,158,11,.32)" }}>
         {pct > 0 ? `${tApp(lang,"quiz_continue")} — ${N} ${tApp(lang,"quiz_questions")}` : `${tApp(lang,"quiz_start")} — ${N} ${tApp(lang,"quiz_questions")}`}
       </button>
     </div>
@@ -4474,7 +4447,7 @@ function StaticExercise({ questions = [], pct = 0, onBatch, lang = "ku" }) {
               return (
                 <button key={j}
                   onClick={() => !reviewed && setAnswers(a => ({ ...a, [i]: j }))}
-                  style={{ width:"100%", textAlign:"start", background:bg, border, color, borderRadius:10, padding:"9px 13px", marginBottom:6, cursor: reviewed ? "default" : "pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:500, fontSize:13, display:"flex", alignItems:"center", gap:8 }}
+                  style={{ width:"100%", textAlign:"start", background:bg, border, color, borderRadius:10, padding:"9px 13px", marginBottom:6, cursor: reviewed ? "default" : "pointer", fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:500, fontSize:13, display:"flex", alignItems:"center", gap:8 }}
                   dir="ltr">
                   <span style={{ fontWeight:700, opacity:.6, minWidth:16 }}>{["A","B","C"][j]}.</span>
                   <span>{opt}</span>
@@ -4495,7 +4468,7 @@ function StaticExercise({ questions = [], pct = 0, onBatch, lang = "ku" }) {
       {!reviewed ? (
         <button onClick={check}
           disabled={Object.keys(answers).length < shuffled.length}
-          style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor: Object.keys(answers).length < shuffled.length ? "default" : "pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:15, background: Object.keys(answers).length < shuffled.length ? "var(--line)" : "linear-gradient(135deg,#f59e0b,#d97706)", color: Object.keys(answers).length < shuffled.length ? "#A1A1AA" : "#fff", marginTop:4 }}>
+          style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor: Object.keys(answers).length < shuffled.length ? "default" : "pointer", fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:15, background: Object.keys(answers).length < shuffled.length ? "var(--line)" : "linear-gradient(135deg,#f59e0b,#d97706)", color: Object.keys(answers).length < shuffled.length ? "#A1A1AA" : "#fff", marginTop:4 }}>
           {tApp(lang,"quiz_check")}
         </button>
       ) : (
@@ -4503,7 +4476,7 @@ function StaticExercise({ questions = [], pct = 0, onBatch, lang = "ku" }) {
           <div style={{ textAlign:"center", padding:"14px", background: correctCount >= shuffled.length * 0.7 ? "rgba(16,185,129,.1)" : "rgba(239,68,68,.08)", borderRadius:12, color: correctCount >= shuffled.length * 0.7 ? "#065f46" : "#991b1b", fontWeight:700, fontSize:15 }}>
             {correctCount >= shuffled.length * 0.7 ? tApp(lang,"quiz_good") : tApp(lang,"quiz_study")} — {correctCount}/{shuffled.length} {tApp(lang,"quiz_right")}
           </div>
-          <button onClick={startQuiz} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,var(--acc-btn),#818cf8)", color:"#fff" }}>
+          <button onClick={startQuiz} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,var(--acc-btn),#818cf8)", color:"#fff" }}>
             {tApp(lang,"quiz_retry")}
           </button>
         </div>
@@ -4548,7 +4521,7 @@ function GapFill({ text, gaps, bank, get, onPick, lang = "ku" }) {
     const v = get(gi), on = gi === cur;
     return (
       <button key={"g" + gi} onClick={() => setActive(gi)} aria-label={`Gap ${gaps[gi].n}`}
-        style={{ margin: "0 3px", minWidth: 58, height: 38, padding: "0 16px", borderRadius: 99, fontSize: 15, fontWeight: 800, cursor: "pointer", fontFamily: "'Satoshi',system-ui,sans-serif", transition: "all .18s",
+        style={{ margin: "0 3px", minWidth: 58, height: 38, padding: "0 16px", borderRadius: 99, fontSize: 15, fontWeight: 800, cursor: "pointer", fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", transition: "all .18s",
           border: `2px solid ${on && v === undefined ? "#B9AEE6" : "transparent"}`,
           background: v !== undefined ? K.sage : K.bg, color: v !== undefined ? "#fff" : "#7D877F",
           boxShadow: v !== undefined ? `0 4px 0 ${K.sageDk}` : on ? `${K.inset}, 0 0 0 4px ${K.lavGlow}` : K.inset }}>
@@ -4558,7 +4531,7 @@ function GapFill({ text, gaps, bank, get, onPick, lang = "ku" }) {
   };
   return (
     <div style={{ display: "grid", gap: 12 }}>
-      <div dir="ltr" style={{ background: K.card, borderRadius: 24, padding: "22px 20px", lineHeight: 2.6, fontSize: 16.5, color: K.ink, boxShadow: K.raised, fontFamily: "'Satoshi',system-ui,sans-serif" }}>
+      <div dir="ltr" style={{ background: K.card, borderRadius: 24, padding: "22px 20px", lineHeight: 2.6, fontSize: 16.5, color: K.ink, boxShadow: K.raised, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>
         {inline ? segs.map((s, i) => s.gap !== undefined ? chip(s.gap) : <span key={i}>{s.t}</span>) : <De size={15}>{text}</De>}
       </div>
       {!inline && (
@@ -4575,7 +4548,7 @@ function GapFill({ text, gaps, bank, get, onPick, lang = "ku" }) {
             const usedElsewhere = !!bank && gaps.some((_, gi) => gi !== cur && get(gi) === oi);
             return (
               <button key={oi} onClick={() => pick(oi)} aria-pressed={on}
-                style={{ padding: "11px 20px", borderRadius: 99, fontSize: 15, fontWeight: 800, cursor: "pointer", fontFamily: "'Satoshi',system-ui,sans-serif", transition: "all .12s",
+                style={{ padding: "11px 20px", borderRadius: 99, fontSize: 15, fontWeight: 800, cursor: "pointer", fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", transition: "all .12s",
                   border: "none", background: on ? K.slate : K.card, color: on ? "#fff" : K.ink, opacity: usedElsewhere ? 0.45 : 1,
                   boxShadow: on ? `0 4px 0 ${K.slateDk}` : K.raisedSm }}>{o}</button>
             );
@@ -5140,7 +5113,7 @@ function LesenASection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "#FFF7E6", display: "grid", placeItems: "center" }}>
@@ -5254,7 +5227,7 @@ function LesenBSection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "#F0FDF4", display: "grid", placeItems: "center" }}>
@@ -5316,7 +5289,7 @@ function LesenCItem({ ex, idx, lang = "ku" }) {
                   const isWrong   = revealed && isSel && letter !== q.answer;
                   const isMissed  = revealed && !isSel && letter === q.answer;
                   return (
-                    <div key={letter} onClick={() => select(qi, letter)}
+                    <div key={letter} role="button" tabIndex={0} aria-pressed={isSel} onKeyDown={keyClick} onClick={() => select(qi, letter)}
                       style={{ borderRadius: 10, padding: "10px 12px", cursor: revealed ? "default" : "pointer",
                         border: `2px solid ${isCorrect ? "#22C55E" : isWrong ? "#EF4444" : isMissed ? "#22C55E" : isSel ? "var(--acc)" : "var(--line)"}`,
                         background: isCorrect ? "#F0FDF4" : isWrong ? "#FEF2F2" : isMissed ? "#F0FDF4" : isSel ? "#EEF0FF" : "#F6F7FA",
@@ -5368,7 +5341,7 @@ function LesenCSection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "#F0F7FF", display: "grid", placeItems: "center" }}>
@@ -5616,7 +5589,7 @@ function SchreibenAItem({ ex, idx, lang = "ku" }) {
       <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 12 }}>{lang==="tr" ? (ex.personInfoTr||ex.personInfoKu) : lang==="en" ? (ex.personInfoEn||ex.personInfoKu) : lang==="ar" ? (ex.personInfoAr||ex.personInfoKu) : lang === "es" ? (ex.personInfoEs||ex.personInfoKu) : lang==="uk" ? (ex.personInfoUk||ex.personInfoEn||ex.personInfoKu) : lang==="fa" ? (ex.personInfoFa||ex.personInfoEn||ex.personInfoKu) : ex.personInfoKu}</div>
       <div style={{ display: "grid", gap: 5, marginBottom: 12 }}>
         {ex.fields.map((f, i) => (
-          <div key={i} onClick={() => toggleField(i)}
+          <div key={i} role="button" tabIndex={0} aria-pressed={!!shown[i]} onKeyDown={keyClick} onClick={() => toggleField(i)}
             style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, alignItems: "center",
               background: "var(--surface)", borderRadius: 8, padding: "8px 12px", cursor: "pointer",
               border: `1.5px solid ${shown[i] ? "#86EFAC" : "var(--line)"}`, transition: "all .15s" }}>
@@ -5646,7 +5619,7 @@ function SchreibenASection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "var(--surface-hi)", display: "grid", placeItems: "center" }}>
@@ -5717,7 +5690,7 @@ function SchreibenBSection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "#FFF7E6", display: "grid", placeItems: "center" }}>
@@ -5753,7 +5726,7 @@ function MündlichAItem({ ex, idx, lang = "ku" }) {
       <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 8 }}>{lang==="tr" ? "Her karta tıklayarak örneği gör:" : lang==="en" ? "Tap each card to see the example:" : lang==="ar" ? "انقر كل بطاقة لرؤية المثال:" : lang === "es" ? "Toca cada tarjeta para ver el ejemplo:" : lang === "uk" ? "Торкніться кожної картки, щоб побачити приклад:" : lang === "fa" ? "روی هر کارت بزنید تا مثال را ببینید:" : "هەر کارتێک کلیک بکە نموونەکە ببینیت:"}</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
         {ex.prompts.map((p, i) => (
-          <div key={i} onClick={() => toggle(i)}
+          <div key={i} role="button" tabIndex={0} aria-expanded={!!openCards[i]} onKeyDown={keyClick} onClick={() => toggle(i)}
             style={{ background: openCards[i] ? "#F0FDF4" : "#fff",
               border: `1.5px solid ${openCards[i] ? "#86EFAC" : "var(--line)"}`,
               borderRadius: 10, padding: "10px 12px", cursor: "pointer", transition: "all .15s", userSelect: "none" }}>
@@ -5788,7 +5761,7 @@ function MündlichASection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "#FDF4FF", display: "grid", placeItems: "center" }}>
@@ -5881,7 +5854,7 @@ function MündlichBSection({ lang = "ku", open = false, onToggle }) {
   useEffect(() => { if (!_openDidMount.current) { _openDidMount.current = true; return; } if (open && secRef.current) { const rect = secRef.current.getBoundingClientRect(); if (rect.height === 0) return; const y = rect.top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); } }, [open]);
   return (
     <div ref={secRef} style={{ ...CARD, overflow:"hidden" }}>
-      <div onClick={onToggle}
+      <div role="button" tabIndex={0} aria-expanded={open} onKeyDown={keyClick} onClick={onToggle}
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 18px", cursor: "pointer", userSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 38, height: 38, borderRadius: 11, background: "#FFF0F5", display: "grid", placeItems: "center" }}>
@@ -5988,9 +5961,10 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
         )}
 
         {/* button */}
-        <button onClick={generate} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,var(--acc),var(--cta-bg-end))", color:"var(--cta-tx)", boxShadow:"0 4px 14px color-mix(in srgb, var(--acc) 35%, transparent)" }}>
+        <button onClick={generate} style={{ width:"100%", padding:"13px", borderRadius:14, border:"none", cursor:"pointer", fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:15, background:"linear-gradient(135deg,var(--acc),var(--cta-bg-end))", color:"var(--cta-tx)", boxShadow:"0 4px 14px color-mix(in srgb, var(--acc) 35%, transparent)" }}>
           {pct > 0 ? tApp(lang,"ai_continue10") : tApp(lang,"ai_start")}
         </button>
+        <LegalNote lang={lang} k="aiShort" style={{ margin:"10px 0 0", textAlign:"center" }} />
       </div>
     );
   }
@@ -6056,7 +6030,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
                 return (
                   <button key={oi} disabled={reviewed} onClick={() => setAnswers((a) => ({ ...a, [i]: oi }))}
                     style={{ textAlign: "right", background: bg, border: `1.5px solid ${bd}`, color: col, padding: "10px 14px", borderRadius: 10, fontSize: 14.5, fontWeight: chosen || (reviewed && isCorrect) ? 700 : 400 }}>
-                    <span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif" }}>{opt}</span>
+                    <span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{opt}</span>
                     {reviewed && isCorrect && " ✓"}{reviewed && chosen && !isCorrect && " ✗"}
                   </button>
                 );
@@ -8482,7 +8456,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
                     <div key={i} style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
                       {p.audio && it.transcript && <button onClick={() => speakDe(it.transcript)} style={{ background: C.gold, color: "#fff", border: "none", borderRadius: 9, padding: "6px 12px", fontWeight: 700, fontSize: 13, marginBottom: 8, display:"inline-flex", alignItems:"center", gap:5 }}><Volume2 size={13} /> {lang === "tr" ? `Dinle ${i + 1}` : lang === "en" ? `Listen ${i + 1}` : lang === "ar" ? `استمع ${i + 1}` : `گوێ بگرە ${i + 1}`}</button>}
                       <div dir="ltr" style={{ fontWeight: 600, marginBottom: 8 }}><De size={15}>{it.q}</De></div>
-                      <div style={{ display: "grid", gap: 7 }}>{it.options.map((o, oi) => <Opt key={oi} on={() => setPA(i, oi)} active={a[pi + "_" + i] === oi}><span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif" }}>{String.fromCharCode(97 + oi)}) {o}</span></Opt>)}</div>
+                      <div style={{ display: "grid", gap: 7 }}>{it.options.map((o, oi) => <Opt key={oi} on={() => setPA(i, oi)} active={a[pi + "_" + i] === oi}><span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{String.fromCharCode(97 + oi)}) {o}</span></Opt>)}</div>
                     </div>
                   ))}
                 </>)}
@@ -8498,7 +8472,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
                       </div>
                     ) : (
                       <div style={{ background: C.bg, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
-                        {opts.map((o, oi) => <div key={oi} dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 14, padding: "3px 0" }}>{String.fromCharCode(97 + oi)}) {o}</div>)}
+                        {opts.map((o, oi) => <div key={oi} dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 14, padding: "3px 0" }}>{String.fromCharCode(97 + oi)}) {o}</div>)}
                       </div>
                     )}
                     {items.map((t, i) => (
@@ -8533,7 +8507,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
               <div key={"mc" + i} style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
                 <button onClick={() => speakDe(it.transcript)} style={{ background: C.gold, color: "#fff", border: "none", borderRadius: 9, padding: "6px 12px", fontWeight: 700, fontSize: 13, marginBottom: 8, display:"inline-flex", alignItems:"center", gap:5 }}><Volume2 size={13} /> {lang === "tr" ? "Dinle" : lang === "en" ? "Listen" : lang === "ar" ? "استمع" : lang === "es" ? "Escuchar" : lang === "uk" ? "Слухати" : lang === "fa" ? "گوش دادن" : "گوێ بگرە"}</button>
                 <div dir="ltr" style={{ marginBottom: 10 }}><De size={15}>{it.q}</De></div>
-                <div style={{ display: "grid", gap: 7 }}>{it.options.map((o, oi) => <Opt key={oi} on={() => setA({ ...a, ["mc" + i]: oi })} active={a["mc" + i] === oi}><span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif" }}>{String.fromCharCode(97 + oi)}) {o}</span></Opt>)}</div>
+                <div style={{ display: "grid", gap: 7 }}>{it.options.map((o, oi) => <Opt key={oi} on={() => setA({ ...a, ["mc" + i]: oi })} active={a["mc" + i] === oi}><span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{String.fromCharCode(97 + oi)}) {o}</span></Opt>)}</div>
               </div>
             ))}
           </>)}
@@ -8541,7 +8515,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
           {!content.parts && sec.type === "antworten" && (<>
             <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
               <div style={{ fontWeight: 700, fontSize: 13, color: C.muted, marginBottom: 8 }}>{lang === "tr" ? "Hazır cevaplar:" : lang === "en" ? "Ready-made answers:" : lang === "ar" ? "إجابات جاهزة:" : lang === "es" ? "Respuestas listas:" : lang === "uk" ? "Готові відповіді:" : lang === "fa" ? "پاسخ‌های آماده:" : "وەڵامە ئامادەکان:"}</div>
-              {content.responses.map((r, ri) => <div key={ri} dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 14, padding: "3px 0" }}>{String.fromCharCode(97 + ri)}) {r}</div>)}
+              {content.responses.map((r, ri) => <div key={ri} dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 14, padding: "3px 0" }}>{String.fromCharCode(97 + ri)}) {r}</div>)}
             </div>
             {content.prompts.map((p, i) => (
               <div key={i} style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
@@ -8555,7 +8529,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
             {content.teilA && (<>
               <div style={{ fontWeight: 700, color: C.muted, fontSize: 13 }}>Teil A — {lang === "tr" ? "Metin için başlık seç" : lang === "en" ? "Choose a title for the text" : lang === "ar" ? "اختر عنوانًا للنص" : lang === "es" ? "Elige un título para el texto" : lang === "uk" ? "Оберіть заголовок для тексту" : lang === "fa" ? "برای متن یک عنوان انتخاب کنید" : "سەردێڕ بۆ دەق دیاری بکە"}</div>
               <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
-                {content.teilA.headings.map((h, hi) => <div key={hi} dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 14, padding: "3px 0" }}>{String.fromCharCode(97 + hi)}) {h}</div>)}
+                {content.teilA.headings.map((h, hi) => <div key={hi} dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 14, padding: "3px 0" }}>{String.fromCharCode(97 + hi)}) {h}</div>)}
               </div>
               {content.teilA.texts.map((t, i) => (
                 <div key={"A" + i} style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 14 }}>
@@ -8588,7 +8562,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
                     {["a", "b"].map((lbl, oi) => (
                       <button key={oi} onClick={() => setA({ ...a, ["C" + i]: oi })}
                         style={{ textAlign: "right", background: a["C" + i] === oi ? "#e3f0ef" : "#fff", border: `1.5px solid ${a["C" + i] === oi ? C.red : C.line}`, borderRadius: 10, padding: "10px 13px", fontSize: 14 }}>
-                        <span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif" }}><b>{lbl})</b> {it[lbl]}</span>
+                        <span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}><b>{lbl})</b> {it[lbl]}</span>
                       </button>
                     ))}
                   </div>
@@ -8604,7 +8578,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
               <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 16, lineHeight: 1.9 }} dir="ltr"><De size={14.5}>{content.teilA.person}</De></div>
               <div style={{ background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 16 }}>
                 {content.teilA.fields.map((f, i) => (
-                  <div key={i} dir="ltr" style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "7px 0", fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 14.5 }}>
+                  <div key={i} dir="ltr" style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "7px 0", fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 14.5 }}>
                     <span style={{ fontWeight: 700, color: C.red, minWidth: 26 }}>{f.n}</span>
                     <span style={{ minWidth: 120 }}>{f.label}:</span>
                     <span style={{ flex: 1, borderBottom: `1.5px dotted ${C.muted}` }}>&nbsp;</span>
@@ -8688,7 +8662,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
             {parts.map((p, pi) => (
               <span key={pi} style={{ display:"flex", alignItems:"center", gap:10 }}>
                 {pi > 0 && <span style={{ color:tc, fontWeight:900, fontSize:18, lineHeight:1 }}>→</span>}
-                <code dir="ltr" style={{ fontSize:14, fontWeight:700, color:"var(--ink)", background:`${A(color,"12")}`, borderRadius:8, padding:"4px 10px", fontFamily:"'Satoshi',system-ui,sans-serif" }}>{p}</code>
+                <code dir="ltr" style={{ fontSize:14, fontWeight:700, color:"var(--ink)", background:`${A(color,"12")}`, borderRadius:8, padding:"4px 10px", fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{p}</code>
               </span>
             ))}
           </div>
@@ -8732,7 +8706,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
               {conjItems.map(({ pronoun, label: pl, form, color: pc }) => (
                 <div key={pronoun} style={{ background:`${A(pc,"10")}`, border:`1.5px solid ${A(pc,"28")}`, borderRadius:12, padding:"10px 6px", textAlign:"center" }}>
                   <div style={{ fontSize:12, fontWeight:800, color:pc, marginBottom:5, letterSpacing:".02em" }}>{pl}</div>
-                  <div dir="ltr" style={{ fontSize:14, fontWeight:800, color:"var(--ink)", fontFamily:"'Satoshi',system-ui,sans-serif" }}>{form}</div>
+                  <div dir="ltr" style={{ fontSize:14, fontWeight:800, color:"var(--ink)", fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{form}</div>
                 </div>
               ))}
             </div>
@@ -8760,7 +8734,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
             <div style={{ display:"flex", flexWrap:"wrap", gap:7 }}>
               {wordItems.map(({ word, meaning }, wi) => (
                 <div key={wi} style={{ background:`${A(color,"09")}`, border:`1.5px solid ${A(color,"22")}`, borderRadius:10, padding:"6px 12px", display:"flex", alignItems:"baseline", gap:6 }}>
-                  <span dir="ltr" style={{ fontWeight:800, color, fontSize:13.5, fontFamily:"'Satoshi',system-ui,sans-serif" }}>{word}</span>
+                  <span dir="ltr" style={{ fontWeight:800, color, fontSize:13.5, fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{word}</span>
                   {meaning && <span style={{ fontSize:12.5, color:"var(--muted)", fontWeight:600 }}>{meaning}</span>}
                 </div>
               ))}
@@ -8778,7 +8752,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
           {parts.map((p, pi) => (
             <span key={pi} style={{ display:"flex", alignItems:"center", gap:8 }}>
               {pi > 0 && <span style={{ color:tc, fontWeight:900, fontSize:17, lineHeight:1 }}>→</span>}
-              <span dir="ltr" style={{ fontSize:14, fontWeight:700, color:"var(--ink)", fontFamily:"'Satoshi',system-ui,sans-serif" }}>{p}</span>
+              <span dir="ltr" style={{ fontSize:14, fontWeight:700, color:"var(--ink)", fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{p}</span>
             </span>
           ))}
         </div>
@@ -8804,7 +8778,7 @@ function ExpRenderer({ text, color = "var(--acc-tx)" }) {
 function WIcon({ size = 24, color = "currentColor" }) {
   return (
     <span style={{ fontSize: Math.round(size * 0.82), fontWeight: 900, color,
-      lineHeight: 1, fontFamily: "'Satoshi',system-ui,sans-serif",
+      lineHeight: 1, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif",
       letterSpacing: "-.04em", display: "inline-block" }}>W</span>
   );
 }
@@ -8991,7 +8965,7 @@ function WheelPicker({ items, selIdx, onSelect, renderCard, accent = "var(--acc)
         <div style={{ position:"absolute", right:14, top:CY-4, height:WP_IH+8,
           display:"flex", alignItems:"center",
           fontSize:68, fontWeight:900, color:selColor, opacity:.042,
-          fontFamily:"'Satoshi',system-ui,sans-serif", letterSpacing:"-.04em",
+          fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", letterSpacing:"-.04em",
           lineHeight:1, pointerEvents:"none", zIndex:3, userSelect:"none" }}>
           {String(curIdx+1).padStart(2,"0")}
         </div>
@@ -9493,7 +9467,7 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
                 <tr key={ri} style={{ background:ri%2?`color-mix(in srgb, var(--surface) 88%, ${lc})`:"var(--surface)" }}>
                   {row.map((cell,ci) => (
                     <td key={ci} style={{ padding:"9px 12px",borderTop:"1px solid rgba(127,127,127,.22)",textAlign:gtLtr?"left":"right",color:ci===0?"var(--ink)":`color-mix(in srgb, color-mix(in srgb, ${lc} var(--lvmix, 100%), #fff) 80%, var(--ink))`,fontWeight:ci===0?700:500 }}>
-                      <span dir="auto" style={{ fontFamily:/[A-Za-zÄÖÜäöüß]/.test(cell)?"'Satoshi',system-ui,sans-serif":"inherit" }}>{cell}</span>
+                      <span dir="auto" style={{ fontFamily:/[A-Za-zÄÖÜäöüß]/.test(cell)?"'Plus Jakarta Sans Variable',system-ui,sans-serif":"inherit" }}>{cell}</span>
                     </td>
                   ))}
                 </tr>
@@ -9508,7 +9482,7 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
           <div style={{ background:grp.color, padding:"11px 14px", display:"flex", alignItems:"center", gap:9 }}>
             <div style={{ width:34,height:34,borderRadius:10,background:"rgba(255,255,255,.2)",display:"grid",placeItems:"center",fontSize:18,flexShrink:0 }}>{grp.emoji}</div>
             <div>
-              <span dir="ltr" style={{ fontFamily:"'Satoshi',system-ui,sans-serif",fontSize:20,fontWeight:800,color:"#fff" }}>{grp.art}</span>
+              <span dir="ltr" style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif",fontSize:20,fontWeight:800,color:"#fff" }}>{grp.art}</span>
               <span style={{ fontSize:12,fontWeight:600,color:"rgba(255,255,255,.85)",marginInlineStart:7 }}>— {grp[lang] || grp.ku}</span>
             </div>
           </div>
@@ -9539,7 +9513,7 @@ function GrammarContent({ g, level, progress, mkBatch, lang = "ku" }) {
           <div style={{ display:"flex",flexWrap:"wrap",gap:10 }}>
             {g.merksatz.map((m,mi) => (
               <div key={mi} style={{ background:"rgba(255,255,255,.18)",borderRadius:11,padding:"7px 12px",display:"flex",alignItems:"center",gap:7 }}>
-                <span dir="ltr" style={{ fontFamily:"'Satoshi',system-ui,sans-serif",fontSize:16,fontWeight:800,color:"#fff" }}>{m.de}</span>
+                <span dir="ltr" style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif",fontSize:16,fontWeight:800,color:"#fff" }}>{m.de}</span>
                 <span style={{ fontSize:12.5,color:"rgba(255,255,255,.85)" }}>= {tC(m, lang)}</span>
               </div>
             ))}
@@ -10443,7 +10417,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 <span style={{ fontSize: 12.5, opacity: .8 }}>{UI_LABEL.grammar[lang] || UI_LABEL.grammar.ku}</span>
               </div>
               <h2 style={{ fontWeight: 800, fontSize: 22, margin: 0, letterSpacing: "-.02em" }}>{tC(g, lang)}</h2>
-              <div dir="ltr" style={{ fontSize: 13.5, opacity: .85, marginTop: 3, fontFamily: "'Satoshi',system-ui,sans-serif" }}>{g.de}</div>
+              <div dir="ltr" style={{ fontSize: 13.5, opacity: .85, marginTop: 3, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{g.de}</div>
             </div>
           </div>
         </div>
@@ -10472,7 +10446,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                     <tr key={ri} style={{ background: ri % 2 ? `color-mix(in srgb, var(--surface) 88%, ${lc})` : "var(--surface)" }}>
                       {row.map((cell, ci) => (
                         <td key={ci} style={{ padding: "10px 14px", borderTop: "1px solid rgba(127,127,127,.22)", textAlign: gtLtr ? "left" : "right", color: ci === 0 ? "var(--ink)" : `color-mix(in srgb, color-mix(in srgb, ${lc} var(--lvmix, 100%), #fff) 80%, var(--ink))`, fontWeight: ci === 0 ? 700 : 500 }}>
-                          <span dir="auto" style={{ fontFamily: /[A-Za-zÄÖÜäöüß]/.test(cell) ? "'Satoshi',system-ui,sans-serif" : "inherit" }}>{cell}</span>
+                          <span dir="auto" style={{ fontFamily: /[A-Za-zÄÖÜäöüß]/.test(cell) ? "'Plus Jakarta Sans Variable',system-ui,sans-serif" : "inherit" }}>{cell}</span>
                         </td>
                       ))}
                     </tr>
@@ -10492,7 +10466,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 <div style={{ background: grp.color, padding: "13px 16px", display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(255,255,255,.2)", display: "grid", placeItems: "center", fontSize: 20, boxShadow: "0 2px 0 rgba(0,0,0,.1)", flexShrink: 0 }}>{grp.emoji}</div>
                   <div>
-                    <span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 22, fontWeight: 800, color: "#fff" }}>{grp.art}</span>
+                    <span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 22, fontWeight: 800, color: "#fff" }}>{grp.art}</span>
                     <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,.85)", marginInlineStart: 8 }}>— {grp[lang] || grp.ku}</span>
                   </div>
                 </div>
@@ -10529,7 +10503,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               {g.merksatz.map((m, mi) => (
                 <div key={mi} style={{ background: "rgba(255,255,255,.18)", borderRadius: 12, padding: "8px 14px", display: "flex", alignItems: "center", gap: 8 }}>
-                  <span dir="ltr" style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 17, fontWeight: 800, color: "#fff" }}>{m.de}</span>
+                  <span dir="ltr" style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 17, fontWeight: 800, color: "#fff" }}>{m.de}</span>
                   <span style={{ fontSize: 13, color: "rgba(255,255,255,.85)" }}>= {tC(m, lang)}</span>
                 </div>
               ))}
@@ -10593,7 +10567,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 <span style={{ fontSize: 12.5, opacity: .8 }}>{lang === "tr" ? "Kelimeler" : lang === "en" ? "Words" : lang === "ar" ? "الكلمات" : lang === "es" ? "Palabras" : lang === "uk" ? "Слова" : lang === "fa" ? "واژه‌ها" : "وشەکان"}</span>
               </div>
               <h2 style={{ fontWeight: 800, fontSize: 21, margin: 0, letterSpacing: "-.02em" }}>{tF(l, lang, 'title')}</h2>
-              <div dir="ltr" style={{ fontSize: 13, opacity: .85, marginTop: 3, fontFamily: "'Satoshi',system-ui,sans-serif" }}>{l.de}</div>
+              <div dir="ltr" style={{ fontSize: 13, opacity: .85, marginTop: 3, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{l.de}</div>
             </div>
           </div>
           {/* word count pill */}
@@ -10962,7 +10936,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                   <div style={{ fontSize: 12, color: 'var(--acc-tx)', fontWeight: 700, marginBottom: 2 }}>
                     {DLG_POPUP_LABEL.formalHint[lang] || DLG_POPUP_LABEL.formalHint.ku}
                   </div>
-                  <div dir="ltr" style={{ fontSize: 13, color: 'var(--ink)', fontFamily: "'Satoshi',system-ui,sans-serif", fontWeight: 600 }}>{dialogDictEntry.formal}</div>
+                  <div dir="ltr" style={{ fontSize: 13, color: 'var(--ink)', fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 600 }}>{dialogDictEntry.formal}</div>
                 </div>
               </div>
             );
@@ -11062,6 +11036,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                   );
                 })}
               </div>
+              <LegalNote lang={lang} k="exam" />
             </div>
           );
         }
@@ -11125,7 +11100,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                         <div style={{ fontSize:13.5, color:levelColor(level), fontWeight:700, lineHeight:1.4 }}>{tC(w, lang)}</div>
                         {w.ex && (
                           <div style={{ marginTop:6, paddingTop:6, borderTop:`1px solid ${A(levelColor(level),"15")}` }}>
-                            <div dir="ltr" style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:12.5, color:"#5A6478", lineHeight:1.4, fontStyle:"italic", overflowWrap:"break-word", wordBreak:"break-word" }}>{w.ex}</div>
+                            <div dir="ltr" style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:12.5, color:"#5A6478", lineHeight:1.4, fontStyle:"italic", overflowWrap:"break-word", wordBreak:"break-word" }}>{w.ex}</div>
                             {(tEx(w, lang)) && (
                               <div style={{ fontSize:12.5, color:"var(--muted)", marginTop:2, lineHeight:1.35, overflowWrap:"break-word", wordBreak:"break-word" }}>{tEx(w, lang)}</div>
                             )}
@@ -11164,7 +11139,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                         <div style={{ fontSize:13.5, color:levelColor(level), fontWeight:700, lineHeight:1.4 }}>{tC(w, lang)}</div>
                         {w.ex && (
                           <div style={{ marginTop:6, paddingTop:6, borderTop:`1px solid ${A(levelColor(level),"15")}` }}>
-                            <div dir="ltr" style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:12.5, color:"#5A6478", lineHeight:1.4, fontStyle:"italic", overflowWrap:"break-word", wordBreak:"break-word" }}>{w.ex}</div>
+                            <div dir="ltr" style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:12.5, color:"#5A6478", lineHeight:1.4, fontStyle:"italic", overflowWrap:"break-word", wordBreak:"break-word" }}>{w.ex}</div>
                             {(tEx(w, lang)) && (
                               <div style={{ fontSize:12.5, color:"var(--muted)", marginTop:2, lineHeight:1.35, overflowWrap:"break-word", wordBreak:"break-word" }}>{tEx(w, lang)}</div>
                             )}
@@ -11200,7 +11175,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                         <div style={{ fontSize:13.5, color:levelColor(level), fontWeight:700, lineHeight:1.4 }}>{tC(w, lang)}</div>
                         {w.ex && (
                           <div style={{ marginTop:6, paddingTop:6, borderTop:`1px solid ${A(levelColor(level),"15")}` }}>
-                            <div dir="ltr" style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:12.5, color:"#5A6478", lineHeight:1.4, fontStyle:"italic", overflowWrap:"break-word", wordBreak:"break-word" }}>{w.ex}</div>
+                            <div dir="ltr" style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:12.5, color:"#5A6478", lineHeight:1.4, fontStyle:"italic", overflowWrap:"break-word", wordBreak:"break-word" }}>{w.ex}</div>
                             {(tEx(w, lang)) && (
                               <div style={{ fontSize:12.5, color:"var(--muted)", marginTop:2, lineHeight:1.35, overflowWrap:"break-word", wordBreak:"break-word" }}>{tEx(w, lang)}</div>
                             )}
@@ -11280,7 +11255,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                   borderRadius:"50%", background:"rgba(255,255,255,.08)", pointerEvents:"none" }} />
                 <div style={{ fontSize:44, marginBottom:10 }}>{story.emoji}</div>
                 <h2 dir="ltr" style={{ fontWeight:900, fontSize:22, margin:"0 0 6px",
-                  fontFamily:"'Satoshi',system-ui,sans-serif" }}>{story.title}</h2>
+                  fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{story.title}</h2>
                 <div style={{ fontSize:15, opacity:.88, fontWeight:700 }}>{story[lang] || story.ku}</div>
                 <div style={{ marginTop:10, fontSize:12, opacity:.7, fontWeight:600 }}>
                   {story.paragraphs.length} {tL("stories_para")} · {level}
@@ -11293,7 +11268,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 boxShadow:"0 2px 0 rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.06)",
                 overflow:"hidden" }}>
                 <div style={{ padding:"18px 18px 18px", display:"flex", flexDirection:"column", gap:8 }}>
-                  <div id="story-audio-text" dir="ltr" style={{ fontFamily:"'Satoshi',system-ui,sans-serif",
+                  <div id="story-audio-text" dir="ltr" style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif",
                     fontSize:15, fontWeight:500, color:"var(--ink)", lineHeight:1.85 }}>
                     {story.paragraphs.map((p, i) => (
                       <span key={i}>{renderStoryWithDict(p.de)}{i < story.paragraphs.length - 1 ? " " : ""}</span>
@@ -11908,7 +11883,7 @@ function Flashcards({ fixedLevel, onBack, favs = [], toggleFav, lang = "ku" } = 
                     borderRadius: 14,
                     padding: "0 8px",
                     height: 64,
-                    fontFamily: "'Vazirmatn',sans-serif",
+                    fontFamily: "'Vazirmatn Variable',sans-serif",
                     fontSize: 13,
                     fontWeight: state === "idle" ? 500 : 700,
                     color: styles.clr,
@@ -12118,8 +12093,8 @@ function FavPage({ favs = [], toggleFav, lang = "ku" }) {
 function Talk({ lang = "ku" }) {
   const [msgs, setMsgs] = useState(() => [
     { role: "assistant", text: lang === "tr"
-      ? "Merhaba! Ben Almanca öğretmeninizim. 😊 Kelimeler, cümleler, dilbilgisi veya serbest konuşma — ne isterseniz söyleyin, başlayalım!"
-      : "سڵاو! من مامۆستای ئەڵمانیتم. 😊 هەر مەبەستێک هەیت — وشە، ڕستە، گرامەر، یان ئازادانە قسەکردن — پێمبڵێ، با دەست پێبکەین!" },
+      ? "Merhaba! Ben yapay zekâ Almanca asistanınızım. 😊 Kelimeler, cümleler, dilbilgisi veya serbest konuşma — ne isterseniz söyleyin, başlayalım!"
+      : "سڵاو! من یاریدەدەری زیرەکی دەستکردی ئەڵمانیتم. 😊 هەر مەبەستێک هەیت — وشە، ڕستە، گرامەر، یان ئازادانە قسەکردن — پێمبڵێ، با دەست پێبکەین!" },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12166,8 +12141,8 @@ function Talk({ lang = "ku" }) {
         <div style={{ display:"flex", alignItems:"center", gap:20, position:"relative" }}>
           {/* Info */}
           <div style={{ flex:1 }}>
-            <div style={{ display:"inline-flex", alignItems:"center", gap:5, background:"rgba(6,182,212,.15)", border:"1px solid rgba(6,182,212,.3)", borderRadius:99, padding:"3px 12px", fontSize:12, color:"#67e8f9", fontWeight:700, marginBottom:8, letterSpacing:".06em" }}>✦ {lang === "tr" ? "Almanca Öğretmeni" : lang === "en" ? "German Teacher" : lang === "ar" ? "معلم الألمانية" : lang === "es" ? "Profesor de alemán" : lang === "uk" ? "Учитель німецької" : lang === "fa" ? "معلم آلمانی" : "مامۆستای ئەڵمانیت"}</div>
-            <div style={{ fontFamily:"'Satoshi',system-ui,sans-serif", fontSize:20, fontWeight:700, color:"#fff", lineHeight:1.3, marginBottom:6 }}>
+            <div style={{ display:"inline-flex", alignItems:"center", gap:5, background:"rgba(6,182,212,.15)", border:"1px solid rgba(6,182,212,.3)", borderRadius:99, padding:"3px 12px", fontSize:12, color:"#67e8f9", fontWeight:700, marginBottom:8, letterSpacing:".06em" }}>✦ AI · {lang === "tr" ? "Almanca Öğretmeni" : lang === "en" ? "German Teacher" : lang === "ar" ? "معلم الألمانية" : lang === "es" ? "Profesor de alemán" : lang === "uk" ? "Учитель німецької" : lang === "fa" ? "معلم آلمانی" : "مامۆستای ئەڵمانیت"}</div>
+            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:20, fontWeight:700, color:"#fff", lineHeight:1.3, marginBottom:6 }}>
               {loading
                 ? <span style={{ color:"#fbbf24" }}>{lang === "tr" ? "Notlarıma bakıyorum… " : lang === "en" ? "Checking my notes… " : lang === "ar" ? "أتحقق من ملاحظاتي… " : lang === "es" ? "Revisando mis notas… " : lang === "uk" ? "Переглядаю свої нотатки… " : lang === "fa" ? "در حال مرور یادداشت‌هایم… " : "دەفتەرەکەم دەبینم… "}<span style={{ fontSize:17 }}>📓</span></span>
                 : <span>{lang === "tr" ? "Merhaba! " : lang === "en" ? "Hello! " : lang === "ar" ? "مرحبًا! " : lang === "es" ? "¡Hola! " : lang === "uk" ? "Привіт! " : lang === "fa" ? "سلام! " : "باشە، "}<span className="gtext">{lang === "tr" ? "Ne öğrenmek istiyorsunuz?" : lang === "en" ? "What would you like to learn?" : lang === "ar" ? "ماذا تريد أن تتعلم؟" : lang === "es" ? "¿Qué te gustaría aprender?" : lang === "uk" ? "Що б ви хотіли вивчити?" : lang === "fa" ? "چه چیزی می‌خواهید یاد بگیرید؟" : "چی دەتەوێت بزانیت؟"}</span></span>}
@@ -12216,12 +12191,13 @@ function Talk({ lang = "ku" }) {
           )}
           <div ref={endRef} />
         </div>
+        <LegalNote lang={lang} k="ai" style={{ margin:"0 12px 10px", padding:"8px 12px", borderRadius:12, background:"rgba(255,255,255,.92)", color:"#1F2A1A", opacity:1 }} />
 
         <div style={{ borderTop:"1px solid rgba(148,163,184,0.2)", padding:14, display:"flex", gap:10 }}>
-          <input value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&send()}
+          <input aria-label={lang === "tr" ? "Mesajın" : "Your message"} value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&send()}
             placeholder={lang === "tr" ? "Buraya Almanca yazın… (örn: Ich heiße…)" : lang === "en" ? "Type in German here… (e.g. Ich heiße…)" : lang === "ar" ? "اكتب بالألمانية هنا… (مثال: Ich heiße…)" : lang === "es" ? `Escribe en alemán aquí… (p. ej. Ich heiße…)` : lang === "uk" ? "Пишіть німецькою тут… (напр.: Ich heiße…)" : lang === "fa" ? "اینجا به آلمانی بنویسید… (مثلاً: Ich heiße…)" : "لێرە بە ئەڵمانی بنووسە… (نموونە: Ich heiße…)"}
             style={{ flex:1, border:"1px solid rgba(148,163,184,0.3)", borderRadius:14, padding:"12px 16px", fontSize:15, outline:"none", background:"rgba(255,255,255,0.9)", color:"#1F2A1A", fontFamily:"inherit" }} />
-          <button onClick={send} disabled={loading} style={{ background:loading?C.muted:"linear-gradient(135deg,#0ea5e9,#8b5cf6)", color:"#fff", border:"none", padding:"0 22px", borderRadius:14, fontWeight:700, fontSize:18, boxShadow:loading?"none":"0 4px 14px rgba(14,165,233,0.4)" }}>↑</button>
+          <button onClick={send} disabled={loading} style={{ background:loading?C.muted:"linear-gradient(135deg,#0369a1,#6d28d9)", color:"#fff", border:"none", padding:"0 22px", borderRadius:14, fontWeight:700, fontSize:18, boxShadow:loading?"none":"0 4px 14px rgba(14,165,233,0.4)" }}>↑</button>
         </div>
       </div>
     </div>
@@ -20032,8 +20008,6 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
   // ── User profile from registration ──────────────────────────────────────
   const _obData    = (() => { try { return JSON.parse(localStorage.getItem("ob_data")||"{}"); } catch { return {}; } })();
   const userName   = _obData.name   || "X";
-  const userAge    = _obData.age    || "X";
-  const userGender = _obData.gender || null;
   const getCefrLabel = cefr => (CEFR_META[cefr]?.label||{})[lang] || (CEFR_META[cefr]?.label?.tr||cefr);
   const getCefrArc = cefr => (CEFR_META[cefr]?.arc||{})[lang] || (CEFR_META[cefr]?.arc?.tr||'');
 
@@ -20930,7 +20904,7 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
                     const isOk = checked && displayed === pw.w[li];
                     const isBad = checked && displayed && displayed !== pw.w[li];
                     return (
-                      <div key={li} onClick={() => handleBox(num, wi)} style={{
+                      <div key={li} role="button" tabIndex={0} aria-label={`${num}.`} onKeyDown={keyClick} onClick={() => handleBox(num, wi)} style={{
                         width:28, minHeight:34, border:`2px solid ${isSel?'#f59e0b':isOk?'#30A46C':isBad?'#E5484D':'#d1d5db'}`,
                         borderRadius:6, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
                         background: isHint?'#fef3c7':isSel?'#fff8ed':'#fff',
@@ -21217,7 +21191,7 @@ function LiD({ lang = "ku" }) {
       if (optIdx === correctIdx) { bg = "rgba(22,160,111,.12)"; border = "#16A06F"; color = "#16A06F"; fw = 700; }
       else if (isSel) { bg = "rgba(229,72,77,.10)"; border = "#E5484D"; color = "#E5484D"; }
     }
-    return { width: "100%", textAlign: "left", padding: "13px 18px", borderRadius: 14, border: `2px solid ${border}`, background: bg, color, fontWeight: fw, fontSize: 15, cursor: isChk ? "default" : "pointer", transition: "all .18s", marginBottom: 8, display: "block", lineHeight: 1.4, fontFamily: "'Satoshi',system-ui,sans-serif" };
+    return { width: "100%", textAlign: "left", padding: "13px 18px", borderRadius: 14, border: `2px solid ${border}`, background: bg, color, fontWeight: fw, fontSize: 15, cursor: isChk ? "default" : "pointer", transition: "all .18s", marginBottom: 8, display: "block", lineHeight: 1.4, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif" };
   }
 
   // ── MENU ─────────────────────────────────────────────────────────
@@ -21225,7 +21199,7 @@ function LiD({ lang = "ku" }) {
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
       <div style={{ textAlign: "center", marginBottom: 32 }}>
         <div style={{ fontSize: 48, marginBottom: 8 }}>🇩🇪</div>
-        <h1 style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 28, fontWeight: 900, margin: "0 0 6px", background: "linear-gradient(135deg,var(--acc-btn),#FF6B5E)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+        <h1 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 28, fontWeight: 900, margin: "0 0 6px", background: "linear-gradient(135deg,var(--acc-btn),#FF6B5E)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
           {t("title")}
         </h1>
         <p style={{ color: C.muted, margin: 0, fontSize: 14 }}>{t("sub")}</p>
@@ -21235,7 +21209,7 @@ function LiD({ lang = "ku" }) {
         <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: C.muted, letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 10 }}>
           {t("pick_state")}
         </label>
-        <select value={bundesland} onChange={e => { setBundesland(e.target.value); setStateWarn(false); }}
+        <select aria-label="Bundesland" value={bundesland} onChange={e => { setBundesland(e.target.value); setStateWarn(false); }}
           style={{ width: "100%", padding: "12px 16px", borderRadius: 12, border: `2px solid ${stateWarn ? "#E5484D" : bundesland ? "var(--acc)" : C.line}`, fontSize: 15, background: "var(--page)", color: C.ink, outline: "none", cursor: "pointer", fontFamily: "inherit" }}>
           <option value="">{t("pick_state_ph")}</option>
           {BUNDESLAENDER.map(s => <option key={s} value={s}>{s}</option>)}
@@ -21245,20 +21219,20 @@ function LiD({ lang = "ku" }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         <button onClick={startPractice}
-          style={{ background: "linear-gradient(135deg,var(--acc-btn),#7B61FF)", color: "#fff", border: "none", borderRadius: 18, padding: "22px 16px", cursor: "pointer", textAlign: "center", boxShadow: "0 8px 24px color-mix(in srgb, var(--acc) 32%, transparent)" }}>
+          style={{ background: "linear-gradient(135deg,#3F5F2A,#5A43C9)", color: "#fff", border: "none", borderRadius: 18, padding: "22px 16px", cursor: "pointer", textAlign: "center", boxShadow: "0 8px 24px color-mix(in srgb, var(--acc) 32%, transparent)" }}>
           <div style={{ fontSize: 22, marginBottom: 6 }}>🎯</div>
-          <div style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontWeight: 800, fontSize: 15, marginBottom: 4 }}>
+          <div style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 800, fontSize: 15, marginBottom: 4 }}>
             {lang === "ku" ? "تاقیکردنەوەی تاک" : lang === "ar" ? "تدريب فردي" : lang === "tr" ? "Bireysel Alıştırma" : lang === "es" ? "Modo de práctica" : lang === "uk" ? "Режим практики" : lang === "fa" ? "حالت تمرین" : "Practice Mode"}
           </div>
-          <div style={{ fontSize: 12, opacity: .8 }}>{t("practice_sub")}</div>
+          <div style={{ fontSize: 12, opacity: 1 }}>{t("practice_sub")}</div>
         </button>
         <button onClick={startTest}
-          style={{ background: "linear-gradient(135deg,#FF6B5E,#FF8C42)", color: "#fff", border: "none", borderRadius: 18, padding: "22px 16px", cursor: "pointer", textAlign: "center", boxShadow: "0 8px 24px rgba(255,107,94,.32)" }}>
+          style={{ background: "linear-gradient(135deg,#B83227,#B5501A)", color: "#fff", border: "none", borderRadius: 18, padding: "22px 16px", cursor: "pointer", textAlign: "center", boxShadow: "0 8px 24px rgba(255,107,94,.32)" }}>
           <div style={{ fontSize: 22, marginBottom: 6 }}>📋</div>
-          <div style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontWeight: 800, fontSize: 15, marginBottom: 4 }}>
+          <div style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 800, fontSize: 15, marginBottom: 4 }}>
             {lang === "ku" ? "تاقیکردنەوەی فەرمی" : lang === "ar" ? "اختبار رسمي" : lang === "tr" ? "Resmi Test" : lang === "es" ? "Prueba oficial" : lang === "uk" ? "Офіційний тест" : lang === "fa" ? "آزمون رسمی" : "Official Test"}
           </div>
-          <div style={{ fontSize: 12, opacity: .8 }}>{t("test_sub")}</div>
+          <div style={{ fontSize: 12, opacity: 1 }}>{t("test_sub")}</div>
         </button>
       </div>
 
@@ -21297,7 +21271,7 @@ function LiD({ lang = "ku" }) {
         <div style={card}>
           {isStQ && <div style={{ fontSize: 12, fontWeight: 700, color: "var(--acc-tx)", background: "color-mix(in srgb, var(--acc) 10%, transparent)", borderRadius: 8, padding: "3px 10px", display: "inline-block", marginBottom: 12 }}>{t("state_q")}: {bundesland}</div>}
           <p style={{ fontSize: 13, color: C.muted, fontWeight: 600, margin: "0 0 4px" }}>Aufgabe {q.n}</p>
-          <p style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 18, fontWeight: 700, color: C.ink, margin: trOf(q, isStQ) ? "0 0 6px" : "0 0 22px", lineHeight: 1.5 }}>{q.q}</p>
+          <p style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 18, fontWeight: 700, color: C.ink, margin: trOf(q, isStQ) ? "0 0 6px" : "0 0 22px", lineHeight: 1.5 }}>{q.q}</p>
           {trOf(q, isStQ) && <p dir="auto" style={{ fontSize: 14.5, color: C.muted, margin: "0 0 22px", lineHeight: 1.6 }}>{trOf(q, isStQ).q}</p>}
           {q.o.map((opt, i) => (
             <button key={i} disabled={pracChecked} onClick={() => !pracChecked && setPracSel(i)} style={optStyle(pracSel === i, pracChecked, i, q.a)}>
@@ -21327,8 +21301,8 @@ function LiD({ lang = "ku" }) {
     return (
       <div style={{ maxWidth: 480, margin: "40px auto", textAlign: "center" }}>
         <div style={{ fontSize: 64, marginBottom: 16 }}>{pct >= 60 ? "🎉" : "💪"}</div>
-        <h2 style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontWeight: 900, fontSize: 26, margin: "0 0 8px" }}>{t("score")}</h2>
-        <div style={{ fontSize: 56, fontWeight: 900, color: "var(--acc-tx)", fontFamily: "'Satoshi',system-ui,sans-serif", marginBottom: 8 }}>{pracCorrect}<span style={{ fontSize: 28, color: C.muted }}>/{pracQ.length}</span></div>
+        <h2 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 900, fontSize: 26, margin: "0 0 8px" }}>{t("score")}</h2>
+        <div style={{ fontSize: 56, fontWeight: 900, color: "var(--acc-tx)", fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", marginBottom: 8 }}>{pracCorrect}<span style={{ fontSize: 28, color: C.muted }}>/{pracQ.length}</span></div>
         <p style={{ color: C.muted, margin: "0 0 32px" }}>{pct}%</p>
         <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
           <button onClick={startPractice} style={{ padding: "12px 28px", borderRadius: 12, border: "none", background: "linear-gradient(135deg,var(--acc-btn),#7B61FF)", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 15 }}>{t("restart")}</button>
@@ -21360,7 +21334,7 @@ function LiD({ lang = "ku" }) {
           <button onClick={() => setView("menu")} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 14, padding: "6px 10px 6px 0" }}>← {t("back")}</button>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: timerRed ? "rgba(229,72,77,.1)" : timerYellow ? "rgba(245,165,36,.1)" : "color-mix(in srgb, var(--acc) 8%, transparent)", borderRadius: 10, padding: "5px 14px", border: `1px solid ${timerRed ? "#E5484D44" : timerYellow ? "#F5A52444" : "color-mix(in srgb, var(--acc) 27%, transparent)"}` }}>
             <span style={{ fontSize: 15 }}>⏱</span>
-            <span style={{ fontSize: 15, fontWeight: 800, fontFamily: "'Satoshi',system-ui,sans-serif", color: timerRed ? "#E5484D" : timerYellow ? "#D97706" : "var(--acc)", letterSpacing: ".04em" }}>{mm}:{ss}</span>
+            <span style={{ fontSize: 15, fontWeight: 800, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", color: timerRed ? "#E5484D" : timerYellow ? "#D97706" : "var(--acc)", letterSpacing: ".04em" }}>{mm}:{ss}</span>
           </div>
           <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>{answered}/33 {t("answered")}</span>
         </div>
@@ -21369,7 +21343,7 @@ function LiD({ lang = "ku" }) {
         {/* dot strip */}
         <div style={{ display: "flex", gap: 3, marginBottom: 20, flexWrap: "wrap" }}>
           {testQ.map((tq, i) => (
-            <div key={i} onClick={() => setTestIdx(i)}
+            <div key={i} role="button" tabIndex={0} aria-label={String(i + 1)} aria-current={i === testIdx} onKeyDown={keyClick} onClick={() => setTestIdx(i)}
               style={{ width: 14, height: 8, borderRadius: 4, cursor: "pointer", transition: "all .15s",
                 background: i === testIdx ? "var(--acc)" : testSel[i] !== undefined ? (testSel[i] === testQ[i].a ? "#16A06F55" : "#E5484D55") : C.line,
                 border: i === testIdx ? "2px solid var(--acc)" : "2px solid transparent" }} />
@@ -21379,7 +21353,7 @@ function LiD({ lang = "ku" }) {
         <div style={card}>
           {isStQ && <div style={{ fontSize: 12, fontWeight: 700, color: "#FF6B5E", background: "rgba(255,107,94,.1)", borderRadius: 8, padding: "3px 10px", display: "inline-block", marginBottom: 12 }}>{t("state_q")}: {bundesland}</div>}
           <p style={{ fontSize: 13, color: C.muted, fontWeight: 600, margin: "0 0 4px" }}>Aufgabe {q.n}</p>
-          <p style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontSize: 18, fontWeight: 700, color: C.ink, margin: trOf(q, isStQ) ? "0 0 6px" : "0 0 22px", lineHeight: 1.5 }}>{q.q}</p>
+          <p style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 18, fontWeight: 700, color: C.ink, margin: trOf(q, isStQ) ? "0 0 6px" : "0 0 22px", lineHeight: 1.5 }}>{q.q}</p>
           {trOf(q, isStQ) && <p dir="auto" style={{ fontSize: 14.5, color: C.muted, margin: "0 0 22px", lineHeight: 1.6 }}>{trOf(q, isStQ).q}</p>}
           {q.o.map((opt, i) => (
             <button key={i} onClick={() => !isChk && setTestSel(prev => ({ ...prev, [testIdx]: i }))} style={optStyle(sel === i, isChk, i, q.a)}>
@@ -21429,10 +21403,10 @@ function LiD({ lang = "ku" }) {
       <div style={{ maxWidth: 480, margin: "40px auto" }}>
         <div style={{ ...card, textAlign: "center", padding: "40px 28px" }}>
           <div style={{ fontSize: 64, marginBottom: 12 }}>{passed ? "🎉" : "😔"}</div>
-          <h2 style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontWeight: 900, fontSize: 28, margin: "0 0 8px", color: passed ? "#16A06F" : "#E5484D" }}>
+          <h2 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 900, fontSize: 28, margin: "0 0 8px", color: passed ? "#16A06F" : "#E5484D" }}>
             {passed ? t("passed") : t("failed")}
           </h2>
-          <div style={{ fontSize: 64, fontWeight: 900, fontFamily: "'Satoshi',system-ui,sans-serif", color: passed ? "#16A06F" : "#E5484D", marginBottom: 4 }}>
+          <div style={{ fontSize: 64, fontWeight: 900, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", color: passed ? "#16A06F" : "#E5484D", marginBottom: 4 }}>
             {testScore}<span style={{ fontSize: 32, color: C.muted, fontWeight: 700 }}>/33</span>
           </div>
           <p style={{ color: C.muted, margin: "0 0 16px", fontSize: 15 }}>{pct}% — {t("pass_rule")}</p>
@@ -21456,7 +21430,7 @@ function LiD({ lang = "ku" }) {
           </div>
         </div>
 
-        <h3 style={{ fontFamily: "'Satoshi',system-ui,sans-serif", fontWeight: 800, fontSize: 16, margin: "24px 0 12px", color: C.ink }}>Übersicht</h3>
+        <h3 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 800, fontSize: 16, margin: "24px 0 12px", color: C.ink }}>Übersicht</h3>
         {testQ.map((q, i) => {
           const ua  = testSel[i] ?? -1;
           const ok  = ua === q.a;
@@ -21467,7 +21441,7 @@ function LiD({ lang = "ku" }) {
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span style={{ fontSize: 18, flexShrink: 0 }}>{ok ? "✅" : "❌"}</span>
                 <div style={{ flex: 1 }}>
-                  <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700, fontFamily: "'Satoshi',system-ui,sans-serif", color: C.ink, lineHeight: 1.4 }}>{q.q}</p>
+                  <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", color: C.ink, lineHeight: 1.4 }}>{q.q}</p>
                   {trO && <p dir="auto" style={{ margin: "0 0 6px", fontSize: 12.5, color: C.muted, lineHeight: 1.5 }}>{trO.q}</p>}
                   {!ok && ua >= 0 && <p style={{ margin: "0 0 2px", fontSize: 13, color: "#C93A3F" }}>✗ {q.o[ua]}{trO && <span dir="auto" style={{ display: "block", opacity: .75, fontSize: 12 }}>{trO.o[ua]}</span>}</p>}
                   <p style={{ margin: 0, fontSize: 13, color: "#0F7A55" }}>✓ {q.o[q.a]}{trO && <span dir="auto" style={{ display: "block", opacity: .75, fontSize: 12 }}>{trO.o[q.a]}</span>}</p>

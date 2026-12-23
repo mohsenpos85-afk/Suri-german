@@ -448,7 +448,7 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
 .s-fav-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .s-fav-card.pressing { transform: scale(.985); transition: transform .12s; }
 /* overlays drawn on <body> do not inherit the app font */
-.s-fd-box, .s-wotd-box, .s-radio-full, .s-rt-box { font-family: 'Vazirmatn', sans-serif; }
+.s-fd-box, .s-wotd-box, .s-radio-full, .s-rt-box { font-family: 'Vazirmatn Variable', sans-serif; }
 
 /* ── Topic boxes: horizontal neon strip + content stage (Seviyeler: Grammatik / Wörter / Übung) ── */
 .s-tb-wrap{--rail:var(--acc);margin:0 0 18px;position:relative}
@@ -1106,3 +1106,28 @@ html[data-glass] .s-trio .s-rt .s-rt-play { width: 31px; height: 31px; }
 .s-trio .s-half.s-wotd-card { container-type: inline-size; }
 .s-trio .s-half.s-wotd-card .s-wotd-word { font-size: clamp(14px, calc(100cqw / (var(--n, 6) * .57)), 32px); }
 .s-trio .s-half.s-wotd-card .s-wotd-word > span:last-child { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+
+/* ───────── Legal links, consent box, notes ───────── */
+.s-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 12px; }
+.s-legal a { color: inherit; opacity: .82; font-size: 12.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
+.s-legal a:hover { opacity: 1; }
+.s-legal.gs-legal { margin-top: 6px; gap: 0 11px; } .s-legal.gs-legal a { font-size: 11.5px; padding: 6px 0; }
+.s-legal-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; opacity: .85; }
+.s-legal-revoke { display: block; margin: 6px auto 0; min-height: 40px; border: none; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.s-consent { display: flex; align-items: flex-start; gap: 11px; margin: 0 0 14px; text-align: start; }
+.s-consent label { font-size: 13.5px; line-height: 1.55; color: #3F3F46; cursor: pointer; } .s-consent a { color: #3f5f12; font-weight: 700; }
+.s-consent-box { position: relative; flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
+.s-consent-box input { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 24px; height: 24px; margin: 0; border: 2px solid #6b7362; border-radius: 7px; background: #fff; cursor: pointer; }
+.s-consent-box input::before { content: ""; position: absolute; inset: -11px; }
+.s-consent-box input:checked { background: #3f5f12; border-color: #3f5f12; }
+.s-consent-box svg { position: relative; color: #fff; pointer-events: none; opacity: 0; } .s-consent-box input:checked + svg { opacity: 1; }
+
+/* ───────── Readable contrast (WCAG AA) ───────── */
+.s-dt-s, .s-stat-tile .s-dt-s { opacity: 1; }
+html[data-glass="night"] .s-stats .s-stat-tile { color: #10202b !important; text-shadow: none; }
+html[data-glass="night"] .s-stats .s-stat-tile * { color: #10202b !important; text-shadow: none; }
+.s-stats .s-stat-tile .s-dt-s { color: #10202b; font-weight: 700; }
+html[data-glass="night"] .s-dt.s-wotd-card .s-wotd-lv { background: rgba(20,32,16,.55) !important; }
+.s-trio .s-half.s-wotd-card .s-wotd-label { opacity: 1; }
+.lesson-continue-btn { text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.s-pc.pro .s-pc-btn:not(:disabled) { background: var(--acc, #BDEB1F); }

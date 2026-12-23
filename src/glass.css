@@ -335,3 +335,9 @@ html[data-glass="day"] .gs-drawer .gs-sw[data-on="0"], html[data-glass="day"] .g
   html[data-glass="day"] .gs-reveal { color: #1F2A1A; border-color: rgba(31,42,26,.16); background: linear-gradient(165deg, color-mix(in srgb, var(--nav) 80%, #fff 20%), var(--nav)); }
 }
 @media (prefers-reduced-motion: reduce) { .gs-desk, .s-app > main, .gs-reveal { transition: none !important; } }
+
+/* Readable contrast (WCAG AA) for the small grey texts in menu and tab bar */
+.gs-brand small { opacity: .9; } .gs-sec { color: rgba(255,255,255,.72); } .gs-search kbd { color: #fff; }
+html[data-glass="day"] .gs-drawer .gs-brand small, html[data-glass="day"] .gs-desk .gs-brand small, html[data-glass="day"] .gs-drawer .gs-sec, html[data-glass="day"] .gs-desk .gs-sec { color: rgba(31,42,26,.82); opacity: 1; }
+html[data-glass="day"] .gs-drawer .gs-search kbd, html[data-glass="day"] .gs-desk .gs-search kbd { color: #1F2A1A; background: rgba(31,42,26,.12); }
+.gs-bitem:not([aria-current="page"]) { color: rgba(255,255,255,.74); } html[data-glass="day"] .gs-bitem:not([aria-current="page"]) { color: rgba(31,42,26,.74); }

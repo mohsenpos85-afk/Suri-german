@@ -1,5 +1,6 @@
 // Radio & Hören: home card, internal screen, persistent mini player and full player.
 // All strings are German on purpose (the feature is about listening to German).
+import { LegalNote } from "../legal.jsx";
 import { stationText, langDir, tipsText, ui, errText } from "./i18n.js";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -239,6 +240,7 @@ export function HomeRadioTile({ onOpen, lang }) {
                   </button>
                 ))}
               </div>
+              <LegalNote lang={lang} k="radio" />
             </div>
           </div>
         </div>, document.body)}

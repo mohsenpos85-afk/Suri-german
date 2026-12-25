@@ -1,0 +1,1220 @@
+[
+  {
+    "story": "ANKUNFT_STORY",
+    "scene": 2,
+    "line": 2,
+    "type": "i",
+    "source": "Ich bin in Berlin. Ich muss Stefan finden. Ich muss den Bahnhof finden."
+  },
+  {
+    "story": "ANKUNFT_STORY",
+    "scene": 4,
+    "line": 2,
+    "type": "i",
+    "source": "Karl-Marx-Straße 45... Wo ist Nummer 45?"
+  },
+  {
+    "story": "BOLUM2_STORY",
+    "scene": 1,
+    "line": 9,
+    "type": "n",
+    "source": "Suri: \"Das Essen ist anders als bei uns. Aber es schmeckt gut! Was ist das?\" (Zeytinleri gösteriyor.)"
+  },
+  {
+    "story": "BOLUM2_STORY",
+    "scene": 4,
+    "line": 11,
+    "type": "n",
+    "source": "Suri: \"Ich schreibe die Nationalität meines Heimatlandes.\" (Yazıyor.)"
+  },
+  {
+    "story": "BOLUM2_STORY",
+    "scene": 6,
+    "line": 16,
+    "type": "n",
+    "source": "Frau Müller diğer öğrencilere soruyor. Herkes cevap veriyor. Sınıf neşeli. Suri gülümsüyor."
+  },
+  {
+    "story": "BOLUM2_STORY",
+    "scene": 9,
+    "line": 5,
+    "type": "n",
+    "source": "Suri: \"Was ist das?\" (Bir ürünü gösteriyor.)"
+  },
+  {
+    "story": "BOLUM2_STORY",
+    "scene": 10,
+    "line": 3,
+    "type": "n",
+    "source": "Suri: \"15 Euro 50? Hier, bitte.\" (Parayı uzatıyor.)"
+  },
+  {
+    "story": "BOLUM2_STORY",
+    "scene": 12,
+    "type": "place",
+    "source": "Stefan'in dairesi, gece. Sokak lambaları parlıyor."
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 2,
+    "line": 2,
+    "type": "i",
+    "source": "Brot, Milch, Käse, Eier, Äpfel... und Quark! Ich mag Quark. Das ist neu für mich. Bei uns gibt es das nicht."
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 3,
+    "line": 2,
+    "type": "i",
+    "source": "Wo ist das Brot?"
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 3,
+    "line": 9,
+    "type": "i",
+    "source": "Wow! So viele Brote! Bei uns gibt es auch Brot, aber nicht so viele Sorten. Welches soll ich nehmen?"
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 3,
+    "line": 12,
+    "type": "n",
+    "source": "Sonra sütü arıyor. Soğuk reyonunu buluyor. Süt, yoğurt, Quark."
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 3,
+    "line": 15,
+    "type": "i",
+    "source": "So viele Käsesorten! Bei uns gibt es auch Käse, aber hier ist das anders. Welchen soll ich nehmen?"
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 4,
+    "line": 2,
+    "type": "i",
+    "source": "Eier... Größe M oder L? Ich nehme Größe M."
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 4,
+    "line": 4,
+    "type": "i",
+    "source": "Äpfel... Welche Sorte? Rot oder grün?"
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 4,
+    "line": 10,
+    "type": "i",
+    "source": "Brot, Milch, Käse, Eier, Äpfel, Quark... Alles da! Ich kann zur Kasse gehen."
+  },
+  {
+    "story": "BOLUM3_STORY",
+    "scene": 5,
+    "line": 9,
+    "type": "n",
+    "source": "Suri: \"18 Euro 30? Hier, bitte.\" (20 Euro uzatıyor.)"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 4,
+    "line": 1,
+    "type": "n",
+    "source": "Suri ve Stefan Bahnsteig'de bekliyor. Büyük bir tabela var: \"S-Bahn Linie 45 Richtung Alexanderplatz\"."
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 4,
+    "line": 7,
+    "type": "n",
+    "source": "Stefan: \"Komm, wir steigen ein.\"*"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 5,
+    "line": 7,
+    "type": "n",
+    "source": "Stefan: \"Du wirst es verstehen. Mit der Zeit.\"*"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 5,
+    "line": 13,
+    "type": "n",
+    "source": "Stefan: \"Das ist unser Halt. Wir steigen aus.\"*"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 6,
+    "line": 9,
+    "type": "n",
+    "source": "Suri: \"Was ist das?\" (Dünya saatini gösteriyor.)"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 8,
+    "line": 6,
+    "type": "n",
+    "source": "Garson: \"Und für Sie?\" (Stefan'e bakıyor.)"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 8,
+    "line": 16,
+    "type": "n",
+    "source": "Suri: \"Hier, bitte.\"* (Parayı uzatıyor.)"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 8,
+    "line": 18,
+    "type": "n",
+    "source": "Suri: \"Ja, stimmt so.\"*"
+  },
+  {
+    "story": "BOLUM4_STORY",
+    "scene": 11,
+    "line": 9,
+    "type": "n",
+    "source": "Stefan: \"Das ist die richtige Einstellung!\"*"
+  },
+  {
+    "story": "BOLUM7_STORY",
+    "scene": 7,
+    "line": 2,
+    "type": "n",
+    "source": "Chef Klaus: \"Suri, gute Arbeit heute. Hier ist dein Lohn.\" (40 Euro uzatıyor.)"
+  },
+  {
+    "story": "BOLUM8_STORY",
+    "scene": 2,
+    "line": 2,
+    "type": "i",
+    "source": "Die Sprachschule ist nicht weit. Ich gehe geradeaus, dann links. Dann sehe ich das rote Gebäude."
+  },
+  {
+    "story": "BOLUM8_STORY",
+    "scene": 4,
+    "line": 4,
+    "type": "n",
+    "source": "Suri dikkatle dinliyor. Tekrar ediyor."
+  },
+  {
+    "story": "BOLUM8_STORY",
+    "scene": 5,
+    "line": 6,
+    "type": "n",
+    "source": "Frau Müller: \"Und jetzt?\" (Başka bir saat gösteriyor.)"
+  },
+  {
+    "story": "BOLUM9_STORY",
+    "scene": 9,
+    "type": "place",
+    "source": "Park, Wiese."
+  },
+  {
+    "story": "BOLUM9_STORY",
+    "scene": 14,
+    "line": 2,
+    "type": "n",
+    "source": "Suri (iç ses, Türkçe): \"Bugün harika bir gündü. Tiergarten'ı gördüm. Ördekler, kuğular, ağaçlar, çiçekler. Müzik dinledim, yeni insanlarla tanıştım. Lisa çok iyi bir arkadaş. Bei uns böyle bir gün yaşamamıştım. Burada her gün yeni bir şey."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 2,
+    "line": 2,
+    "type": "i",
+    "source": "Ich heiße Suri. Ich komme aus meinem Heimatland. Ich wohne in Neukölln. Ich bin Ingenieur. Ich möchte Deutsch lernen..."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Sınıf. Frau Müller kağıtları kontrol ediyor."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 10,
+    "type": "place",
+    "source": "Restoran."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 10,
+    "line": 1,
+    "type": "n",
+    "source": "Garson yemekleri getiriyor."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 10,
+    "line": 3,
+    "type": "n",
+    "source": "Suri Bratwurst'u deniyor. Gözleri parlıyor."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 10,
+    "line": 8,
+    "type": "n",
+    "source": "Birlikte yiyorlar. Suri mutlu."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 11,
+    "type": "place",
+    "source": "Restoran."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 12,
+    "type": "place",
+    "source": "WG, Wohnzimmer. Gece."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 12,
+    "line": 1,
+    "type": "n",
+    "source": "Suri ve Lisa eve geliyor."
+  },
+  {
+    "story": "BOLUM10_STORY",
+    "scene": 13,
+    "line": 2,
+    "type": "i",
+    "source": "A1 bitti. 10 hafta, 10 bölüm, 10 adım. Başlangıçta hiçbir şey bilmiyordum. Şimdi konuşabiliyorum, anlayabiliyorum, yazabiliyorum. Bei uns her şey farklıydı. Ama burada yeni bir hayat kuruyorum. Yarın A2 başlıyor. Yeni kelimeler, yeni zorluklar. Ama korkmuyorum. Bu sadece bir başlangıç."
+  },
+  {
+    "story": "BOLUM25_STORY",
+    "scene": 2,
+    "line": 1,
+    "type": "i",
+    "source": "Sehr geehrter Herr Schmidt... ich habe den Auftrag gelesen. Meine Idee ist, das Projekt in drei Phasen zu teilen..."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri sitzt an seinem Schreibtisch, als Herr Schmidt hereinkommt."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Bibliothek. Suri sitzt zwischen Büchern und Papieren. Thomas kommt mit zwei Kaffee."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Büro, abends. Suri steht vor einem leeren Raum und übt. Thomas sitzt in der ersten Reihe."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Frankfurt, Konferenzzentrum. Großer Saal, viele Menschen. Suri steht hinter dem Pult."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 4,
+    "line": 2,
+    "type": "n",
+    "source": "Suri tritt ans Mikrofon. Er atmet tief durch."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 4,
+    "line": 4,
+    "type": "n",
+    "source": "Suri spricht. Er zeigt Bilder, Diagramme. Er erklärt komplexe Zusammenhänge einfach."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 4,
+    "line": 6,
+    "type": "n",
+    "source": "Das Publikum applaudiert."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Konferenzzentrum. Nach der Rede. Die Zuhörer stellen Fragen."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 5,
+    "line": 7,
+    "type": "n",
+    "source": "Das Publikum applaudiert erneut."
+  },
+  {
+    "story": "BOLUM41_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Frankfurt, Bahnhof. Suri und Thomas warten auf den Zug nach Berlin."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt eine E-Mail von einer Umweltorganisation."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro, abends. Suri und Thomas sitzen vor dem Computer."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Konferenzsaal. Zwei Rednerpulte. Das Publikum sitzt im Saal."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 3,
+    "line": 2,
+    "type": "n",
+    "source": "Suri steht am Pult. Er ist ruhig, aber konzentriert."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Konferenzsaal. Die Debatte geht weiter."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Konferenzsaal. Das Publikum applaudiert."
+  },
+  {
+    "story": "BOLUM42_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Zug nach Berlin. Suri und Thomas fahren zurück."
+  },
+  {
+    "story": "BOLUM43_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri sitzt mit seinem Team."
+  },
+  {
+    "story": "BOLUM43_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Konferenzraum. Suri und der Partner sitzen sich gegenüber."
+  },
+  {
+    "story": "BOLUM43_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Konferenzraum."
+  },
+  {
+    "story": "BOLUM43_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Konferenzraum."
+  },
+  {
+    "story": "BOLUM43_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro. Suri erzählt Thomas die Ergebnisse."
+  },
+  {
+    "story": "BOLUM43_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM44_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Café. Suri, Anna und Thomas sitzen zusammen."
+  },
+  {
+    "story": "BOLUM44_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Café."
+  },
+  {
+    "story": "BOLUM44_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Café."
+  },
+  {
+    "story": "BOLUM44_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Café."
+  },
+  {
+    "story": "BOLUM44_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Café."
+  },
+  {
+    "story": "BOLUM44_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Café."
+  },
+  {
+    "story": "BOLUM45_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri und Herr Schmidt diskutieren."
+  },
+  {
+    "story": "BOLUM45_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri recherchiert online."
+  },
+  {
+    "story": "BOLUM45_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Büro. Suri arbeitet an seinem Konzept."
+  },
+  {
+    "story": "BOLUM45_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Konferenzraum. Suri präsentiert sein Konzept vor dem Team."
+  },
+  {
+    "story": "BOLUM45_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Konferenzraum."
+  },
+  {
+    "story": "BOLUM45_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt einen Brief vom Ausländeramt."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri und Thomas gehen die Unterlagen durch."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Ausländeramt. Wartezimmer voller Menschen. Suri und Thomas warten."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Amt, Büro. Ein Beamter sitzt hinter dem Schreibtisch."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 4,
+    "line": 4,
+    "type": "n",
+    "source": "Suri gibt ihm die Dokumente."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Amt, Büro."
+  },
+  {
+    "story": "BOLUM46_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Straße. Suri und Thomas gehen."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt eine E-Mail von einer Universität."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri plant das Seminar."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Universität, Seminarraum. 20 Teilnehmer sitzen im Kreis."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 3,
+    "line": 4,
+    "type": "n",
+    "source": "Suri erklärt die Konzepte. Er zeigt Diagramme und Beispiele."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Seminarraum."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Universität, Seminarraum."
+  },
+  {
+    "story": "BOLUM47_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro. Suri und Thomas."
+  },
+  {
+    "story": "BOLUM48_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Baustelle. Suri ist mit seinem Team vor Ort."
+  },
+  {
+    "story": "BOLUM48_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Baustelle. Suri untersucht den Boden."
+  },
+  {
+    "story": "BOLUM48_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Büro. Suri und das Team diskutieren."
+  },
+  {
+    "story": "BOLUM48_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM48_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Baustelle. Die Spezialfundamente werden geliefert."
+  },
+  {
+    "story": "BOLUM48_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt einen Anruf."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri und Thomas."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Büro. Ein Journalist sitzt Suri gegenüber. Ein Fotograf macht Fotos."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 5,
+    "line": 5,
+    "type": "n",
+    "source": "Der Journalist geht. Thomas kommt."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro, eine Woche später. Suri liest den Artikel."
+  },
+  {
+    "story": "BOLUM49_STORY",
+    "scene": 6,
+    "line": 3,
+    "type": "n",
+    "source": "Thomas liest den Artikel."
+  },
+  {
+    "story": "BOLUM50_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt eine Anfrage von der Stadt."
+  },
+  {
+    "story": "BOLUM50_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Ein junger Mann steht unsicher im Flur. Suri geht zu ihm."
+  },
+  {
+    "story": "BOLUM50_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Büro. Suri und Youssef sitzen zusammen."
+  },
+  {
+    "story": "BOLUM50_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM50_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro. Suri und Youssef arbeiten zusammen."
+  },
+  {
+    "story": "BOLUM50_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro, nach einer Woche."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri sitzt mit Thomas und Anna zusammen. Es ist später Nachmittag."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro, eine Woche später. Suri sitzt vor dem Computer mit vielen Papieren auf dem Tisch."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Bank. Suri sitzt bei einem Berater."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Notar, drei Wochen später. Suri, Thomas und Anna sind dabei."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 4,
+    "line": 4,
+    "type": "n",
+    "source": "Notar liest vor."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 4,
+    "line": 7,
+    "type": "n",
+    "source": "Suri unterschreibt."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro, eine Woche später. Thomas und Anna sind auch da."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 5,
+    "line": 8,
+    "type": "n",
+    "source": "Suri legt auf."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro, abends. Suri sitzt allein am Schreibtisch. Er schaut aus dem Fenster."
+  },
+  {
+    "story": "BOLUM51_STORY",
+    "scene": 6,
+    "line": 1,
+    "type": "i",
+    "source": "Kendi şirketim. Almanya'da kendi şirketim. Başlangıçta hiçbir şey bilmiyordum. Şimdi işverenim. Bu inanılmaz. Ama bu sadece başlangıç."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt eine E-Mail."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri arbeitet an seinem Vortrag."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Konferenzzentrum Brüssel. Großer Saal, viele Teilnehmer aus verschiedenen Ländern."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 3,
+    "line": 2,
+    "type": "n",
+    "source": "Suri geht zum Pult. Er atmet tief durch."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 3,
+    "line": 4,
+    "type": "n",
+    "source": "Suri spricht auf Englisch. Er zeigt Diagramme, Fotos von seinen Projekten."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 3,
+    "line": 6,
+    "type": "n",
+    "source": "Das Publikum applaudiert."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Konferenzzentrum. Nach dem Vortrag. Viele Teilnehmer kommen zu Suri."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Konferenzzentrum, Empfang. Suri spricht mit vielen Leuten."
+  },
+  {
+    "story": "BOLUM52_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Zug nach Berlin. Suri und Thomas fahren zurück."
+  },
+  {
+    "story": "BOLUM53_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt einen Brief."
+  },
+  {
+    "story": "BOLUM53_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Anwaltskanzlei. Suri sitzt bei Frau Dr. Müller."
+  },
+  {
+    "story": "BOLUM53_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Anwaltskanzlei. Suri bringt Unterlagen."
+  },
+  {
+    "story": "BOLUM53_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Gerichtssaal. Suri, sein Anwalt und der Kläger sitzen sich gegenüber."
+  },
+  {
+    "story": "BOLUM53_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro. Suri und Thomas."
+  },
+  {
+    "story": "BOLUM53_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Krankenhaus. Suri sitzt im Wartezimmer."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 1,
+    "line": 1,
+    "type": "n",
+    "source": "Suri sitzt im Wartezimmer. Er ist besorgt."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 1,
+    "line": 3,
+    "type": "n",
+    "source": "Suri geht in das Behandlungszimmer."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Krankenhaus, Behandlungszimmer."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Krankenhaus. Suri sucht eine Zweitmeinung."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Krankenhaus. Suri bekommt die erste Behandlung."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro. Suri fühlt sich besser."
+  },
+  {
+    "story": "BOLUM54_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt eine E-Mail von einer Universität."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri arbeitet an seiner Präsentation."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Technische Universität Berlin, Hörsaal. Viele Studenten und Professoren."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 3,
+    "line": 2,
+    "type": "n",
+    "source": "Suri steht am Pult."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Hörsaal."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "TU Berlin, Flur."
+  },
+  {
+    "story": "BOLUM55_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt einen Anruf."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "ARD-Studio, Fernsehstudio. Scheinwerfer, Kameras, Publikum."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 3,
+    "line": 2,
+    "type": "n",
+    "source": "Suri sitzt im Studio. Er ist sichtlich nervös, aber er lächelt."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Fernsehstudio."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "ARD-Studio."
+  },
+  {
+    "story": "BOLUM56_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt einen Notruf."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 1,
+    "line": 4,
+    "type": "n",
+    "source": "Suri legt auf."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Baustelle. Chaos. Menschen rennen. Polizei und Krankenwagen sind da."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Baustelle. Suri untersucht die Unfallstelle."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Pressekonferenz."
+  },
+  {
+    "story": "BOLUM57_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bereitet sich auf eine internationale Verhandlung vor."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Konferenzraum. Suri und der Partner sitzen sich gegenüber."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Konferenzraum."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Konferenzraum."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 4,
+    "line": 3,
+    "type": "n",
+    "source": "Suri unterschreibt."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM58_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt eine Einladung zur Eröffnung einer großen Veranstaltung."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Büro. Suri schreibt an seiner Rede."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Großer Saal. Viele Menschen. Scheinwerfer, Kameras."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 3,
+    "line": 2,
+    "type": "n",
+    "source": "Suri tritt ans Pult. Er ist ruhig."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Großer Saal."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 4,
+    "line": 2,
+    "type": "n",
+    "source": "Das Publikum applaudiert."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 4,
+    "line": 4,
+    "type": "n",
+    "source": "Starker Applaus."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Großer Saal."
+  },
+  {
+    "story": "BOLUM59_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 1,
+    "type": "place",
+    "source": "Büro. Suri bekommt einen Brief vom Ausländeramt."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 2,
+    "type": "place",
+    "source": "Rathaus. Feierliche Zeremonie. Viele Menschen."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 2,
+    "line": 2,
+    "type": "n",
+    "source": "Suri sitzt in der ersten Reihe."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 2,
+    "line": 4,
+    "type": "n",
+    "source": "Suri geht nach vorne."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 3,
+    "type": "place",
+    "source": "Rathaus."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 3,
+    "line": 3,
+    "type": "n",
+    "source": "Das Publikum applaudiert."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 4,
+    "type": "place",
+    "source": "Büro. Suri feiert mit Freunden."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 5,
+    "type": "place",
+    "source": "Büro."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 6,
+    "type": "place",
+    "source": "Flughafen. Suri, Thomas, Anna und Lisa sind da."
+  },
+  {
+    "story": "BOLUM60_STORY",
+    "scene": 6,
+    "line": 11,
+    "type": "n",
+    "source": "Suri geht zum Gate. Er dreht sich um und winkt."
+  }
+]

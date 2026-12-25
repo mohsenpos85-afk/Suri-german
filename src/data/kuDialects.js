@@ -1,6 +1,6 @@
 // Kurdish dialect support. The app's base Kurdish content ("ku") is Sorani.
-// Badini and Kurmanji currently override the interface strings only; lessons,
-// stories and exercises fall back to Sorani until they are translated.
+// Badini has a dedicated Arabic-alphabet academy. General lessons use the
+// shared Kurdish dataset where no dialect-specific translation exists.
 export const KU_DIALECTS = [
   { v: "sorani",   label: "Sorani",   native: "سۆرانی", dir: "rtl" },
   { v: "badini",   label: "Badini",   native: "بادینی", dir: "rtl" },
@@ -105,6 +105,7 @@ export const KU_DIALECT_UI = {
   "nav_menu": "پۆل",
   "nav_profile": "پرۆفایل",
   "nav_levels": "ئاست",
+  "nav_badini": "ئەلفبێیا بادینی",
   "app_subtitle": "بادینی · DE · A1–C2",
   "home_title": "زمانێ ئەلمانی",
   "home_back": "ماڵ",

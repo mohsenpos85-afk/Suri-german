@@ -33,3 +33,7 @@ UsersNutzer*.json
 add-turkish*.cjs
 fix-lessons-syntax.cjs
 lessons.js.orig.bak
+
+# Android signing keys must never be committed
+*.jks
+*.keystore

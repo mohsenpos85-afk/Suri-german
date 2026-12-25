@@ -1,9 +1,10 @@
 import { LegalLinks } from "./legal.jsx";
+import { makeT } from "./v2/text.js";
 import { ST } from "./lib/statsText.js";
 import { isLevelOpen } from "./lib/plan.js";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
-  Home as HomeIcon, Library, Heart, Globe, Gamepad2, MessageCircle, User, SlidersHorizontal,
+  Home as HomeIcon, Landmark, NotebookPen, Library, Heart, Globe, Gamepad2, MessageCircle, User, SlidersHorizontal,
   ScanText, BarChart3, Lock, LogOut, Search, ChevronLeft, ChevronRight, ChevronDown, Moon, Sun, Flame, Layers, X,
 } from "lucide-react";
 import "./glass.css";
@@ -69,15 +70,18 @@ export default function GlassSidebar({
 
   const done = () => { if (drawer && onClose) onClose(); };
   const go = (k) => { goToTab(k); setOpenLesson(null); done(); };
+  const v = makeT(lang);
   const main = [
     { k: "home", label: t("nav_home"), Icon: HomeIcon },
     { k: "levels", label: t("nav_levels"), Icon: Library, sub: true },
+    { k: "talk", label: v("nSpeak"), Icon: MessageCircle },
+    { k: "life", label: v("lifeT"), Icon: Landmark },
     { k: "favs", label: t("nav_favs"), Icon: Heart, badge: favsCount || null },
     { k: "spiel", label: t("nav_spiel"), Icon: Gamepad2 },
   ];
   const more = [
     { k: "stats", label: ST[lang] ? ST[lang].nav : ST.en.nav, Icon: BarChart3 },
-    { k: "talk", label: t("nav_talk"), Icon: MessageCircle },
+    { k: "mistakes", label: v("mistakes"), Icon: NotebookPen },
     { k: "compare", label: t("nav_compare"), Icon: SlidersHorizontal },
     { k: "lid", label: t("nav_lid"), Icon: Globe },
     { k: "docs", label: g.docs, Icon: ScanText },
@@ -85,7 +89,7 @@ export default function GlassSidebar({
   ];
   const needle = q.trim().toLowerCase();
   const match = (it) => !needle || it.label.toLowerCase().includes(needle);
-  const fMain = drawer ? [] : main.filter(match), fMore = more.filter(match); // phone drawer: the main items already live in the bottom bar
+  const fMain = (drawer ? main.filter((x) => x.k === "favs" || x.k === "spiel") : main).filter(match), fMore = more.filter(match); // phone drawer: the main items already live in the bottom bar
   const isActive = (k) => tab === k || (k === "levels" && tab === "lessons");
 
   const renderItem = (it) => (

@@ -1,5 +1,6 @@
 // Long-press popup for a favourite word: example sentences, where/how it is used, prepositions.
 // Shows the word's own data immediately, then fills in richer content (cached) from the Claude proxy.
+import { AI_MODEL } from "./lib/claude.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Volume2, Loader2, RefreshCw, MessageSquareText, Link2, ListChecks } from "lucide-react";
@@ -53,7 +54,7 @@ Return exactly this JSON:
  "usage":"2–3 short sentences: in which situations it is used, formal/informal register, and how to use it (for a verb: Perfekt auxiliary and whether it is separable/irregular; for a noun: plural and typical combinations; for an adjective: typical use)",
  "preps":[{"phrase":"e.g. warten auf + Akk.","de":"German example sentence","tr":"translation"}]}
 Rules: exactly 3 examples with different forms/contexts. "preps" lists the prepositions this word/verb is used with (with case); use [] if there are none. Do not invent prepositions.`;
-  const data = await callClaude({ model: "claude-sonnet-4-20250514", max_tokens: 900, system, messages: [{ role: "user", content: prompt }] });
+  const data = await callClaude({ model: AI_MODEL, max_tokens: 900, system, messages: [{ role: "user", content: prompt }] });
   const txt = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
   const a = txt.indexOf("{"), b = txt.lastIndexOf("}");
   const obj = JSON.parse(txt.slice(a, b + 1));

@@ -1,7 +1,7 @@
 {
-  "name": "cusersnutzerferbun-app",
+  "name": "suri-2",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0-dev.1",
   "type": "module",
   "scripts": {
     "legal": "node scripts/build-legal.mjs",
@@ -12,7 +12,12 @@
     "check:i18n": "node scripts/check-i18n.cjs",
     "check:es": "node scripts/check-es.cjs --list",
     "preview": "vite preview",
-    "watch": "vite build --watch"
+    "watch": "vite build --watch",
+    "test": "vitest run",
+    "native:sync": "npm run build && cap sync",
+    "native:android": "npm run build && cap sync android",
+    "native:ios": "npm run build && cap sync ios",
+    "serve": "node scripts/serve.cjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
@@ -20,7 +25,14 @@
     "@supabase/supabase-js": "^2.108.1",
     "lucide-react": "^1.17.0",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "@capacitor/android": "^8.5.1",
+    "@capacitor/app": "^8.1.1",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/camera": "^8.2.3",
+    "@capacitor/core": "^8.5.1",
+    "@capacitor/ios": "^8.5.1",
+    "@capacitor/status-bar": "^8.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -32,6 +44,11 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "@capacitor/cli": "^8.5.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^30.0.1",
+    "vitest": "^5.0.0"
   }
 }

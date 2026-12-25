@@ -34,6 +34,7 @@ export default defineConfig({
           if (id.includes('src/data/flashcards')) return 'data-flashcards';
           if (id.includes('src/data/lidData')) return 'data-lid';
           if (id.includes('src/data/ubung')) return 'data-ubung';
+          if (id.includes('src/data/journey')) return 'data-journey';
           // Vendor libraries
           if (id.includes('node_modules')) {
             if (id.includes('react')) return 'vendor-react';
@@ -44,6 +45,7 @@ export default defineConfig({
       },
     },
   },
+  test: { environment: 'jsdom', setupFiles: './src/test/setup.js' },
   server: {
     port: process.env.PORT ? Number(process.env.PORT) : 5173,
     strictPort: false,

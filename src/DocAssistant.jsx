@@ -1,3 +1,8 @@
+import { AI_MODEL } from "./lib/claude.js";
+import Redact from "./v2/Redact.jsx";
+import { track } from "./v2/store.js";
+import { makeT } from "./v2/text.js";
+import { backendReady } from "./lib/supabase.js";
 import { A } from './theme';
 import React, { useState, useRef, useEffect } from "react";
 import {
@@ -351,7 +356,14 @@ export default function DocAssistant({ lang = "en", onBack, callClaude, privacyU
     setStage("home");
   }
 
-  async function analyze(file) {
+  // photos first go through the "cover personal details" step; PDFs cannot be edited here and go straight on
+  const [toRedact, setToRedact] = useState(null);
+  function analyze(file) {
+    if (!file) return;
+    if (/^image\/(jpeg|png|webp)$/.test(file.type || "")) setToRedact(file); else analyzeNow(file);
+  }
+  const redactLayer = toRedact ? <Redact file={toRedact} lang={lang} onCancel={() => setToRedact(null)} onDone={(f) => { setToRedact(null); analyzeNow(f); }} /> : null;
+  async function analyzeNow(file) {
     if (!file) return;
     setError(null); setResult(null); setChat([]); setDocText("");
     const pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
@@ -392,7 +404,7 @@ Respond with ONLY valid minified JSON (no markdown, no commentary) using exactly
 If the image is not a readable document, still return the schema with confidence 0 and a helpful summary asking for a clearer photo.`;
 
       const data = await callClaude({
-        model: "claude-sonnet-4-20250514",
+        model: AI_MODEL,
         max_tokens: 4000,
         messages: [{ role: "user", content: [docBlock, { type: "text", text: prompt }] }],
       });
@@ -402,10 +414,10 @@ If the image is not a readable document, still return the schema with confidence
       setResult(parsed);
       setDocText(parsed.originalText || "");
       saveRecent({ ts: Date.now(), documentType: parsed.documentType || "", detectedLanguage: parsed.detectedLanguage || "", summary: parsed.summary || "", result: parsed, docText: parsed.originalText || "" });
-      setStage("result");
+      setStage("result"); track("document_explained");
     } catch (e) {
       const msg = String(e?.message || e);
-      setError(msg === "NOT_SIGNED_IN" ? L(lang, "signIn") : (msg === "PARSE" ? L(lang, "errTitle") : msg));
+      setError(!backendReady ? makeT(lang)("eOff") : msg === "NOT_SIGNED_IN" ? L(lang, "signIn") : (msg === "PARSE" ? L(lang, "errTitle") : msg));
       setStage("error");
     }
   }
@@ -422,7 +434,7 @@ Always answer in ${langName}. Explain meaning; do not just translate. Be concise
 Here is the full text of the user's document (may be in another language):
 """${docText || "(no text extracted)"}"""`;
       const data = await callClaude({
-        model: "claude-sonnet-4-20250514",
+        model: AI_MODEL,
         max_tokens: 1200,
         system,
         messages: next.map((m) => ({ role: m.role, content: m.text })),
@@ -431,7 +443,7 @@ Here is the full text of the user's document (may be in another language):
       setChat((c) => [...c, { role: "assistant", text: answer }]);
     } catch (e) {
       const msg = String(e?.message || e);
-      setChat((c) => [...c, { role: "assistant", text: msg === "NOT_SIGNED_IN" ? L(lang, "signIn") : msg }]);
+      setChat((c) => [...c, { role: "assistant", text: !backendReady ? makeT(lang)("eOff") : msg === "NOT_SIGNED_IN" ? L(lang, "signIn") : msg }]);
     } finally {
       setChatBusy(false);
     }
@@ -528,6 +540,7 @@ Here is the full text of the user's document (may be in another language):
   if (stage === "home") {
     return (
       <div style={wrap}>
+        {redactLayer}
         {topBar(L(lang, "back"))}
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 22 }}>
           <div style={{ width: 54, height: 54, borderRadius: 16, background: "linear-gradient(135deg,var(--acc-btn),var(--acc))", display: "grid", placeItems: "center", boxShadow: "0 8px 20px color-mix(in srgb, var(--acc) 30%, transparent)" }}>

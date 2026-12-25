@@ -12,7 +12,7 @@ import {
   Check, CheckCircle2, XCircle, AlertCircle, RotateCcw, Zap, Layers, Sparkles, RefreshCw, Mic, Volume2,
   Plane, Users, Heart, Globe, Clock, Lock, LogOut,
   Headphones, PenLine, FileText, Type, Star, TrendingUp, SlidersHorizontal, ClipboardCheck,
-  ChevronDown, Gamepad2, User, Menu, ScanText, Flame
+  ChevronDown, Gamepad2, User, Menu, ScanText, Flame, Landmark
 } from "lucide-react";
 import DocAssistant from "./DocAssistant.jsx";
 import GlassSidebar from "./GlassSidebar.jsx";
@@ -22,6 +22,22 @@ import WordOfDay from "./wotd.jsx";
 import { LegalLinks, TermsCheck, LegalNote, RevokeDocConsent, wipeLocalData, legalUrl, lg, TERMS_VERSION } from "./legal.jsx";
 import FocusTimer from "./timer.jsx";
 import { keyClick } from "./ui.jsx";
+import { callClaude, AI_MODEL } from "./lib/claude.js";
+import { completeAuthCallback, getAuthRedirectUrl, startGoogleOAuth } from "./lib/nativeAuth.js";
+import { Capacitor } from "@capacitor/core";
+import { App as NativeApp } from "@capacitor/app";
+import BadiniAcademy from "./BadiniAcademy.jsx";
+import Onboard from "./v2/Onboard.jsx";
+import HomeTop from "./v2/HomeTop.jsx";
+import Life from "./v2/Life.jsx";
+import SpeakHub from "./v2/SpeakHub.jsx";
+import Mistakes from "./v2/Mistakes.jsx";
+import Hub from "./v2/Hub.jsx";
+import ScenarioPlayer from "./v2/ScenarioPlayer.jsx";
+import SessionRun from "./v2/SessionRun.jsx";
+import { makeT } from "./v2/text.js";
+import { track } from "./v2/store.js";
+import "./v2/v2.css";
 import { HomeRadioCard, HomeRadioTile, RadioScreen, RadioMiniPlayer, RadioFullPlayer } from "./radio/RadioUI.jsx";
 import { JOURNEY_LEVELS, JOURNEY_STORIES, CEFR_META } from "./data/journey.js";
 
@@ -125,23 +141,6 @@ function RobotVideo({ width = 140, style, className }) {
 // ── Claude proxy helper ────────────────────────────────────────────────
 // Calls flow through a Supabase Edge Function (supabase/functions/claude-proxy)
 // so the Anthropic key stays server-side and never reaches the browser.
-async function callClaude(body) {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) throw new Error("NOT_SIGNED_IN");
-  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/claude-proxy`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error?.message || err?.error || `HTTP ${res.status}`);
-  }
-  return res.json();
-}
 
 // ── Story translation (tap a line / tap a word) ────────────────────────
 // Lines and words that have no pre-written translation are translated on
@@ -534,7 +533,7 @@ const INTRO_ZONES = [
 function Intro({ onDone }) {
   const [out,    setOut]    = useState(false);
   const [words,  setWords]  = useState([]);
-  const WORD_DUR = 5500;
+  const WORD_DUR = 2400;
 
   useEffect(() => {
     const shuffled = [...INTRO_GREETINGS].sort(() => Math.random() - 0.5);
@@ -553,8 +552,8 @@ function Intro({ onDone }) {
     spawn();
     const iv = setInterval(spawn, 290);
 
-    const t1 = setTimeout(() => { clearInterval(iv); setOut(true); }, 5500);
-    const t2 = setTimeout(() => onDone(), 6000);
+    const t1 = setTimeout(() => { clearInterval(iv); setOut(true); }, 2300);
+    const t2 = setTimeout(() => onDone(), 2700);
     return () => { clearInterval(iv); clearTimeout(t1); clearTimeout(t2); setWords([]); };
   }, []);
 
@@ -670,11 +669,9 @@ const OB_LANGS = [
   {v:"en",    code:"EN", label:"English",   native:"English"},
   {v:"ar",    code:"AR", label:"Arabic",    native:"العربية"},
   {v:"tr",    code:"TR", label:"Turkish",   native:"Türkçe"},
-  {v:"fr",    code:"FR", label:"French",    native:"Français"},
   {v:"uk",    code:"UK", label:"Ukrainian", native:"Українська"},
   {v:"ku",    code:"KU", label:"Kurdish", native:"Kurdî · کوردی"},
   {v:"fa",    code:"FA", label:"Farsi",         native:"فارسی"},
-  {v:"ja",    code:"JA", label:"Japanese",      native:"日本語"},
 ];
 const LANG_DIR = {tr:"ltr",en:"ltr",ar:"rtl",es:"ltr",fr:"ltr",uk:"ltr",ku:"rtl",fa:"rtl",ja:"ltr"};
 
@@ -1333,7 +1330,7 @@ const APP_TRANS = {
 };
 
 // ── ProfileScreen ─────────────────────────────────────────────────────
-function ProfileScreen({ lang="ku", onLogout }) {
+function ProfileScreen({ lang="ku", onLogout, hub = null, signedIn = false }) {
   const ob = (() => { try { return JSON.parse(localStorage.getItem("ob_data")||"{}"); } catch { return {}; } })();
   const name  = ob.name  || "";
   const email = ob.email || "";
@@ -1418,13 +1415,15 @@ function ProfileScreen({ lang="ku", onLogout }) {
         ))}
       </div>
 
+      {hub}
+
       {/* Kurdish dialect */}
       {ob.lang === "ku" && (
         <div style={{ padding:"0 16px 12px", display:"flex", gap:8 }}>
           {KU_DIALECTS.map(dv => (
             <button key={dv.v} onClick={() => { try { const o = JSON.parse(localStorage.getItem("ob_data")||"{}"); o.kuDialect = dv.v; localStorage.setItem("ob_data", JSON.stringify(o)); } catch {} window.location.reload(); }}
               style={{ flex:1, padding:"12px 6px", borderRadius:14, cursor:"pointer", fontWeight:700, fontSize:13,
-                border:`1.5px solid ${kuDialect()===dv.v ? "var(--acc)" : C.line}`, background: kuDialect()===dv.v ? "#F0F0FF" : "transparent", color: kuDialect()===dv.v ? "var(--acc)" : C.ink }}>
+                border:`1.5px solid ${kuDialect()===dv.v ? "var(--acc)" : C.line}`, background: kuDialect()===dv.v ? "color-mix(in srgb, var(--acc) 22%, transparent)" : "transparent", color: C.ink }}>
               {dv.label}<div style={{ fontSize:12, fontWeight:500, color:C.muted }}>{dv.native}</div>
             </button>
           ))}
@@ -1434,14 +1433,14 @@ function ProfileScreen({ lang="ku", onLogout }) {
 
       {/* Logout */}
       <div style={{ padding:"0 16px" }}>
-        <button onClick={onLogout} style={{
+        {signedIn && <button onClick={onLogout} style={{
           width:"100%", padding:"15px", borderRadius:14, border:"none",
           background:"rgba(229,72,77,0.10)", color:"light-dark(#A81E25, #FF9A9D)", fontWeight:700, fontSize:15,
           cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10,
         }}>
           <LogOut size={18} />
           {t("logout")}
-        </button>
+        </button>}
 
         {/* Delete account (store requirement) */}
         <button onClick={() => { setDelErr(""); setShowDelete(true); }} style={{
@@ -1583,7 +1582,8 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   }
 
   function finish(extra={}) {
-    const data = {...answers, ...extra};
+    let stored = {}; try { stored = JSON.parse(localStorage.getItem("ob_data") || "{}"); } catch { /* */ }
+    const data = {...stored, ...answers, goals: answers.goals?.length ? answers.goals : stored.goals || [], ...extra};
     localStorage.setItem("ferbun_onboarded", "1");
     const safeData = {...data};
     delete safeData._pw;
@@ -1642,29 +1642,28 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   async function signInWithGoogle() {
     if (!termsOk) return setFormErr(lg(answers.lang).need);
     setFormErr("");
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
+    try { await startGoogleOAuth(); } catch (e) { setFormErr(String(e?.message || e)); }
   }
 
   // ── Forgot Password ───────────────────────────────────
   async function submitForgotEmail() {
     if (!email.includes("@")) return setFormErr(t("err_email_invalid"));
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin,
+      redirectTo: getAuthRedirectUrl(),
     });
     if (error) { setFormErr(error.message); return; }
-    setAuthMode("otp");
+    setOtpEmail(email.trim()); setAuthMode("forgot_otp");
   }
   async function submitForgotOtp() {
     const { error } = await supabase.auth.verifyOtp({
       email: email.trim(), token: otpCode.trim(), type: "recovery",
     });
     if (error) { setFormErr(error.message); return; }
-    setAuthMode("newpw");
+    setAuthMode("forgot_newpw");
   }
   async function submitNewPw() {
+    if (newPw.length < 8) return setFormErr(t("err_pw_weak"));
+    if (newPw !== newPw2) return setFormErr(t("err_pw_match"));
     const { error } = await supabase.auth.updateUser({ password: newPw });
     if (error) { setFormErr(error.message); return; }
     const stored = JSON.parse(localStorage.getItem("ob_data") || "{}");
@@ -2443,7 +2442,7 @@ const BACK_LABEL = { ku:"گەڕانەوە", tr:"Geri", de:"Zurück", en:"Back", 
 function GlobalBackButton({ lang }) {
   const { canBack, modal } = useNavState();
   if (!canBack || modal) return null; // menü/pencere açıkken kendi kapatma kontrolü var
-  const label = BACK_LABEL[lang] || "Back";
+  const label = lang === "ku" && kuDialect() === "kurmanji" ? "Vegere" : BACK_LABEL[lang] || "Back";
   return (
     <button type="button" className="s-gback s-glassback" aria-label={label} onClick={() => navBack()}
       style={{
@@ -2467,7 +2466,15 @@ export default function App() {
   }, [appLang]);
   const [intro, setIntro]           = useState(false);
   const [onboarding, setOnboarding] = useState(false);
-  const [obStartScreen, setObStartScreen] = useState("lang");
+  const [obStartScreen, setObStartScreen] = useState("v2");
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => { track("app_open"); }, []);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    const h = NativeApp.addListener("appUrlOpen", ({ url }) => { completeAuthCallback(url).then((ok) => { if (ok) { setIntro(false); setOnboarding(false); } }).catch(() => { setObStartScreen("auth"); setOnboarding(true); }); });
+    return () => { h.then((x) => x.remove()); };
+  }, []);
+  const [practice, setPractice] = useState(null); // { k: "session", min } | { k: "scenario", sc }
   const [appLoaded, setAppLoaded]   = useState(false); // true once session check is done
   const [firstJourneyStage, setFirstJourneyStage] = useState(null); // null | "intro" | "reading" | "summary" — auto-start Chapter 1 for brand-new users
   const [firstJourneySummary, setFirstJourneySummary] = useState(null); // { xpEarned, sessionWords }
@@ -2572,8 +2579,11 @@ export default function App() {
     setStreak(prev => {
       if (prev.lastDate === today) return prev;
       const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-      const newCount = prev.lastDate === yesterday ? prev.count + 1 : 1;
-      const updated = { count: newCount, lastDate: today, best: Math.max(prev.best || 0, newCount) };
+      const dayBefore = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+      // one missed day per week is forgiven, so a sick day or a double shift does not wipe the streak
+      const pass = prev.lastDate === dayBefore && prev.count > 1 && (!prev.freeze || Date.now() - Date.parse(prev.freeze) > 7 * 864e5);
+      const newCount = prev.lastDate === yesterday || pass ? prev.count + 1 : 1;
+      const updated = { count: newCount, lastDate: today, ...(pass ? { freeze: today } : prev.freeze ? { freeze: prev.freeze } : {}), best: Math.max(prev.best || 0, newCount) };
       localStorage.setItem("fuxi_streak", JSON.stringify(updated));
       return updated;
     });
@@ -2611,18 +2621,10 @@ export default function App() {
       if (sessionSettled) return;
       sessionSettled = true;
       const onboarded = !!localStorage.getItem("ferbun_onboarded");
-      if (session) {
-        setIntro(true);
-      } else if (!onboarded) {
-        setIntro(true);
-        setObStartScreen("lang");
-        setOnboarding(true);
-      } else {
-        setIntro(true);
-        setObStartScreen("welcome");
-        setOnboarding(true);
-      }
-      setAppLoaded(true);
+      setSignedIn(!!session);
+      setIntro(!session && !onboarded);          // the greeting animation only on the very first launch
+      if (!session && !onboarded) { setObStartScreen("v2"); setOnboarding(true); }
+      setAppLoaded(true);                        // guests who already started go straight home
     };
     // Cloud sync of progress. If the first pull brought newer data from another device,
     // reload once so every screen reads the merged localStorage (guarded against reload loops).
@@ -2643,11 +2645,11 @@ export default function App() {
       .then(({ data }) => { clearTimeout(sessionTimer); finishSessionCheck(data?.session || null); beginSync(data?.session || null); })
       .catch(() => { clearTimeout(sessionTimer); finishSessionCheck(null); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") beginSync(session);
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") { setSignedIn(!!session); beginSync(session); }
       if (event === "SIGNED_OUT") {
-        stopSync();
+        stopSync(); setSignedIn(false);
         setIntro(false);
-        setObStartScreen("lang");
+        setObStartScreen("v2");
         setOnboarding(true);
       }
     });
@@ -2664,14 +2666,14 @@ export default function App() {
     } catch { saved = false; }
     stopSync();
     await supabase.auth.signOut();
-    if (saved) clearLocalState();
-    setIntro(false);
-    setObStartScreen("lang");
+    if (saved && signedIn) clearLocalState();
+    setIntro(false); setSignedIn(false);
+    setObStartScreen("v2");
     setOnboarding(true);
   }
 
   return (
-    <div className="s-app" data-tab={tab} data-side={sideMin ? "min" : "open"} dir={LANG_DIR[appLang]==="rtl"?"rtl":"ltr"} style={{ minHeight: "100vh", color: C.ink, fontFamily: "'Vazirmatn Variable', sans-serif" }}>
+    <div className="s-app" data-tab={tab} data-side={sideMin ? "min" : "open"} dir={appLang === "ku" && kuDialect() === "kurmanji" ? "ltr" : LANG_DIR[appLang]==="rtl"?"rtl":"ltr"} style={{ minHeight: "100vh", color: C.ink, fontFamily: "'Vazirmatn Variable', sans-serif" }}>
       {/* Offline / back-online indicator — shown on every screen */}
       {!isOnline && (
         <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:100000,
@@ -2697,7 +2699,9 @@ export default function App() {
         </div>
       )}
       {intro && <Intro onDone={() => setIntro(false)} />}
-      {!intro && onboarding && <OnboardingSystem onDone={(data) => {
+      {!intro && onboarding && obStartScreen === "v2" && <Onboard onLogin={(l) => { try { localStorage.setItem("ob_data", JSON.stringify({ ...JSON.parse(localStorage.getItem("ob_data") || "{}"), lang: l })); } catch { /* */ } setObStartScreen("login"); }}
+        onDone={(data, min) => { setAppLang(data.lang); setOnboarding(false); setTab("home"); setPractice({ k: "session", min }); }} />}
+      {!intro && onboarding && obStartScreen !== "v2" && <OnboardingSystem onDone={(data) => {
         setAppLang(data?.lang || "ku");
         setOnboarding(false);
         if (data?.auth === "email") setFirstJourneyStage("intro"); // brand-new registration → auto-start Chapter 1
@@ -2931,21 +2935,32 @@ export default function App() {
         </div>
       )}
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
-        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
+        {tab === "home" && <Home lang={appLang} onSession={(min) => setPractice({ k: "session", min })} onScenario={(sc) => setPractice({ k: "scenario", sc })} onMenu={() => setShowMenu(true)} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
         {tab === "lessons" && lessonsLevel && !isLevelOpen(lessonsLevel) && <UpgradeGate level={lessonsLevel} lang={appLang} onBack={() => { setLessonsLevel(null); goToTab("levels"); }} />}
         {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "cards" && <Flashcards favs={favs} toggleFav={toggleFav} lang={appLang} />}
-        {tab === "talk" && <Talk lang={appLang} />}
+        {tab === "talk" && <SpeakHub lang={appLang} level={dailyLevel()} onOpen={(sc) => setPractice({ k: "scenario", sc })} onSignIn={() => { setObStartScreen("auth"); setOnboarding(true); }} />}
+        {tab === "life" && <Life lang={appLang} onOpen={(sc) => setPractice({ k: "scenario", sc })} goToTab={goToTab} />}
+        {tab === "mistakes" && <Mistakes lang={appLang} />}
+        {tab === "badini" && <BadiniAcademy />}
         {tab === "favs" && <FavPage favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "lid" && <LiD lang={appLang} />}
         {tab === "compare" && <LevelComparison lang={appLang} />}
         {tab === "stats" && <StatsPage lang={appLang} progress={progress} />}
         {tab === "spiel" && <DasSpiel lang={appLang} initialGame={spielInitialGame} onConsumeInitialGame={() => setSpielInitialGame(null)} setTab={setTab} />}
-        {tab === "profile" && <ProfileScreen lang={appLang} onLogout={handleLogout} />}
+        {tab === "profile" && <ProfileScreen lang={appLang} onLogout={handleLogout} signedIn={signedIn}
+          hub={<Hub lang={appLang} nav={(k) => tApp(appLang, k)} goToTab={goToTab} onRadio={() => setShowRadio(true)} onMenu={() => setShowMenu(true)} signedIn={signedIn}
+            badini={appLang === "ku" && kuDialect() === "badini"} onRestart={() => { setObStartScreen("v2"); setOnboarding(true); }} onSignUp={() => { setObStartScreen("auth"); setOnboarding(true); }} />} />}
         {tab === "docs" && <DocAssistant lang={appLang} onBack={() => goToTab("home")} callClaude={callClaude} privacyUrl={legalUrl("datenschutz", appLang)} impressumUrl={legalUrl("impressum", appLang)} />}
       </main>}
 
+      {practice && !intro && !onboarding && practice.k === "session" && (
+        <SessionRun minutes={practice.min} lang={appLang} level={dailyLevel()} goals={obGoals()} addXp={addXp} onClose={() => setPractice(null)} onScenario={(sc) => setPractice({ k: "scenario", sc })} />
+      )}
+      {practice && !intro && !onboarding && practice.k === "scenario" && (
+        <ScenarioPlayer sc={practice.sc} lang={appLang} level={dailyLevel()} addXp={addXp} onClose={() => setPractice(null)} />
+      )}
       {showDaily && !intro && !onboarding && (
         <DailyPlan lang={appLang} onClose={() => setShowDaily(false)} SbQuiz={SbQuiz} sbForLevel={sbForLevel} addXp={addXp} getXp={getXp} Confetti={Confetti} />
       )}
@@ -2993,16 +3008,16 @@ export default function App() {
           {[
             { key:'home',    icon:HomeIcon,  labelKey:'nav_home'    },
             { key:'levels',  icon:Library,   labelKey:'nav_levels'  },
-            { key:'favs',    icon:Heart,     labelKey:'nav_favs'    },
-            { key:'spiel',   icon:Gamepad2,  labelKey:'nav_spiel'   },
-            { key:'__menu', icon:Menu,      labelKey:'nav_menu'    }, /* last in reading order: right in LTR, left in RTL (root dir flips the row) */
+            { key:'talk',    icon:MessageCircle, labelKey:'nav_talk' },
+            { key:'life',    icon:Landmark,  labelKey:'nav_life'    },
+            { key:'profile', icon:User,      labelKey:'nav_profile' },
           ].map(({key, icon:Icon, labelKey})=>{
-            const active = key!=='__menu' && (tab===key || (key==='levels' && tab==='lessons'));
+            const active = key!=='__menu' && (tab===key || (key==='levels' && tab==='lessons') || (key==='profile' && ['favs','spiel','stats','compare','mistakes','badini'].includes(tab)) || (key==='life' && ['docs','lid'].includes(tab)));
             return (
-              <button key={key} type="button" className="gs-bitem" aria-label={tApp(appLang, labelKey)} aria-current={active ? "page" : undefined}
+              <button key={key} type="button" className="gs-bitem" aria-label={makeT(appLang)(NAV2[key])} aria-current={active ? "page" : undefined}
                 onClick={()=> { tapHaptic(); key==='__menu' ? setShowMenu(true) : goToTab(key); }}>
                 <Icon size={21} strokeWidth={active?2.2:1.8} fill={active&&key==='favs'?'currentColor':'none'} />
-                <span>{tApp(appLang, labelKey)}</span>
+                <span className="gs-keep">{makeT(appLang)(NAV2[key])}</span>
                 {key==='favs' && favs.length > 0 ? <em className="gs-bbadge">{favs.length}</em> : null}
               </button>
             );
@@ -3013,6 +3028,9 @@ export default function App() {
     </div>
   );
 }
+
+const obGoals = () => { try { return JSON.parse(localStorage.getItem("ob_data") || "{}").goals || []; } catch { return []; } };
+const NAV2 = { home: "nHome", levels: "nLearn", talk: "nSpeak", life: "nLife", profile: "nProfile" };
 
 // light haptic tick for tab presses: native Capacitor haptics when the app is wrapped, vibration API otherwise
 function tapHaptic() {
@@ -3963,7 +3981,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
 }
 
 // ── ماڵەوە / Home ──────────────────────────────────────────────────
-function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav }) {
+function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav, onSession, onScenario, onMenu }) {
   const [wideTiles, setWideTiles] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
   useEffect(() => {
     const on = () => setWideTiles(window.innerWidth >= 900);
@@ -4013,79 +4031,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
 
   return (
     <div className="rise">
-      {/* ══ HERO STRIP ════════════════════════════════════════════════ */}
-      <style>{`
-        @keyframes hero-glow {
-          0%,100% { opacity:.6; } 50% { opacity:1; }
-        }
-        .hero-flag-dot { animation: hero-glow 2.4s ease-in-out infinite; }
-      `}</style>
-      <div style={{
-        borderRadius:24, overflow:"hidden", marginBottom:18,
-        boxShadow:"0 20px 56px rgba(0,0,0,.28)",
-        position:"relative",
-      }}>
-        {/* ── German flag stripe ── */}
-        <div style={{ display:"flex", height:5 }}>
-          <div style={{ flex:1, background:"#1A1A1A" }} />
-          <div style={{ flex:1, background:"#DD0000" }} />
-          <div style={{ flex:1, background:"#FFCE00" }} />
-        </div>
-
-        {/* ── main body ── */}
-        <div style={{
-          background:"linear-gradient(135deg, color-mix(in srgb, var(--hero) 80%, #fff) 0%, var(--hero) 55%, color-mix(in srgb, var(--hero) 85%, #6E8F52) 100%)",
-          padding:"18px 20px 20px", color:"var(--on30)", position:"relative", overflow:"hidden",
-        }}>
-          {/* watermark "DEUTSCH" */}
-          <div style={{
-            position:"absolute", top:"50%", left:"50%",
-            transform:"translate(-50%,-50%)",
-            fontSize:72, fontWeight:900, letterSpacing:".18em",
-            color:"rgba(31,42,26,.035)", whiteSpace:"nowrap",
-            pointerEvents:"none", userSelect:"none", fontFamily:"system-ui",
-          }}>DEUTSCH</div>
-
-          {/* radial glow spots */}
-          <div style={{ position:"absolute",top:-40,right:-20,width:180,height:180,borderRadius:"50%",background:"radial-gradient(circle,color-mix(in srgb, var(--acc) 42%, transparent),transparent 70%)",pointerEvents:"none" }} />
-          <div style={{ position:"absolute",bottom:-30,left:10,width:120,height:120,borderRadius:"50%",background:"radial-gradient(circle,color-mix(in srgb, var(--acc) 16%, transparent),transparent 70%)",pointerEvents:"none" }} />
-
-          <div dir="ltr" style={{ position:"relative", display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
-            {/* ── left: text ── */}
-            <div style={{ flex:1, minWidth:0 }}>
-
-              {/* SURI wordmark */}
-              <div style={{ marginBottom:10 }}>
-                <div style={{
-                  fontSize:36, fontWeight:900, letterSpacing:".22em",
-                  color:"var(--on30)",
-                  textShadow:"0 0 24px rgba(255,255,255,.6)",
-                  lineHeight:1, fontFamily:"system-ui,sans-serif",
-                  display:"inline-flex", alignItems:"center", gap:10,
-                }}>
-                  SURI
-                  <div className="hero-flag-dot" style={{ width:8, height:8, borderRadius:"50%", background:"var(--acc)", boxShadow:"0 0 10px var(--acc), 0 0 20px color-mix(in srgb, var(--acc) 35%, transparent)", marginBottom:2 }} />
-                </div>
-              </div>
-
-              {/* main title + CEFR below */}
-              <div style={{ marginBottom:12 }}>
-                <div style={{ fontSize:22, fontWeight:900, lineHeight:1.15, letterSpacing:"-.02em", color:"var(--on30)" }}>
-                  {tApp(lang,"home_title")}
-                </div>
-                <div style={{ marginTop:7 }}>
-                  <div style={{ display:"inline-flex", alignItems:"center", gap:4,
-                    background:"linear-gradient(135deg,var(--acc),var(--cta-bg-end, var(--acc-btn)))", borderRadius:99,
-                    padding:"3px 10px", fontSize:12, fontWeight:800, color:"var(--cta-tx)", letterSpacing:".05em" }}>
-                    ★ CEFR A1–C2
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
+      <HomeTop lang={lang} onSession={onSession} onScenario={onScenario} goToTab={setTab} onMenu={onMenu} />
 
       <div className="s-dash">
       {/* ── Featured: Your Journey ── */}
@@ -5898,7 +5844,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
         `تەنها JSON بگەڕێنەرەوە بەبێ هیچ دەقێکی تر، بەم فۆرماتە: ` +
         `{"questions":[{"q":"پرسیار بە ئەڵمانی","options":["A","B","C"],"correct":0,"why":"ڕوونکردنەوەی وەڵامی ڕاست بە سۆرانی"}]}`;
     try {
-      const data = await callClaude({ model: "claude-sonnet-4-20250514", max_tokens: 2800, messages: [{ role: "user", content: prompt }] });
+      const data = await callClaude({ model: AI_MODEL, max_tokens: 2800, messages: [{ role: "user", content: prompt }] });
       let txt = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim().replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(txt);
       const clean = (parsed.questions || [])
@@ -8247,7 +8193,7 @@ function sectionsForLevel(level) {
 }
 
 async function callAI(prompt, maxTokens = 1600) {
-  const data = await callClaude({ model: "claude-sonnet-4-20250514", max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] });
+  const data = await callClaude({ model: AI_MODEL, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] });
   let txt = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim().replace(/```json|```/g, "").trim();
   return JSON.parse(txt);
 }
@@ -12085,121 +12031,6 @@ function FavPage({ favs = [], toggleFav, lang = "ku" }) {
           ownExample={detail.w.ex} ownExampleTr={tEx(detail.w, lang)} speak={speakDe} callClaude={callClaude}
           onClose={() => setDetail(null)} />
       )}
-    </div>
-  );
-}
-
-// ── گفتوگۆ / AI Talk ───────────────────────────────────────────────
-function Talk({ lang = "ku" }) {
-  const [msgs, setMsgs] = useState(() => [
-    { role: "assistant", text: lang === "tr"
-      ? "Merhaba! Ben yapay zekâ Almanca asistanınızım. 😊 Kelimeler, cümleler, dilbilgisi veya serbest konuşma — ne isterseniz söyleyin, başlayalım!"
-      : "سڵاو! من یاریدەدەری زیرەکی دەستکردی ئەڵمانیتم. 😊 هەر مەبەستێک هەیت — وشە، ڕستە، گرامەر، یان ئازادانە قسەکردن — پێمبڵێ، با دەست پێبکەین!" },
-  ]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const endRef = useRef(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, loading]);
-
-  async function send() {
-    const text = input.trim();
-    if (!text || loading) return;
-    const next = [...msgs, { role: "user", text }];
-    setMsgs(next); setInput(""); setLoading(true);
-
-    const system = lang === "tr"
-      ? "Adın «Rehber»dir, Türkçe konuşan birine nazikçe Almanca öğreten bir öğretmensin. " +
-        "Öğrencinin seviyesi belirtilmemiş — yazdıklarından seviyeyi kendin belirle ve ona göre konuş. " +
-        "Kullanıcı istediği konuyu açabilir — konuşma, kelime, dilbilgisi, soru, çeviri — her şey. " +
-        "Almanca cevap ver ama her zaman Türkçe açıklama ve çeviri ekle. Cevapları kısa tut (2-4 cümle). " +
-        "Kullanıcının hatalarını nazikçe düzelt. Her seferinde bir Almanca örnek ver ve Türkçe anlamını göster."
-      : "ناوت «ڕێبەر»ە، مامۆستایەکی ئەڵمانیت کە بە دڵنەرمی فێری کەسێک دەکەیت کە زمانەکەی سۆرانی (کوردی) یە. " +
-        "ئاستی فێرخواز دیاری نییە — خۆت ئاستەکەی بناسەرەوە لە ئەو شتەی بەکارهێنەر دەنووسێت و بەپێی ئەوە قسە بکە. " +
-        "بەکارهێنەر ئازادە هەر مەبەستێک هەبێت — گفتوگۆ، وشە، گرامەر، پرسیار، وەرگێڕان — هەر شتێک بخوازێت. " +
-        "بە ئەڵمانی وەڵام بدەرەوە بەڵام هەمیشە ڕوونکردنەوە و وەرگێڕان بە سۆرانی زیاد بکە. وەڵامەکان کورت بکە (٢-٤ ڕستە). " +
-        "هەڵەکانی بەکارهێنەر بە نەرمی ڕاست بکەرەوە. هەر جارێک نموونەیەکی ئەڵمانی بدە و واتاکەی بە سۆرانی پیشان بدە.";
-
-    try {
-      const data = await callClaude({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system, messages: next.map((m) => ({ role: m.role, content: m.text })) });
-      const reply = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
-      setMsgs((m) => [...m, { role: "assistant", text: reply || "..." }]);
-    } catch (e) {
-      setMsgs((m) => [...m, { role: "assistant", text: tApp(lang,"chat_err") }]);
-    } finally { setLoading(false); }
-  }
-
-  return (
-    <div className="rise">
-
-      {/* ── ROBOT MASCOT PANEL ── */}
-      <div style={{ background:"linear-gradient(135deg,#0c0f24 0%,#1a1040 50%,#0c1a2e 100%)", borderRadius:28, padding:"24px 28px", marginBottom:16, position:"relative", overflow:"hidden", boxShadow:"0 24px 60px rgba(6,182,212,0.25)" }}>
-        {/* star dots */}
-        {[...Array(16)].map((_,i)=>(<div key={i} style={{ position:"absolute", width:i%3===0?3:2, height:i%3===0?3:2, borderRadius:"50%", background:"rgba(255,255,255,.6)", top:`${(i*17+7)%90}%`, left:`${(i*23+5)%88}%`, opacity:.35+i%4*.15, pointerEvents:"none" }}/>))}
-        <div style={{ position:"absolute", top:-60, right:-50, width:220, height:220, borderRadius:"50%", background:"radial-gradient(circle,rgba(6,182,212,.22) 0%,transparent 70%)", pointerEvents:"none" }}/>
-        <div style={{ position:"absolute", bottom:-50, left:60, width:180, height:180, borderRadius:"50%", background:"radial-gradient(circle,rgba(168,85,247,.18) 0%,transparent 70%)", pointerEvents:"none" }}/>
-
-        <div style={{ display:"flex", alignItems:"center", gap:20, position:"relative" }}>
-          {/* Info */}
-          <div style={{ flex:1 }}>
-            <div style={{ display:"inline-flex", alignItems:"center", gap:5, background:"rgba(6,182,212,.15)", border:"1px solid rgba(6,182,212,.3)", borderRadius:99, padding:"3px 12px", fontSize:12, color:"#67e8f9", fontWeight:700, marginBottom:8, letterSpacing:".06em" }}>✦ AI · {lang === "tr" ? "Almanca Öğretmeni" : lang === "en" ? "German Teacher" : lang === "ar" ? "معلم الألمانية" : lang === "es" ? "Profesor de alemán" : lang === "uk" ? "Учитель німецької" : lang === "fa" ? "معلم آلمانی" : "مامۆستای ئەڵمانیت"}</div>
-            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:20, fontWeight:700, color:"#fff", lineHeight:1.3, marginBottom:6 }}>
-              {loading
-                ? <span style={{ color:"#fbbf24" }}>{lang === "tr" ? "Notlarıma bakıyorum… " : lang === "en" ? "Checking my notes… " : lang === "ar" ? "أتحقق من ملاحظاتي… " : lang === "es" ? "Revisando mis notas… " : lang === "uk" ? "Переглядаю свої нотатки… " : lang === "fa" ? "در حال مرور یادداشت‌هایم… " : "دەفتەرەکەم دەبینم… "}<span style={{ fontSize:17 }}>📓</span></span>
-                : <span>{lang === "tr" ? "Merhaba! " : lang === "en" ? "Hello! " : lang === "ar" ? "مرحبًا! " : lang === "es" ? "¡Hola! " : lang === "uk" ? "Привіт! " : lang === "fa" ? "سلام! " : "باشە، "}<span className="gtext">{lang === "tr" ? "Ne öğrenmek istiyorsunuz?" : lang === "en" ? "What would you like to learn?" : lang === "ar" ? "ماذا تريد أن تتعلم؟" : lang === "es" ? "¿Qué te gustaría aprender?" : lang === "uk" ? "Що б ви хотіли вивчити?" : lang === "fa" ? "چه چیزی می‌خواهید یاد بگیرید؟" : "چی دەتەوێت بزانیت؟"}</span></span>}
-            </div>
-            {loading
-              ? <div style={{ display:"flex", gap:5, alignItems:"center" }}>
-                  {[0,1,2].map(d=>(<div key={d} style={{ width:7, height:7, borderRadius:"50%", background:"#fbbf24", animation:`thinkDot 1.4s ${d*.22}s ease infinite` }}/>))}
-                  <span style={{ color:"rgba(255,255,255,.5)", fontSize:12, marginInlineStart:6 }}>{lang === "tr" ? "Cevap hazırlanıyor…" : lang === "en" ? "Preparing an answer…" : lang === "ar" ? "جارٍ تحضير الإجابة…" : lang === "es" ? "Preparando una respuesta…" : lang === "uk" ? "Готую відповідь…" : lang === "fa" ? "در حال آماده‌سازی پاسخ…" : "وەڵامەکە دیده دەکات…"}</span>
-                </div>
-              : <div style={{ color:"rgba(255,255,255,.6)", fontSize:13, lineHeight:1.7 }}>{lang === "tr" ? "Her konu · Özgürce konuş" : lang === "en" ? "Any topic · Speak freely" : lang === "ar" ? "أي موضوع · تحدث بحرية" : lang === "es" ? "Cualquier tema · Habla libremente" : lang === "uk" ? "Будь-яка тема · Говоріть вільно" : lang === "fa" ? "هر موضوعی · آزادانه صحبت کنید" : "هەر مەبەستێک · ئازادانە قسەبکە"}</div>}
-          </div>
-          {/* SURI agent */}
-          <div style={{ flexShrink:0, textAlign:"center" }}>
-            <img src="/suri-agent.png" alt="SURI"
-              style={{ width:90, height:90, objectFit:"contain",
-                filter: loading ? "drop-shadow(0 0 14px rgba(251,191,36,0.7))" : "drop-shadow(0 8px 20px rgba(6,182,212,0.5))",
-                animation: loading ? "robotThink 1.4s ease-in-out infinite" : "robotFloat 3.2s ease-in-out infinite" }} />
-          </div>
-        </div>
-      </div>
-
-      <div style={{ background:"rgba(255,255,255,0.55)", border:"1px solid rgba(255,255,255,0.5)", backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)", borderRadius:22, height:420, display:"flex", flexDirection:"column", overflow:"hidden", boxShadow:"0 12px 40px rgba(14,165,233,0.1)", marginTop:14 }}>
-        <div style={{ flex:1, overflowY:"auto", padding:18, display:"flex", flexDirection:"column", gap:12 }}>
-          {msgs.map((m, i) => (
-            <div key={i} style={{ display:"flex", alignItems:"flex-end", gap:10, flexDirection: m.role==="user" ? "row-reverse" : "row" }}>
-              {m.role==="assistant" && (
-                <img src="/suri-agent.png" alt="SURI" style={{ width:36, height:36, objectFit:"contain", flexShrink:0, filter:"drop-shadow(0 3px 8px rgba(6,182,212,0.45))" }} />
-              )}
-              {m.role==="user" && (
-                <div style={{ width:34, height:34, borderRadius:"50%", background:"linear-gradient(135deg,#0ea5e9,#8b5cf6)", display:"grid", placeItems:"center", fontSize:16, flexShrink:0, boxShadow:"0 4px 12px rgba(14,165,233,0.4)" }}>🧑‍🎓</div>
-              )}
-              <div style={{ maxWidth:"78%" }}>
-                <div style={{ background: m.role==="user" ? "linear-gradient(135deg,#0ea5e9,#8b5cf6)" : "rgba(255,255,255,0.92)", color: m.role==="user" ? "#fff" : "#1F2A1A", border: m.role==="user" ? "none" : "1px solid rgba(148,163,184,0.2)", padding:"12px 16px", borderRadius: m.role==="user" ? "18px 4px 18px 18px" : "4px 18px 18px 18px", fontSize:15, lineHeight:1.8, whiteSpace:"pre-wrap", boxShadow: m.role==="user" ? "0 4px 16px rgba(14,165,233,0.35)" : "0 2px 10px rgba(0,0,0,0.05)" }}>
-                  {m.text}
-                </div>
-              </div>
-            </div>
-          ))}
-          {loading && (
-            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <img src="/suri-agent.png" alt="SURI" style={{ width:36, height:36, objectFit:"contain", flexShrink:0, animation:"robotThink 1.4s ease-in-out infinite", filter:"drop-shadow(0 3px 8px rgba(251,191,36,0.5))" }} />
-              <div style={{ background:"rgba(255,255,255,0.92)", border:"1px solid rgba(148,163,184,0.2)", padding:"12px 18px", borderRadius:"4px 18px 18px 18px", display:"flex", gap:5 }}>
-                {[0,1,2].map(d=>(<div key={d} style={{ width:8, height:8, borderRadius:"50%", background:C.red, animation:`thinkDot 1.4s ${d*.22}s ease infinite` }}/>))}
-              </div>
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
-        <LegalNote lang={lang} k="ai" style={{ margin:"0 12px 10px", padding:"8px 12px", borderRadius:12, background:"rgba(255,255,255,.92)", color:"#1F2A1A", opacity:1 }} />
-
-        <div style={{ borderTop:"1px solid rgba(148,163,184,0.2)", padding:14, display:"flex", gap:10 }}>
-          <input aria-label={lang === "tr" ? "Mesajın" : "Your message"} value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&send()}
-            placeholder={lang === "tr" ? "Buraya Almanca yazın… (örn: Ich heiße…)" : lang === "en" ? "Type in German here… (e.g. Ich heiße…)" : lang === "ar" ? "اكتب بالألمانية هنا… (مثال: Ich heiße…)" : lang === "es" ? `Escribe en alemán aquí… (p. ej. Ich heiße…)` : lang === "uk" ? "Пишіть німецькою тут… (напр.: Ich heiße…)" : lang === "fa" ? "اینجا به آلمانی بنویسید… (مثلاً: Ich heiße…)" : "لێرە بە ئەڵمانی بنووسە… (نموونە: Ich heiße…)"}
-            style={{ flex:1, border:"1px solid rgba(148,163,184,0.3)", borderRadius:14, padding:"12px 16px", fontSize:15, outline:"none", background:"rgba(255,255,255,0.9)", color:"#1F2A1A", fontFamily:"inherit" }} />
-          <button onClick={send} disabled={loading} style={{ background:loading?C.muted:"linear-gradient(135deg,#0369a1,#6d28d9)", color:"#fff", border:"none", padding:"0 22px", borderRadius:14, fontWeight:700, fontSize:18, boxShadow:loading?"none":"0 4px 14px rgba(14,165,233,0.4)" }}>↑</button>
-        </div>
-      </div>
     </div>
   );
 }

@@ -27,11 +27,13 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
-const CHAT_MODELS = new Set(["claude-sonnet-4-20250514"]);
-const TRANSLATE_MODEL = Deno.env.get("TRANSLATE_MODEL") ?? "claude-sonnet-4-20250514";
+// claude-sonnet-4-20250514 was retired on 15 June 2026 and now returns errors.
+const DEFAULT_MODEL = "claude-haiku-5-5";
+const CHAT_MODELS = new Set((Deno.env.get("CHAT_MODELS") ?? DEFAULT_MODEL).split(",").map((s) => s.trim()).filter(Boolean));
+const TRANSLATE_MODEL = Deno.env.get("TRANSLATE_MODEL") ?? DEFAULT_MODEL;
 
 const LIMITS = {
-  chat:      { perMinute: 10, perDay: 150, maxTokens: 4000, maxMessages: 40, maxChars: 40000 },
+  chat:      { perMinute: 10, perDay: Number(Deno.env.get("CHAT_PER_DAY") ?? 60), maxTokens: 4000, maxMessages: 40, maxChars: 40000 },
   translate: { perMinute: 40, perDay: 1500, maxTokens: 400,  maxChars: 700 },
 };
 
@@ -152,7 +154,6 @@ Deno.serve(async (req) => {
       const { status, data } = await callAnthropic({
         model: TRANSLATE_MODEL,
         max_tokens: LIMITS.translate.maxTokens,
-        temperature: 0,
         system,
         messages: [{ role: "user", content: userMsg }],
       });
@@ -213,9 +214,14 @@ Deno.serve(async (req) => {
       messages: body.messages,
     };
     if (body.system) payload.system = body.system;
-    if (typeof body.temperature === "number") payload.temperature = Math.min(Math.max(body.temperature, 0), 1);
+
+    // Hard daily limit in Postgres (survives instance restarts). Skipped until the migration has been applied.
+    const { data: used, error: qErr } = await supabase.rpc("ai_usage_take", { p_limit: LIMITS.chat.perDay });
+    if (!qErr && used === -1) return json(req, 429, { error: "Daily limit reached, try again tomorrow." });
 
     const { status, data } = await callAnthropic(payload);
+    // Cost monitoring: token counts only, never message text.
+    if (status === 200 && data?.usage) console.log(JSON.stringify({ ev: "ai_usage", model: body.model, in: data.usage.input_tokens, out: data.usage.output_tokens }));
     return json(req, status, data);
   } catch (e) {
     return json(req, 502, { error: e instanceof Error ? e.message : "Unknown error" });

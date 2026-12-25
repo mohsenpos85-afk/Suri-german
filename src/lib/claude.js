@@ -20,7 +20,7 @@ export async function callClaude(body, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/claude-proxy`, {
+    const response = await fetch(`${import.meta.env.VITE_SURI2_SUPABASE_URL}/functions/v1/claude-proxy`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
       body: JSON.stringify(body),

@@ -1371,7 +1371,7 @@ function ProfileScreen({ lang="ku", onLogout, hub = null, signedIn = false }) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-account`, {
+        const res = await fetch(`${import.meta.env.VITE_SURI2_SUPABASE_URL}/functions/v1/delete-account`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
         });

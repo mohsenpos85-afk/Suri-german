@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch: # SURI 2.0: elle baslatilir
 
 permissions:
   contents: read

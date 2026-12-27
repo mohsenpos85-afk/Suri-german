@@ -13,7 +13,7 @@ export function warm(list, urgent) {
   if (!busy) next();
 }
 const g = (s) => s.split(" ").map((n) => `/games/${n}.webp`);
-// After the first screen is up: what the learner is most likely to open next. About 1 MB in total, kept on the device afterwards.
+// After the first screen is up: what the learner is most likely to open next. About 2 MB in total, kept on the device afterwards.
 export function warmApp() {
   const go = () => warm(["/journey-banner.webp", "/A1Journey.webp", ...g("flame door_shut door_lock door_open s_grammar s_words s_cards s_stories s_ubung s_dialog s_pre s_exam heart wm aq sp zk hd vj pb ws fd rq flame_in trophy_in"), "/a1b1s1.webp", "/suri-agent.webp", "/card.webp"]);
   const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 600));

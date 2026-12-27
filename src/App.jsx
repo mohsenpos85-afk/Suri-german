@@ -254,7 +254,12 @@ const C = {
 };
 import { LEVELS, levelColor } from './data/levels';
 import { HorDiktat, VerbJagd, PrapBruecke, Wortschlange, FehlerDetektiv, RadioQuiz } from "./games/games.jsx";
-import { GAME_NAMES as PK_NAMES, packDesc as pkDesc } from "./games/labels.js";
+import { WordMatch, ArtikelQuiz, SatzPuzzle } from "./games/classic.jsx";
+import GamesHub from "./games/Hub.jsx";
+import { Art, Sprite } from "./games/art.jsx";
+import { Frame as GameFrame, Chips as GameChips, useFinish } from "./games/ui.jsx";
+import { packT } from "./games/labels.js";
+import { hubT } from "./games/hubText.js";
 import PlacementTest, { placementLabels, ChoiceScreen } from "./placement.jsx";
 import { lemmatize } from "./favs.js";
 import FavDetail, { favLabels } from "./favdetail.jsx";
@@ -12394,7 +12399,7 @@ const SPIEL_T = {
     sp_name:"Satz Puzzle",   sp_desc:"ڕستەیەک دروست بکە",
     li_name:"Hören",         li_desc:"گوێ بگرە و هەڵبژێرە",
     jn_name:"Your Journey",  jn_desc:"٦٠ ئاست، لە سفیردان بۆ چیرەدەستی",
-    zk_name:"Sayı Kodu",     zk_desc:"A=1، B=2… شیفرەکان چارەسەر بکە",
+    zk_name:"Zahlencode",     zk_desc:"A=1، B=2… شیفرەکان چارەسەر بکە",
   },
   tr: {
     title:"Oyunlar", sub:"Oynayarak öğren", coming:"Yakında…", coming_sub:"Oyunlar hazırlanıyor",
@@ -12414,7 +12419,7 @@ const SPIEL_T = {
     sp_name:"Satz Puzzle",   sp_desc:"Build a sentence",
     li_name:"Hören",         li_desc:"Listen & choose",
     jn_name:"Your Journey",  jn_desc:"60 levels, from zero to mastery",
-    zk_name:"Sayı Kodu",     zk_desc:"A=1, B=2… decode the cipher",
+    zk_name:"Zahlencode",     zk_desc:"A=1, B=2… decode the cipher",
   },
   ar: {
     title:"الألعاب", sub:"تعلم عن طريق اللعب", coming:"قريباً…", coming_sub:"الألعاب قيد الإعداد",
@@ -12424,7 +12429,7 @@ const SPIEL_T = {
     sp_name:"Satz Puzzle",   sp_desc:"كوّن جملة",
     li_name:"Hören",         li_desc:"استمع واختر",
     jn_name:"Your Journey",  jn_desc:"٦٠ مستوى من الصفر إلى الإتقان",
-    zk_name:"Sayı Kodu",     zk_desc:"A=1, B=2… فكّ الشفرة",
+    zk_name:"Zahlencode",     zk_desc:"A=1, B=2… فكّ الشفرة",
   },
   uk: {
     title:"Ігри", sub:"Навчайся граючи", coming:"Незабаром…", coming_sub:"Ігри готуються",
@@ -12446,29 +12451,12 @@ const SPIEL_T = {
     jn_name:"سفر تو", jn_desc:"۶۰ سطح: از مبتدی تا استاد",
     zk_name:"کد عددی", zk_desc:"A=1, B=2… واژه‌ها را رمزگشایی کن",
   },
-"es":{"title":"Juegos","sub":"Aprende jugando","coming":"Pronto...","coming_sub":"Se están preparando los juegos","soon":"Pronto","wm_name":"Coincidencia de palabras","wm_desc":"Coincidir palabras con traducciones","aq_name":"Artikel Quiz","aq_desc":"¿Der, Die o Das?","sp_name":"Puzzle de satz","sp_desc":"Construir una oración","li_name":"Hören","li_desc":"& Elegir","jn_name":"Su viaje","jn_desc":"60 niveles, desde cero hasta maestría","zk_name":"Sayı Kodu","zk_desc":"A=1, B=2... decodificar el cifrado"}};
+"es":{"title":"Juegos","sub":"Aprende jugando","coming":"Pronto...","coming_sub":"Se están preparando los juegos","soon":"Pronto","wm_name":"Coincidencia de palabras","wm_desc":"Coincidir palabras con traducciones","aq_name":"Artikel Quiz","aq_desc":"¿Der, Die o Das?","sp_name":"Puzzle de satz","sp_desc":"Construir una oración","li_name":"Hören","li_desc":"& Elegir","jn_name":"Su viaje","jn_desc":"60 niveles, desde cero hasta maestría","zk_name":"Zahlencode","zk_desc":"A=1, B=2... decodificar el cifrado"}};
 function tSpiel(lang, key) {
   const d = SPIEL_T[lang] || SPIEL_T.en;
   return d[key] ?? (SPIEL_T.en[key] ?? key);
 }
-// names/descriptions of the newer mini-games live in src/games/labels.js
-function tSpielCard(lang, g) {
-  if (g.pk) return { name: PK_NAMES[g.pk], desc: pkDesc(lang, g.pk) };
-  return { name: tSpiel(lang, g.nameKey), desc: null };
-}
 
-const SPIEL_GAMES = [
-  { id:"word-match", icon:"🃏", img:"/game-wordmatch.jpg", nameKey:"wm_name", descKey:"wm_desc", color:"var(--acc-tx)", ready:true  },
-  { id:"artikel",    icon:"🎯", img:"/game-artikel.jpg",   nameKey:"aq_name", descKey:"aq_desc", color:"#C93A3F", ready:true, pos:"center top" },
-  { id:"sentence",   icon:"🧩", img:"/game-sentence.jpg",  nameKey:"sp_name", descKey:"sp_desc", color:"#1F8A57", ready:true, pos:"center top" },
-  { id:"zahlkode",   icon:"🔢", img:"/game-zahlkode.jpg",  nameKey:"zk_name", descKey:"zk_desc", color:"#B45309", ready:true  },
-  { id:"hor-diktat",  pk:"hd", icon:"🎧", color:"#F76B15", ready:true, lv:"A1–C2" },
-  { id:"verb-jagd",   pk:"vj", icon:"🏹", color:"#C93A3F", ready:true, lv:"A1–B1" },
-  { id:"prap-bruecke",pk:"pb", icon:"🌉", color:"#0E7C86", ready:true, lv:"A1–B2" },
-  { id:"wortschlange",pk:"ws", icon:"🐍", color:"#1F8A57", ready:true, lv:"A1–C2" },
-  { id:"fehler-detektiv",pk:"fd", icon:"🔍", color:"#7A4FD0", ready:true, lv:"A1–B2" },
-  { id:"radio-quiz",  pk:"rq", icon:"📻", color:"#E8590C", ready:true, lv:"A2–B1" },
-];
 
 // ── Satz Puzzle — veri ────────────────────────────────────────────────
 const SATZ_DATA = [
@@ -12509,286 +12497,62 @@ const SATZ_DATA = [
   {de:"Sie hat einen guten Eindruck gemacht.", ku:"ئەو چاپەمەنییەکی باشی دروست کرد.", tr:"İyi bir izlenim bıraktı.", en:"She made a good impression.", ar:"تركت انطباعاً جيداً.",     lv:"C1", fa:"تاثیر خوبی گذاشت","es":"Ella causó una buena impresión."},
 ];
 
-// shuffle helper
-const shuffleArr = (arr) => [...arr].sort(()=>Math.random()-.5);
-
-// ── SatzPuzzle ─────────────────────────────────────────────────────────
-function SatzPuzzle({ lang = "ku", onBack }) {
-  const SPT = {
-    ku:{ title:"ساتز پازڵ", sub:"ڕستەیەک دروست بکە", start:"دەست پێبکە", back:"گەڕانەوە",
-         score:"ئەنجام", restart:"دووبارە", correct:"دروستە! ✓", wrong:"هەڵەیە!",
-         hint:"وەرگێڕان", check:"پشکنین", lvl_all:"هەموو ئاست", lvl_label:"ئاست هەڵبژێرە",
-         tap_hint:"پەیەکان بکلێکە بۆ دروستکردنی ڕستە" },
-    tr:{ title:"Satz Puzzle", sub:"Cümle kur", start:"Başla", back:"Geri",
-         score:"Puan", restart:"Tekrar", correct:"Doğru! ✓", wrong:"Yanlış!",
-         hint:"Çeviri", check:"Kontrol et", lvl_all:"Tüm seviyeler", lvl_label:"Seviye seç",
-         tap_hint:"Kelimelere tıklayarak cümle kur" },
-    en:{ title:"Satz Puzzle", sub:"Build a sentence", start:"Start", back:"Back",
-         score:"Score", restart:"Restart", correct:"Correct! ✓", wrong:"Wrong!",
-         hint:"Translation", check:"Check", lvl_all:"All levels", lvl_label:"Choose level",
-         tap_hint:"Tap words to build the sentence" },
-    ar:{ title:"Satz Puzzle", sub:"كوّن جملة", start:"ابدأ", back:"رجوع",
-         score:"نتيجة", restart:"إعادة", correct:"صحيح! ✓", wrong:"خطأ!",
-         hint:"الترجمة", check:"تحقق", lvl_all:"جميع المستويات", lvl_label:"اختر المستوى",
-         tap_hint:"اضغط على الكلمات لبناء الجملة" },
-  "es":{"title":"Puzzle de satz","sub":"Construir una oración","start":"Comienzo","back":"Atrás","score":"Puntuación","restart":"Reiniciar","correct":"¡Correcto! ✓","wrong":"¡Equivocado!","hint":"Traducción","check":"Comprobar","lvl_all":"Todos los niveles","lvl_label":"Elegir nivel","tap_hint":"Toque suavemente las palabras para construir la oración"}};
-  SPT.uk = { title:"Satz Puzzle", sub:"Склади речення", start:"Почати", back:"Назад", score:"Бали", restart:"Ще раз", correct:"Правильно! ✓", wrong:"Неправильно!", hint:"Переклад", check:"Перевірити", lvl_all:"Усі рівні", lvl_label:"Оберіть рівень", tap_hint:"Торкайтеся слів, щоб скласти речення" };
-  SPT.fa = { title:"Satz Puzzle", sub:"جمله بساز", start:"شروع", back:"بازگشت", score:"امتیاز", restart:"دوباره", correct:"درست! ✓", wrong:"غلط!", hint:"ترجمه", check:"بررسی", lvl_all:"همه سطوح", lvl_label:"انتخاب سطح", tap_hint:"روی واژه‌ها بزن تا جمله بسازی" };
-  const spt = k => (SPT[lang]||SPT.tr)[k] || (SPT.tr[k]||k);
-  const LEVELS = ['All','A1','A2','B1','B2','C1'];
-  const getNat = (item) => lang==='tr'?item.tr:lang==='ku'?item.ku:lang==='ar'?item.ar:lang==='uk'?(item.uk||item.en):lang==='fa'?(item.fa||item.en):(item[lang]||item.en);
-  const speak = (text) => {
-    if(!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang='de-DE'; u.rate=0.82;
-    window.speechSynthesis.speak(u);
-  };
-
-  const [phase,    setPhase]    = useState('setup');
-  const [selLvl,   setSelLvl]   = useState('All');
-  const [questions,setQuestions]= useState([]);
-  const [qIdx,     setQIdx]     = useState(0);
-  const [bank,     setBank]     = useState([]);   // available word chips {id,word}
-  const [answer,   setAnswer]   = useState([]);   // placed chips
-  const [status,   setStatus]   = useState(null); // null | 'correct' | 'wrong'
-  const [score,    setScore]    = useState(0);
-  const timerRef = useRef(null);
-
-  const startGame = () => {
-    let pool = selLvl==='All' ? SATZ_DATA : SATZ_DATA.filter(d=>d.lv===selLvl);
-    if(pool.length < 5) pool = SATZ_DATA;
-    const qs = shuffleArr(pool).slice(0,10);
-    setQuestions(qs);
-    setQIdx(0);
-    setScore(0);
-    loadQuestion(qs[0]);
-    setPhase('game');
-  };
-
-  const loadQuestion = (q) => {
-    const words = q.de.replace(/[.,!?]/g,'').split(' ').filter(Boolean);
-    setBank(shuffleArr(words).map((w,i)=>({id:`${i}-${w}`,word:w})));
-    setAnswer([]);
-    setStatus(null);
-  };
-
-  const addWord = (chip) => {
-    if(status) return;
-    setBank(b=>b.filter(c=>c.id!==chip.id));
-    setAnswer(a=>[...a,chip]);
-  };
-
-  const removeWord = (chip) => {
-    if(status) return;
-    setAnswer(a=>a.filter(c=>c.id!==chip.id));
-    setBank(b=>[...b,chip]);
-  };
-
-  // Auto-check when all words placed
-  useEffect(()=>{
-    if(phase!=='game' || !questions[qIdx]) return;
-    const q = questions[qIdx];
-    const total = q.de.replace(/[.,!?]/g,'').split(' ').filter(Boolean).length;
-    if(answer.length === total && bank.length === 0){
-      checkAnswer();
-    }
-  },[answer, bank]);
-
-  const checkAnswer = () => {
-    const q = questions[qIdx];
-    const correct = q.de.replace(/[.,!?]/g,'').split(' ').filter(Boolean);
-    const given   = answer.map(c=>c.word);
-    const isRight = JSON.stringify(correct)===JSON.stringify(given);
-    setStatus(isRight ? 'correct' : 'wrong');
-    if(isRight) setScore(s=>s+1);
-    speak(q.de);
-    timerRef.current = setTimeout(()=>{
-      const nxt = qIdx+1;
-      if(nxt >= questions.length){ setPhase('result'); }
-      else {
-        setQIdx(nxt);
-        loadQuestion(questions[nxt]);
-      }
-    }, isRight ? 1300 : 2200);
-  };
-
-  useEffect(()=>()=>{if(timerRef.current)clearTimeout(timerRef.current);},[]);
-
-  /* SETUP */
-  if(phase==='setup') return (
-    <div style={{maxWidth:480,margin:'0 auto',padding:'8px 0'}}>
-      <button onClick={onBack} className="s-glassback" style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20}}>← {spt('back')}</button>
-      <div style={{textAlign:'center',marginBottom:28}}>
-        <div style={{fontSize:44}}>🧩</div>
-        <div style={{fontWeight:800,fontSize:22,marginTop:8}}>{spt('title')}</div>
-        <div style={{fontSize:14,color:'var(--muted)',marginTop:4}}>{spt('sub')}</div>
-      </div>
-      <div style={{...CARD, padding:18, marginBottom:22}}>
-        <div style={{fontSize:12,fontWeight:700,color:'var(--muted)',letterSpacing:'.06em',marginBottom:12}}>{spt('lvl_label')}</div>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          {LEVELS.map(lv=>(
-            <button key={lv} onClick={()=>setSelLvl(lv)}
-              style={{padding:'8px 16px',borderRadius:10,border:`2px solid ${selLvl===lv?'#30A46C':'#ddd'}`,
-                background:selLvl===lv?'rgba(48,164,108,.1)':'#fff',color:selLvl===lv?'#30A46C':'#555',
-                fontWeight:selLvl===lv?700:500,fontSize:14,cursor:'pointer',transition:'all .15s'}}>
-              {lv==='All'?spt('lvl_all'):lv}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div style={{textAlign:'center',marginBottom:22,fontSize:13,color:'#888'}}>{spt('tap_hint')}</div>
-      <button onClick={startGame}
-        style={{width:'100%',padding:'14px',borderRadius:14,border:'none',background:'linear-gradient(135deg,#30A46C,#12a15a)',color:'#fff',fontWeight:700,fontSize:16,cursor:'pointer'}}>
-        {spt('start')} →
-      </button>
-    </div>
-  );
-
-  /* RESULT */
-  if(phase==='result'){
-    const pct = Math.round((score/questions.length)*100);
-    return (
-      <div style={{maxWidth:420,margin:'0 auto',textAlign:'center',padding:'32px 0'}}>
-        <div style={{fontSize:56}}>{pct>=80?'🏆':pct>=50?'👍':'💪'}</div>
-        <div style={{fontWeight:800,fontSize:22,margin:'16px 0 6px'}}>{spt('score')}</div>
-        <div style={{fontSize:52,fontWeight:900,color:'#30A46C',lineHeight:1}}>{score}<span style={{fontSize:22,color:'#aaa'}}> / {questions.length}</span></div>
-        <div style={{fontSize:24,marginTop:6,fontWeight:700,color:pct>=70?'#30A46C':'#f97316'}}>{pct}%</div>
-        <div style={{display:'flex',gap:12,marginTop:32,justifyContent:'center'}}>
-          <button onClick={()=>setPhase('setup')} style={{padding:'12px 28px',borderRadius:12,border:'1px solid #ddd',background:'var(--surface)',fontWeight:600,fontSize:15,cursor:'pointer'}}>{spt('back')}</button>
-          <button onClick={startGame} style={{padding:'12px 28px',borderRadius:12,border:'none',background:'linear-gradient(135deg,#30A46C,#12a15a)',color:'#fff',fontWeight:700,fontSize:15,cursor:'pointer'}}>{spt('restart')}</button>
-        </div>
-      </div>
-    );
-  }
-
-  /* GAME */
-  const q = questions[qIdx];
-  const correctWords = q.de.replace(/[.,!?]/g,'').split(' ').filter(Boolean);
-
-  return (
-    <div style={{maxWidth:520,margin:'0 auto'}}>
-      {/* Progress bar */}
-      <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:20}}>
-        <button onClick={()=>{if(timerRef.current)clearTimeout(timerRef.current);setPhase('setup');}}
-          style={{background:'none',border:'none',color:'var(--muted)',cursor:'pointer',fontSize:18}}>←</button>
-        <div style={{flex:1,height:7,background:'var(--line)',borderRadius:4}}>
-          <div style={{height:'100%',width:`${(qIdx/questions.length)*100}%`,background:'linear-gradient(90deg,#30A46C,#12a15a)',borderRadius:4,transition:'width .4s'}}/>
-        </div>
-        <div style={{fontSize:13,color:'var(--muted)',fontWeight:600}}>{qIdx+1}/{questions.length}</div>
-      </div>
-
-      {/* Translation hint card */}
-      <div style={{...CARD, padding:'18px 20px', marginBottom:16}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
-          <div style={{display:'inline-block',padding:'3px 10px',borderRadius:20,background:'rgba(48,164,108,.1)',color:'#1F8A57',fontSize:12,fontWeight:700,letterSpacing:'.08em'}}>{q.lv}</div>
-          <button onClick={()=>speak(q.de)} style={{width:32,height:32,borderRadius:8,border:'1px solid #eee',background:'var(--surface-hi)',cursor:'pointer',fontSize:14}}>🔊</button>
-        </div>
-        <div style={{fontSize:13,color:'#666',fontWeight:500,marginBottom:4}}>{spt('hint')}</div>
-        <div style={{fontSize:17,fontWeight:600,color:'#1a1a2e'}}>{getNat(q)}</div>
-      </div>
-
-      {/* Answer zone */}
-      <div style={{minHeight:58,background:status==='correct'?'rgba(48,164,108,.08)':status==='wrong'?'rgba(229,72,77,.06)':'color-mix(in srgb, var(--acc) 4%, transparent)',
-        border:`2px dashed ${status==='correct'?'#30A46C':status==='wrong'?'#E5484D':'#c7c7e8'}`,
-        borderRadius:16,padding:'10px 12px',marginBottom:16,display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',minWidth:0,transition:'all .2s'}}>
-        {answer.length===0 && !status &&
-          <span style={{color:'var(--muted)',fontSize:13,fontStyle:'italic'}}>{spt('tap_hint')}</span>}
-        {answer.map(chip=>(
-          <button key={chip.id} onClick={()=>removeWord(chip)} disabled={!!status}
-            style={{padding:'8px 14px',borderRadius:10,border:`1.5px solid ${status==='correct'?'#30A46C':status==='wrong'?'#E5484D':'var(--acc)'}`,
-              background:status==='correct'?'rgba(48,164,108,.15)':status==='wrong'?'rgba(229,72,77,.1)':'color-mix(in srgb, var(--acc) 8%, transparent)',
-              color:status==='correct'?'#30A46C':status==='wrong'?'#E5484D':'var(--acc)',
-              fontWeight:600,fontSize:15,cursor:status?'default':'pointer',transition:'all .15s'}}>
-            {chip.word}
-          </button>
-        ))}
-      </div>
-
-      {/* Feedback */}
-      {status && (
-        <div style={{textAlign:'center',marginBottom:12,padding:'10px',borderRadius:12,
-          background:status==='correct'?'rgba(48,164,108,.1)':'rgba(229,72,77,.08)',
-          border:`1px solid ${status==='correct'?'#30A46C44':'#E5484D44'}`}}>
-          <div style={{fontWeight:700,fontSize:16,color:status==='correct'?'#30A46C':'#E5484D'}}>
-            {status==='correct' ? spt('correct') : spt('wrong')}
-          </div>
-          {status==='wrong' &&
-            <div style={{fontSize:13,color:'#666',marginTop:4}}>{correctWords.join(' ')}</div>}
-        </div>
-      )}
-
-      {/* Word bank */}
-      <div style={{background:'var(--surface-hi)',borderRadius:16,padding:'12px',border:'1px solid var(--line)',display:'flex',flexWrap:'wrap',gap:8}}>
-        {bank.map(chip=>(
-          <button key={chip.id} onClick={()=>addWord(chip)} disabled={!!status}
-            style={{padding:'8px 14px',borderRadius:10,border:'1.5px solid #ddd',background:'var(--surface)',
-              color:'#1a1a2e',fontWeight:600,fontSize:15,cursor:status?'default':'pointer',
-              boxShadow:'0 1px 4px rgba(0,0,0,.07)',transition:'all .15s'}}>
-            {chip.word}
-          </button>
-        ))}
-        {bank.length===0 && !status && <span style={{color:'var(--muted)',fontSize:13}}>—</span>}
-      </div>
-    </div>
-  );
-}
 
 // ── Artikel Quiz — veri ───────────────────────────────────────────────
 const ARTIKEL_DATA = [
   // A1
   {w:"Hund",     a:"der",ku:"سەگ",          tr:"Köpek",          en:"Dog",            ar:"كلب",          lv:"A1", fa:"سگ","es":"Perro"},
   {w:"Frau",     a:"die",ku:"ژن",            tr:"Kadın",          en:"Woman",          ar:"امرأة",        lv:"A1", fa:"زن","es":"Mujer"},
-  {w:"Kind",     a:"das",ku:"منداڵ",         tr:"Çocuk",          en:"Child",          ar:"طفل",          lv:"A1", fa:"کودک خردسال","es":"Niño"},
-  {w:"Mann",     a:"der",ku:"پیاو",          tr:"Adam",           en:"Man",            ar:"رجل",          lv:"A1", fa:"مرد انسان","es":"Hombre"},
+  {w:"Kind",     a:"das",ku:"منداڵ",         tr:"Çocuk",          en:"Child",          ar:"طفل",          lv:"A1", fa:"بچه","es":"Niño"},
+  {w:"Mann",     a:"der",ku:"پیاو",          tr:"Adam",           en:"Man",            ar:"رجل",          lv:"A1", fa:"مرد","es":"Hombre"},
   {w:"Haus",     a:"das",ku:"خانوو",         tr:"Ev",             en:"House",          ar:"بيت",          lv:"A1", fa:"خانه","es":"Casa"},
   {w:"Auto",     a:"das",ku:"ئۆتۆمبێل",     tr:"Araba",          en:"Car",            ar:"سيارة",        lv:"A1", fa:"اتومبیل","es":"Coche"},
   {w:"Buch",     a:"das",ku:"کتێب",          tr:"Kitap",          en:"Book",           ar:"كتاب",         lv:"A1", fa:"کتاب","es":"Libro"},
   {w:"Schule",   a:"die",ku:"قوتابخانە",     tr:"Okul",           en:"School",         ar:"مدرسة",        lv:"A1", fa:"مدرسه","es":"Escuela"},
-  {w:"Stadt",    a:"die",ku:"شار",           tr:"Şehir",          en:"City",           ar:"مدينة",        lv:"A1", fa:"سیتی","es":"Ciudad"},
-  {w:"Tisch",    a:"der",ku:"مێز",           tr:"Masa",           en:"Table",          ar:"طاولة",        lv:"A1", fa:"جدول","es":"Cuadro"},
-  {w:"Stuhl",    a:"der",ku:"کورسی",         tr:"Sandalye",       en:"Chair",          ar:"كرسي",         lv:"A1", fa:"صندلی","es":"Presidente"},
+  {w:"Stadt",    a:"die",ku:"شار",           tr:"Şehir",          en:"City",           ar:"مدينة",        lv:"A1", fa:"شهر","es":"Ciudad"},
+  {w:"Tisch",    a:"der",ku:"مێز",           tr:"Masa",           en:"Table",          ar:"طاولة",        lv:"A1", fa:"میز","es":"Mesa"},
+  {w:"Stuhl",    a:"der",ku:"کورسی",         tr:"Sandalye",       en:"Chair",          ar:"كرسي",         lv:"A1", fa:"صندلی","es":"Silla"},
   {w:"Wasser",   a:"das",ku:"ئاو",           tr:"Su",             en:"Water",          ar:"ماء",          lv:"A1", fa:"آب","es":"Agua"},
   {w:"Brot",     a:"das",ku:"نان",           tr:"Ekmek",          en:"Bread",          ar:"خبز",          lv:"A1", fa:"نان","es":"Pan"},
-  {w:"Straße",   a:"die",ku:"کوچە",          tr:"Sokak",          en:"Street",         ar:"شارع",         lv:"A1", fa:"خیابان","es":"Calle"},
-  {w:"Tür",      a:"die",ku:"دەرگا",         tr:"Kapı",           en:"Door",           ar:"باب",          lv:"A1", fa:"درب","es":"Puerta"},
-  {w:"Tag",      a:"der",ku:"ڕۆژ",           tr:"Gün",            en:"Day",            ar:"يوم",          lv:"A1", fa:"روز جهانی روز","es":"Día"},
-  {w:"Zeit",     a:"die",ku:"کات",           tr:"Zaman",          en:"Time",           ar:"وقت",          lv:"A1", fa:"زمان","es":"Hora"},
-  {w:"Jahr",     a:"das",ku:"ساڵ",           tr:"Yıl",            en:"Year",           ar:"سنة",          lv:"A1", fa:"سال نو","es":"Año"},
-  {w:"Hand",     a:"die",ku:"دەست",          tr:"El",             en:"Hand",           ar:"يد",           lv:"A1", fa:"دست دستی","es":"Mano"},
+  {w:"Straße",   a:"die",ku:"شەقام",          tr:"Sokak",          en:"Street",         ar:"شارع",         lv:"A1", fa:"خیابان","es":"Calle"},
+  {w:"Tür",      a:"die",ku:"دەرگا",         tr:"Kapı",           en:"Door",           ar:"باب",          lv:"A1", fa:"در","es":"Puerta"},
+  {w:"Tag",      a:"der",ku:"ڕۆژ",           tr:"Gün",            en:"Day",            ar:"يوم",          lv:"A1", fa:"روز","es":"Día"},
+  {w:"Zeit",     a:"die",ku:"کات",           tr:"Zaman",          en:"Time",           ar:"وقت",          lv:"A1", fa:"زمان","es":"Tiempo"},
+  {w:"Jahr",     a:"das",ku:"ساڵ",           tr:"Yıl",            en:"Year",           ar:"سنة",          lv:"A1", fa:"سال","es":"Año"},
+  {w:"Hand",     a:"die",ku:"دەست",          tr:"El",             en:"Hand",           ar:"يد",           lv:"A1", fa:"دست","es":"Mano"},
   {w:"Auge",     a:"das",ku:"چاو",           tr:"Göz",            en:"Eye",            ar:"عين",          lv:"A1", fa:"چشم","es":"Ojo"},
-  {w:"Nacht",    a:"die",ku:"شەو",           tr:"Gece",           en:"Night",          ar:"ليل",          lv:"A1", fa:"شبهای شب","es":"Noche"},
-  {w:"Geld",     a:"das",ku:"پارە",          tr:"Para",           en:"Money",          ar:"مال",          lv:"A1", fa:"پول نقد","es":"Dinero"},
+  {w:"Nacht",    a:"die",ku:"شەو",           tr:"Gece",           en:"Night",          ar:"ليل",          lv:"A1", fa:"شب","es":"Noche"},
+  {w:"Geld",     a:"das",ku:"پارە",          tr:"Para",           en:"Money",          ar:"مال",          lv:"A1", fa:"پول","es":"Dinero"},
   {w:"Fenster",  a:"das",ku:"پەنجەرە",       tr:"Pencere",        en:"Window",         ar:"نافذة",        lv:"A1", fa:"پنجره","es":"Ventana"},
-  {w:"Bett",     a:"das",ku:"جێگا",          tr:"Yatak",          en:"Bed",            ar:"سرير",         lv:"A1", fa:"تخت خواب تخت","es":"Cama"},
+  {w:"Bett",     a:"das",ku:"جێگا",          tr:"Yatak",          en:"Bed",            ar:"سرير",         lv:"A1", fa:"تخت‌خواب","es":"Cama"},
   {w:"Katze",    a:"die",ku:"پشیلە",         tr:"Kedi",           en:"Cat",            ar:"قطة",          lv:"A1", fa:"گربه","es":"Gato"},
   // A2/B1
-  {w:"Sprache",  a:"die",ku:"زمان",          tr:"Dil",            en:"Language",       ar:"لغة",          lv:"A2", fa:"زبان انگلیسی","es":"Idioma"},
+  {w:"Sprache",  a:"die",ku:"زمان",          tr:"Dil",            en:"Language",       ar:"لغة",          lv:"A2", fa:"زبان","es":"Idioma"},
   {w:"Arbeit",   a:"die",ku:"کار",           tr:"İş",             en:"Work",           ar:"عمل",          lv:"A2", fa:"کار","es":"Trabajo"},
   {w:"Familie",  a:"die",ku:"خێزان",         tr:"Aile",           en:"Family",         ar:"عائلة",        lv:"A2", fa:"خانواده","es":"Familia"},
   {w:"Freund",   a:"der",ku:"هاوڕێ",         tr:"Erkek arkadaş",  en:"Friend",         ar:"صديق",         lv:"A2", fa:"دوست","es":"Amigo"},
   {w:"Musik",    a:"die",ku:"موسیقا",        tr:"Müzik",          en:"Music",          ar:"موسيقى",       lv:"A2", fa:"موسیقی","es":"Música"},
   {w:"Computer", a:"der",ku:"کۆمپیوتەر",    tr:"Bilgisayar",     en:"Computer",       ar:"حاسوب",        lv:"A2", fa:"کامپیوتر","es":"Computadora"},
-  {w:"Film",     a:"der",ku:"فیلم",          tr:"Film",           en:"Movie",          ar:"فيلم",         lv:"A2", fa:"فیلم سینمایی","es":"Película"},
-  {w:"Zimmer",   a:"das",ku:"ژوور",          tr:"Oda",            en:"Room",           ar:"غرفة",         lv:"A2", fa:"اتاق","es":"Sala"},
+  {w:"Film",     a:"der",ku:"فیلم",          tr:"Film",           en:"Movie",          ar:"فيلم",         lv:"A2", fa:"فیلم","es":"Película"},
+  {w:"Zimmer",   a:"das",ku:"ژوور",          tr:"Oda",            en:"Room",           ar:"غرفة",         lv:"A2", fa:"اتاق","es":"Habitación"},
   {w:"Küche",    a:"die",ku:"چێشتخانە",      tr:"Mutfak",         en:"Kitchen",        ar:"مطبخ",         lv:"A2", fa:"آشپزخانه","es":"Cocina"},
   {w:"Woche",    a:"die",ku:"هەفتە",         tr:"Hafta",          en:"Week",           ar:"أسبوع",        lv:"A2", fa:"هفته","es":"Semana"},
   {w:"Stunde",   a:"die",ku:"کاتژمێر",       tr:"Saat",           en:"Hour",           ar:"ساعة",         lv:"A2", fa:"ساعت","es":"Hora"},
-  {w:"Bahnhof",  a:"der",ku:"قەرەقۆڵ",      tr:"İstasyon",       en:"Train station",  ar:"محطة قطار",    lv:"A2", fa:"ایستگاه قطار","es":"Estación de tren"},
+  {w:"Bahnhof",  a:"der",ku:"وێستگەی شەمەندەفەر",      tr:"İstasyon",       en:"Train station",  ar:"محطة قطار",    lv:"A2", fa:"ایستگاه قطار","es":"Estación de tren"},
   {w:"Zeitung",  a:"die",ku:"ڕۆژنامە",       tr:"Gazete",         en:"Newspaper",      ar:"جريدة",        lv:"A2", fa:"روزنامه","es":"Periódico"},
   {w:"Blume",    a:"die",ku:"گوڵ",           tr:"Çiçek",          en:"Flower",         ar:"زهرة",         lv:"A2", fa:"گل","es":"Flor"},
-  {w:"Tier",     a:"das",ku:"ئاژەڵ",         tr:"Hayvan",         en:"Animal",         ar:"حيوان",        lv:"A2", fa:"حیوانات","es":"Animales"},
+  {w:"Tier",     a:"das",ku:"ئاژەڵ",         tr:"Hayvan",         en:"Animal",         ar:"حيوان",        lv:"A2", fa:"حیوان","es":"Animal"},
   {w:"Flugzeug", a:"das",ku:"فڕۆکە",        tr:"Uçak",           en:"Airplane",       ar:"طائرة",        lv:"A2", fa:"هواپیما","es":"Avión"},
   {w:"Zug",      a:"der",ku:"ترێن",          tr:"Tren",           en:"Train",          ar:"قطار",         lv:"A2", fa:"قطار","es":"Tren"},
-  {w:"Wetter",   a:"das",ku:"کەش و هەوا",   tr:"Hava durumu",    en:"Weather",        ar:"طقس",          lv:"A2", fa:"آب و هوا","es":"Meteorología"},
+  {w:"Wetter",   a:"das",ku:"کەش و هەوا",   tr:"Hava durumu",    en:"Weather",        ar:"طقس",          lv:"A2", fa:"آب و هوا","es":"Tiempo"},
   {w:"Farbe",    a:"die",ku:"ڕەنگ",          tr:"Renk",           en:"Color",          ar:"لون",          lv:"A2", fa:"رنگ","es":"Color"},
   // B1
-  {w:"Beruf",    a:"der",ku:"پیشە",          tr:"Meslek",         en:"Profession",     ar:"مهنة",         lv:"B1", fa:"حرفه ای","es":"Profesión"},
-  {w:"Prüfung",  a:"die",ku:"تاقیکردنەوە",  tr:"Sınav",          en:"Exam",           ar:"امتحان",       lv:"B1", fa:"امتحان کنکور","es":"Examen"},
+  {w:"Beruf",    a:"der",ku:"پیشە",          tr:"Meslek",         en:"Profession",     ar:"مهنة",         lv:"B1", fa:"شغل","es":"Profesión"},
+  {w:"Prüfung",  a:"die",ku:"تاقیکردنەوە",  tr:"Sınav",          en:"Exam",           ar:"امتحان",       lv:"B1", fa:"امتحان","es":"Examen"},
   {w:"Reise",    a:"die",ku:"گەشت",          tr:"Seyahat",        en:"Journey",        ar:"رحلة",         lv:"B1", fa:"سفر","es":"Viaje"},
-  {w:"Lösung",   a:"die",ku:"چارەسەر",       tr:"Çözüm",          en:"Solution",       ar:"حل",           lv:"B1", fa:"راه حل","es":"Solución"},
+  {w:"Lösung",   a:"die",ku:"چارەسەر",       tr:"Çözüm",          en:"Solution",       ar:"حل",           lv:"B1", fa:"راه‌حل","es":"Solución"},
   {w:"Fehler",   a:"der",ku:"هەڵە",          tr:"Hata",           en:"Mistake",        ar:"خطأ",          lv:"B1", fa:"اشتباه","es":"Error"},
-  {w:"Grund",    a:"der",ku:"هۆکار",         tr:"Sebep",          en:"Reason",         ar:"سبب",          lv:"B1", fa:"دلیل عقل","es":"Motivo"},
+  {w:"Grund",    a:"der",ku:"هۆکار",         tr:"Sebep",          en:"Reason",         ar:"سبب",          lv:"B1", fa:"دلیل","es":"Motivo"},
   {w:"Gesetz",   a:"das",ku:"یاسا",          tr:"Kanun",          en:"Law",            ar:"قانون",        lv:"B1", fa:"قانون","es":"Ley"},
   {w:"Erfahrung",a:"die",ku:"ئەزموون",       tr:"Deneyim",        en:"Experience",     ar:"تجربة",        lv:"B1", fa:"تجربه","es":"Experiencia"},
   {w:"Gesellschaft",a:"die",ku:"کۆمەڵگا",   tr:"Toplum",         en:"Society",        ar:"مجتمع",        lv:"B1", fa:"جامعه","es":"Sociedad"},
@@ -12799,443 +12563,21 @@ const ARTIKEL_DATA = [
   {w:"Einfluss", a:"der",ku:"کاریگەری",     tr:"Etki",           en:"Influence",      ar:"تأثير",        lv:"B2", fa:"نفوذ","es":"Influencia"},
   {w:"Konzept",  a:"das",ku:"کۆنسێپت",      tr:"Konsept",        en:"Concept",        ar:"مفهوم",        lv:"B2", fa:"مفهوم","es":"Concepto"},
   {w:"Verhalten",a:"das",ku:"ڕەفتار",       tr:"Davranış",       en:"Behaviour",      ar:"سلوك",         lv:"B2", fa:"رفتار","es":"Comportamiento"},
-  {w:"Bedeutung",a:"die",ku:"مانا",         tr:"Anlam",          en:"Meaning",        ar:"معنى",         lv:"B2", fa:"معنای معنا","es":"Significado"},
-  {w:"Maßnahme", a:"die",ku:"پێگامبەری",    tr:"Önlem",          en:"Measure",        ar:"إجراء",        lv:"B2", fa:"اندازه گیری","es":"Medida"},
-  {w:"Interesse",a:"das",ku:"بەرژەوەند",    tr:"İlgi",           en:"Interest",       ar:"اهتمام",       lv:"B2", fa:"علاقه مندی","es":"Intereses"},
+  {w:"Bedeutung",a:"die",ku:"مانا",         tr:"Anlam",          en:"Meaning",        ar:"معنى",         lv:"B2", fa:"معنا","es":"Significado"},
+  {w:"Maßnahme", a:"die",ku:"ڕێوشوێن",    tr:"Önlem",          en:"Measure",        ar:"إجراء",        lv:"B2", fa:"اقدام","es":"Medida"},
+  {w:"Interesse",a:"das",ku:"حەز",    tr:"İlgi",           en:"Interest",       ar:"اهتمام",       lv:"B2", fa:"علاقه","es":"Interés"},
   {w:"Auswirkung",a:"die",ku:"کاریگەری",   tr:"Sonuç etkisi",   en:"Effect",         ar:"تداعيات",      lv:"B2", fa:"اثر","es":"Efecto"},
-  {w:"Voraussetzung",a:"die",ku:"مەرج",    tr:"Koşul",          en:"Prerequisite",   ar:"شرط مسبق",     lv:"B2", fa:"پیش نیاز","es":"Prerrequisito"},
+  {w:"Voraussetzung",a:"die",ku:"مەرج",    tr:"Koşul",          en:"Prerequisite",   ar:"شرط مسبق",     lv:"B2", fa:"پیش‌شرط","es":"Requisito"},
   // C1/C2
-  {w:"Bewusstsein",  a:"das",ku:"هزر",     tr:"Bilinç",         en:"Awareness",      ar:"وعي",          lv:"C1", fa:"آگاهی","es":"Sensibilización"},
-  {w:"Überzeugung",  a:"die",ku:"باوەڕ",   tr:"İnanç",          en:"Conviction",     ar:"قناعة",        lv:"C1", fa:"محکومیت","es":"Condena"},
-  {w:"Eigenschaft",  a:"die",ku:"تایبەتمەندی", tr:"Özellik",   en:"Property",       ar:"خاصية",        lv:"C1", fa:"املاک و مستغلات","es":"Propiedad"},
-  {w:"Grundlage",    a:"die",ku:"بنچینە",  tr:"Temel",          en:"Foundation",     ar:"أساس",         lv:"C1", fa:"بنیاد","es":"Fundación"},
-  {w:"Wahrnehmung",  a:"die",ku:"تێگەیشتن",tr:"Algı",          en:"Perception",     ar:"إدراك",        lv:"C2", fa:"ادراک","es":"Percepción"},
-  {w:"Verantwortung",a:"die",ku:"پاسخدەری",tr:"Sorumluluk",    en:"Responsibility", ar:"مسؤولية",      lv:"C2", fa:"مسئولیت مسئولیت پذیری","es":"Responsabilidad"},
-  {w:"Zusammenhang", a:"der",ku:"پەیوەندی",tr:"Bağlantı",      en:"Context",        ar:"سياق",         lv:"C2", fa:"متن","es":"Contexto"},
+  {w:"Bewusstsein",  a:"das",ku:"هۆشیاری",     tr:"Bilinç",         en:"Awareness",      ar:"وعي",          lv:"C1", fa:"آگاهی","es":"Conciencia"},
+  {w:"Überzeugung",  a:"die",ku:"باوەڕ",   tr:"İnanç",          en:"Conviction",     ar:"قناعة",        lv:"C1", fa:"باور","es":"Convicción"},
+  {w:"Eigenschaft",  a:"die",ku:"تایبەتمەندی", tr:"Özellik",   en:"Property",       ar:"خاصية",        lv:"C1", fa:"ویژگی","es":"Característica"},
+  {w:"Grundlage",    a:"die",ku:"بنچینە",  tr:"Temel",          en:"Foundation",     ar:"أساس",         lv:"C1", fa:"بنیاد","es":"Base"},
+  {w:"Wahrnehmung",  a:"die",ku:"هەستپێکردن",tr:"Algı",          en:"Perception",     ar:"إدراك",        lv:"C2", fa:"ادراک","es":"Percepción"},
+  {w:"Verantwortung",a:"die",ku:"بەرپرسیارێتی",tr:"Sorumluluk",    en:"Responsibility", ar:"مسؤولية",      lv:"C2", fa:"مسئولیت","es":"Responsabilidad"},
+  {w:"Zusammenhang", a:"der",ku:"پەیوەندی",tr:"Bağlantı",      en:"Context",        ar:"سياق",         lv:"C2", fa:"ارتباط","es":"Relación"},
 ];
 
-// ── ArtikelQuiz ────────────────────────────────────────────────────────
-function ArtikelQuiz({ lang = "ku", onBack }) {
-  const AQT = {
-    ku:{ title:"ئارتیکل کویز", sub:"der، die، das — کامیانە؟", start:"دەست پێبکە", score:"ئەنجام", restart:"دووبارە", back:"گەڕانەوە", correct:"دروستە!", wrong:"هەڵەیە!", finish:"کۆتایی", lvl_all:"هەموو ئاست", lvl_label:"ئاست هەڵبژێرە", transl:"وەرگێڕان" },
-    tr:{ title:"Artikel Quiz",  sub:"der, die veya das?", start:"Başla", score:"Puan", restart:"Tekrar", back:"Geri", correct:"Doğru!", wrong:"Yanlış!", finish:"Bitir", lvl_all:"Tüm seviyeler", lvl_label:"Seviye seç", transl:"Çeviri" },
-    en:{ title:"Artikel Quiz",  sub:"der, die or das?", start:"Start", score:"Score", restart:"Restart", back:"Back", correct:"Correct!", wrong:"Wrong!", finish:"Finish", lvl_all:"All levels", lvl_label:"Choose level", transl:"Translation" },
-    ar:{ title:"اختبار المقالة",sub:"der أم die أم das؟", start:"ابدأ", score:"نتيجة", restart:"إعادة", back:"رجوع", correct:"صحيح!", wrong:"خطأ!", finish:"إنهاء", lvl_all:"جميع المستويات", lvl_label:"اختر المستوى", transl:"الترجمة" },
-  "es":{"title":"Artikel Quiz","sub":"¿Muere o muere?","start":"Comienzo","score":"Puntuación","restart":"Reiniciar","back":"Atrás","correct":"¡Correcto!","wrong":"¡Equivocado!","finish":"Terminar","lvl_all":"Todos los niveles","lvl_label":"Elegir nivel","transl":"Traducción"}};
-  AQT.uk = { title:"Artikel Quiz", sub:"der, die чи das?", start:"Почати", score:"Бали", restart:"Ще раз", back:"Назад", correct:"Правильно!", wrong:"Неправильно!", finish:"Завершити", lvl_all:"Усі рівні", lvl_label:"Оберіть рівень", transl:"Переклад" };
-  AQT.fa = { title:"Artikel Quiz", sub:"der، die یا das؟", start:"شروع", score:"امتیاز", restart:"دوباره", back:"بازگشت", correct:"درست!", wrong:"غلط!", finish:"پایان", lvl_all:"همه سطوح", lvl_label:"انتخاب سطح", transl:"ترجمه" };
-  const aqt = (k) => (AQT[lang]||AQT.tr)[k] || (AQT.tr[k]||k);
-
-  const LEVELS = ['All','A1','A2','B1','B2','C1','C2'];
-  const ART_COLOR = { der:'#3b82f6', die:'#e879f9', das:'#22c55e' };
-  const ART_BG    = { der:'#3b82f615', die:'#e879f915', das:'#22c55e15' };
-
-  const [phase,    setPhase]    = useState('setup');
-  const [selLvl,   setSelLvl]   = useState('All');
-  const [questions,setQuestions]= useState([]);
-  const [qIdx,     setQIdx]     = useState(0);
-  const [chosen,   setChosen]   = useState(null);
-  const [score,    setScore]    = useState(0);
-  const timerRef = useRef(null);
-
-  const getNat = (item) => lang==='tr' ? item.tr : lang==='ku' ? item.ku : lang==='ar' ? item.ar : lang==='uk' ? (item.uk||item.en) : lang==='fa' ? (item.fa||item.en) : (item[lang]||item.en);
-
-  const speak = (text) => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE'; u.rate = 0.85;
-    window.speechSynthesis.speak(u);
-  };
-
-  const startGame = () => {
-    let pool = selLvl==='All' ? ARTIKEL_DATA : ARTIKEL_DATA.filter(d=>d.lv===selLvl);
-    if (pool.length < 5) pool = ARTIKEL_DATA;
-    const qs = [...pool].sort(()=>Math.random()-0.5).slice(0,10);
-    setQuestions(qs); setQIdx(0); setScore(0); setChosen(null);
-    setPhase('game');
-  };
-
-  const handleAnswer = (art) => {
-    if (chosen) return;
-    setChosen(art);
-    const correct = questions[qIdx].a;
-    if (art===correct) setScore(s=>s+1);
-    speak(questions[qIdx].w);
-    timerRef.current = setTimeout(()=>{
-      const nxt = qIdx+1;
-      if (nxt>=questions.length) setPhase('result');
-      else { setQIdx(nxt); setChosen(null); }
-    }, 1400);
-  };
-
-  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
-
-  /* SETUP */
-  if (phase==='setup') return (
-    <div style={{ maxWidth:480, margin:'0 auto', padding:'8px 0' }}>
-      <button onClick={onBack} className="s-glassback" style={{ display:'inline-flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20 }}>← {aqt('back')}</button>
-      <div style={{ textAlign:'center', marginBottom:28 }}>
-        <div style={{ fontSize:44 }}>🎯</div>
-        <div style={{ fontWeight:800, fontSize:22, marginTop:8 }}>{aqt('title')}</div>
-        <div style={{ fontSize:14, color:'var(--muted)', marginTop:4 }}>{aqt('sub')}</div>
-      </div>
-      <div style={{ ...CARD, padding:18, marginBottom:22 }}>
-        <div style={{ fontSize:12,fontWeight:700,color:'var(--muted)',letterSpacing:'.06em',marginBottom:12 }}>{aqt('lvl_label')}</div>
-        <div style={{ display:'flex',gap:8,flexWrap:'wrap' }}>
-          {LEVELS.map(lv=>(
-            <button key={lv} onClick={()=>setSelLvl(lv)}
-              style={{ padding:'8px 16px',borderRadius:10,border:`2px solid ${selLvl===lv?'var(--acc)':'#ddd'}`,background:selLvl===lv?'color-mix(in srgb, var(--acc) 10%, transparent)':'#fff',color:selLvl===lv?'var(--acc)':'#555',fontWeight:selLvl===lv?700:500,fontSize:14,cursor:'pointer',transition:'all .15s' }}>
-              {lv==='All' ? aqt('lvl_all') : lv}
-            </button>
-          ))}
-        </div>
-      </div>
-      {/* Article color legend */}
-      <div style={{ display:'flex',gap:10,marginBottom:22,justifyContent:'center' }}>
-        {Object.entries(ART_COLOR).map(([a,c])=>(
-          <div key={a} style={{ display:'flex',alignItems:'center',gap:6,padding:'6px 14px',borderRadius:10,background:`${A(c,"15")}`,border:`1px solid ${A(c,"44")}` }}>
-            <div style={{ width:8,height:8,borderRadius:'50%',background:c }} />
-            <span style={{ fontWeight:700,color:c,fontSize:15 }}>{a}</span>
-          </div>
-        ))}
-      </div>
-      <button onClick={startGame}
-        style={{ width:'100%',padding:'14px',borderRadius:14,border:'none',background:'linear-gradient(135deg,#E5484D,#f97316)',color:'#fff',fontWeight:700,fontSize:16,cursor:'pointer' }}>
-        {aqt('start')} →
-      </button>
-    </div>
-  );
-
-  /* RESULT */
-  if (phase==='result') {
-    const pct = Math.round((score/questions.length)*100);
-    return (
-      <div style={{ maxWidth:420, margin:'0 auto', textAlign:'center', padding:'32px 0' }}>
-        <div style={{ fontSize:56 }}>{pct>=80?'🏆':pct>=50?'👍':'💪'}</div>
-        <div style={{ fontWeight:800,fontSize:22,margin:'16px 0 6px' }}>{aqt('score')}</div>
-        <div style={{ fontSize:52,fontWeight:900,color:'#E5484D',lineHeight:1 }}>{score}<span style={{ fontSize:22,color:'#aaa' }}> / {questions.length}</span></div>
-        <div style={{ fontSize:24,marginTop:6,color:pct>=70?'#30A46C':'#f97316',fontWeight:700 }}>{pct}%</div>
-        <div style={{ display:'flex',gap:12,marginTop:32,justifyContent:'center' }}>
-          <button onClick={()=>setPhase('setup')} style={{ padding:'12px 28px',borderRadius:12,border:'1px solid #ddd',background:'var(--surface)',fontWeight:600,fontSize:15,cursor:'pointer' }}>{aqt('back')}</button>
-          <button onClick={startGame} style={{ padding:'12px 28px',borderRadius:12,border:'none',background:'linear-gradient(135deg,#E5484D,#f97316)',color:'#fff',fontWeight:700,fontSize:15,cursor:'pointer' }}>{aqt('restart')}</button>
-        </div>
-      </div>
-    );
-  }
-
-  /* GAME */
-  const q = questions[qIdx];
-  const correct = q.a;
-  const isRight = chosen===correct;
-
-  return (
-    <div style={{ maxWidth:480, margin:'0 auto' }}>
-      {/* Progress */}
-      <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:24 }}>
-        <button onClick={()=>{if(timerRef.current)clearTimeout(timerRef.current);setPhase('setup');}} style={{ background:'none',border:'none',color:'var(--muted)',cursor:'pointer',fontSize:18 }}>←</button>
-        <div style={{ flex:1,height:7,background:'var(--line)',borderRadius:4 }}>
-          <div style={{ height:'100%',width:`${(qIdx/questions.length)*100}%`,background:'linear-gradient(90deg,#E5484D,#f97316)',borderRadius:4,transition:'width .4s' }} />
-        </div>
-        <div style={{ fontSize:13,color:'var(--muted)',fontWeight:600 }}>{qIdx+1}/{questions.length}</div>
-      </div>
-
-      {/* Word card */}
-      <div style={{ background:'var(--surface)',borderRadius:24,padding:'32px 24px',textAlign:'center',border:'1px solid var(--line)',boxShadow:'0 4px 20px rgba(0,0,0,.08)',marginBottom:28 }}>
-        {/* Level badge */}
-        <div style={{ display:'inline-block',padding:'3px 12px',borderRadius:20,background:'rgba(229,72,77,.1)',color:'#C93A3F',fontSize:12,fontWeight:700,letterSpacing:'.08em',marginBottom:16 }}>{q.lv}</div>
-        {/* Word + audio */}
-        <div style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:12,marginBottom:12 }}>
-          <div style={{ fontSize:38,fontWeight:900,color:'#1a1a2e',letterSpacing:'-.5px' }}>{q.w}</div>
-          <button onClick={()=>speak(q.w)} style={{ width:38,height:38,borderRadius:10,border:'1px solid #eee',background:'var(--surface-hi)',cursor:'pointer',fontSize:17 }}>🔊</button>
-        </div>
-        {/* Translation */}
-        <div style={{ fontSize:18,color:'#666',fontWeight:500 }}>{getNat(q)}</div>
-
-        {/* Feedback */}
-        {chosen && (
-          <div style={{ marginTop:16,padding:'10px 16px',borderRadius:12,
-            background: isRight?'#30A46C12':'#E5484D10',
-            border:`1px solid ${isRight?'#30A46C44':'#E5484D44'}` }}>
-            {isRight
-              ? <div style={{ color:'#1F8A57',fontWeight:700,fontSize:15 }}>{aqt('correct')} — <span style={{ color:ART_COLOR[correct] }}>{correct}</span> {q.w}</div>
-              : <div style={{ color:'#C93A3F',fontWeight:600,fontSize:14 }}>{aqt('wrong')} → <span style={{ color:ART_COLOR[correct],fontWeight:700 }}>{correct}</span> {q.w}</div>
-            }
-          </div>
-        )}
-      </div>
-
-      {/* Article buttons */}
-      <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:14 }}>
-        {['der','die','das'].map(art=>{
-          const isPicked  = chosen===art;
-          const isCorrect = chosen && art===correct;
-          const isWrong   = isPicked && !isCorrect;
-          return (
-            <button key={art} onClick={()=>handleAnswer(art)} disabled={!!chosen}
-              style={{ padding:'18px 8px',borderRadius:16,border:`2px solid ${isCorrect?ART_COLOR[art]:isWrong?'#E5484D':chosen?'#ddd':ART_COLOR[art]}`,
-                background: isCorrect?ART_BG[art]:isWrong?'#E5484D10':chosen?'#f8f8fb':ART_BG[art],
-                color: isCorrect?ART_COLOR[art]:isWrong?'#E5484D':chosen?'#bbb':ART_COLOR[art],
-                fontWeight:800,fontSize:22,cursor:chosen?'default':'pointer',
-                transition:'all .2s',
-                transform: isPicked?'scale(1.04)':'scale(1)',
-                boxShadow: isPicked?`0 4px 16px ${A(ART_COLOR[art],"44")}`:'none' }}>
-              {art}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ── WordMatch oyunu ────────────────────────────────────────────────────
-function WordMatch({ lang = "ku", onBack }) {
-  const LK = ['a1','b1','b2','c1','c2'];
-  const LL = ['A1','B1','B2','C1','C2'];
-  const LC = { ku:['هەموو','کردار','ناو','ڕەوانە'], tr:['Hepsi','Fiil','İsim','Sıfat'], en:['All','Verb','Noun','Adj.'], ar:['الكل','فعل','اسم','صفة'], uk:['Усі','Дієслово','Іменник','Прикм.'], fa:['همه','فعل','اسم','صفت'] ,"es":["Todos","Verbo","Nombre","Adj."]};
-  const LCK = ['all','fiil','isim','sifat'];
-  const WT = {
-    ku:{ ref:'ئاستی بنچینە', match:'ئاستی دۆشان', cat:'جۆری وشە', start:'یاری دەست پێبکە', drag_here:'وشەی هاوتا ئێرەی بکێشە', correct:'دروستە ✓', wrong:'هەڵەیە ✗', next:'دواتر', finish:'کۆتایی', score:'ئەنجامت', of:' / ', restart:'دووبارە', back:'گەڕانەوە', ex:'نموونە', listen:'گوێ بگرە', lvl_same:'ئاستەکان دەبێت جیاوازبن', tap_hint:'کرتە بکە یان بکێشە' },
-    tr:{ ref:'Referans seviye', match:'Eşleşme seviyesi', cat:'Kelime türü', start:'Oyunu başlat', drag_here:'Eş anlamlıyı sürükle', correct:'Doğru ✓', wrong:'Yanlış ✗', next:'İleri', finish:'Bitir', score:'Puanın', of:' / ', restart:'Tekrar', back:'Geri', ex:'Örnek', listen:'Dinle', lvl_same:'Seviyeler farklı olmalı', tap_hint:'Tıkla veya sürükle' },
-    en:{ ref:'Reference level', match:'Match level', cat:'Word type', start:'Start game', drag_here:'Drag the synonym here', correct:'Correct ✓', wrong:'Wrong ✗', next:'Next', finish:'Finish', score:'Score', of:' / ', restart:'Restart', back:'Back', ex:'Example', listen:'Listen', lvl_same:'Levels must be different', tap_hint:'Tap or drag' },
-    ar:{ ref:'المستوى المرجعي', match:'مستوى المطابقة', cat:'نوع الكلمة', start:'ابدأ اللعبة', drag_here:'اسحب الكلمة المرادفة', correct:'صحيح ✓', wrong:'خطأ ✗', next:'التالي', finish:'إنهاء', score:'نتيجتك', of:' / ', restart:'إعادة', back:'رجوع', ex:'مثال', listen:'استمع', lvl_same:'يجب أن تكون المستويات مختلفة', tap_hint:'انقر أو اسحب' },
-  "es":{"ref":"Nivel de referencia","match":"Nivel de coincidencia","cat":"Tipo de palabra","start":"Iniciar juego","drag_here":"Arrastre el sinónimo aquí","correct":"Correcto ✓","wrong":"Equivocado #","next":"Siguiente","finish":"Terminar","score":"Puntuación","of":"/","restart":"Reiniciar","back":"Atrás","ex":"Ejemplo","listen":"Escucha.","lvl_same":"Los niveles deben ser diferentes","tap_hint":"Toque o arrastre"}};
-  WT.uk = { ref:'Референсний рівень', match:'Рівень зіставлення', cat:'Тип слова', start:'Почати гру', drag_here:'Перетягніть синонім сюди', correct:'Правильно ✓', wrong:'Неправильно ✗', next:'Далі', finish:'Завершити', score:'Бали', of:' / ', restart:'Ще раз', back:'Назад', ex:'Приклад', listen:'Слухати', lvl_same:'Рівні мають відрізнятися', tap_hint:'Торкніться або перетягніть' };
-  WT.fa = { ref:"سطح مرجع", match:"سطح تطبیق", cat:"نوع واژه", start:"شروع بازی", drag_here:"مترادف را اینجا بکش", correct:"درست ✓", wrong:"غلط ✗", next:"بعدی", finish:"پایان", score:"امتیاز", of:" / ", restart:"دوباره", back:"بازگشت", ex:"مثال", listen:"گوش دادن", lvl_same:"سطوح باید متفاوت باشند", tap_hint:"بزن یا بکش" };
-  const wt = (k) => (WT[lang]||WT.tr)[k] || (WT.tr[k]||k);
-
-  const [phase,      setPhase]     = useState('setup');
-  const [lvl1,       setLvl1]      = useState(0);
-  const [lvl2,       setLvl2]      = useState(2);
-  const [categ,      setCateg]     = useState('all');
-  const [questions,  setQuestions] = useState([]);
-  const [poolData,   setPoolData]  = useState([]);
-  const [qIdx,       setQIdx]      = useState(0);
-  const [options,    setOptions]   = useState([]);
-  const [dropResult, setDropResult]= useState(null);
-  const [wrongGuess, setWrongGuess]= useState(null);
-  const [score,      setScore]     = useState(0);
-  const [dragging,   setDragging]  = useState(null);
-
-  const lc = (i) => ['#22c55e','#3b82f6','#6366f1','#f59e0b','#ef4444'][i];
-
-  const getEx = (item, lk) => {
-    const p = lk==='a1' ? '' : `_${lk}`;
-    const de  = item[`ex${p}`] || '';
-    const localizedKey = `ex${p}_${lang}`;
-    const nat = lang === 'de' ? '' : (item[localizedKey] || '');
-    return { de, nat: nat||'' };
-  };
-
-  const speak = (text) => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE'; u.rate = 0.85;
-    window.speechSynthesis.speak(u);
-  };
-
-  const buildOpts = (qs, idx, pool, k2) => {
-    const correct = qs[idx][k2];
-    const wrongs  = pool.filter(d => d[k2] && d.id !== qs[idx].id)
-                        .sort(() => Math.random()-0.5).slice(0,3).map(d => d[k2]);
-    return [correct, ...wrongs].sort(() => Math.random()-0.5);
-  };
-
-  const startGame = () => {
-    if (lvl1===lvl2) return;
-    const k1=LK[lvl1], k2=LK[lvl2];
-    let pool = categ==='fiil' ? FIIL_DATA : categ==='isim' ? ISIM_DATA : categ==='sifat' ? SIFAT_DATA : [...FIIL_DATA,...ISIM_DATA,...SIFAT_DATA];
-    pool = pool.filter(d => d[k1] && d[k2]);
-    const qs = [...pool].sort(() => Math.random()-0.5).slice(0, Math.min(10, pool.length));
-    setPoolData(pool); setQuestions(qs); setQIdx(0); setScore(0);
-    setDropResult(null); setWrongGuess(null);
-    setOptions(buildOpts(qs, 0, pool, k2));
-    setPhase('game');
-  };
-
-  const handleAnswer = (word) => {
-    if (dropResult) return;
-    const correct = questions[qIdx][LK[lvl2]];
-    if (word===correct) { setDropResult('correct'); setScore(s=>s+1); }
-    else { setDropResult('wrong'); setWrongGuess(word); }
-  };
-
-  const handleNext = () => {
-    const nxt = qIdx+1;
-    if (nxt >= questions.length) { setPhase('result'); return; }
-    setQIdx(nxt); setDropResult(null); setWrongGuess(null);
-    setOptions(buildOpts(questions, nxt, poolData, LK[lvl2]));
-  };
-
-  /* ── SETUP ── */
-  if (phase==='setup') return (
-    <div style={{ maxWidth:540, margin:'0 auto', padding:'8px 0' }}>
-      <button onClick={onBack} className="s-glassback" style={{ display:'inline-flex',alignItems:'center',gap:6,fontSize:14,marginBottom:20 }}>← {wt('back')}</button>
-      <div style={{ textAlign:'center', marginBottom:24 }}>
-        <div style={{ fontSize:40 }}>🃏</div>
-        <div style={{ fontWeight:800, fontSize:22, marginTop:8 }}>{tSpiel(lang,'wm_name')}</div>
-        <div style={{ fontSize:13, color:'var(--muted)', marginTop:4 }}>{tSpiel(lang,'wm_desc')}</div>
-      </div>
-      {/* Level 1 */}
-      <div style={{ ...CARD, padding:18, marginBottom:10 }}>
-        <div style={{ fontSize:12,fontWeight:700,color:'var(--muted)',letterSpacing:'.06em',marginBottom:10 }}>{wt('ref')}</div>
-        <div style={{ display:'flex',gap:8,flexWrap:'wrap' }}>
-          {LK.map((k,i)=>(
-            <button key={k} onClick={()=>setLvl1(i)}
-              style={{ padding:'8px 18px',borderRadius:10,border:`2px solid ${lvl1===i?lc(i):'#ddd'}`,background:lvl1===i?`${A(lc(i),"15")}`:'#fff',color:lvl1===i?lc(i):'#555',fontWeight:700,fontSize:15,cursor:'pointer',transition:'all .15s' }}>
-              {LL[i]}
-            </button>
-          ))}
-        </div>
-      </div>
-      {/* Level 2 */}
-      <div style={{ ...CARD, padding:18, marginBottom:10 }}>
-        <div style={{ fontSize:12,fontWeight:700,color:'var(--muted)',letterSpacing:'.06em',marginBottom:10 }}>{wt('match')}</div>
-        <div style={{ display:'flex',gap:8,flexWrap:'wrap' }}>
-          {LK.map((k,i)=>(
-            <button key={k} onClick={()=>setLvl2(i)}
-              style={{ padding:'8px 18px',borderRadius:10,border:`2px solid ${lvl2===i?lc(i):'#ddd'}`,background:lvl2===i?`${A(lc(i),"15")}`:'#fff',color:lvl2===i?lc(i):'#555',fontWeight:700,fontSize:15,cursor:'pointer',transition:'all .15s' }}>
-              {LL[i]}
-            </button>
-          ))}
-        </div>
-      </div>
-      {/* Category */}
-      <div style={{ ...CARD, padding:18, marginBottom:20 }}>
-        <div style={{ fontSize:12,fontWeight:700,color:'var(--muted)',letterSpacing:'.06em',marginBottom:10 }}>{wt('cat')}</div>
-        <div style={{ display:'flex',gap:8,flexWrap:'wrap' }}>
-          {LCK.map((k,i)=>(
-            <button key={k} onClick={()=>setCateg(k)}
-              style={{ padding:'8px 16px',borderRadius:10,border:`2px solid ${categ===k?'var(--acc)':'#ddd'}`,background:categ===k?'color-mix(in srgb, var(--acc) 10%, transparent)':'#fff',color:categ===k?'var(--acc)':'#555',fontWeight:600,fontSize:14,cursor:'pointer',transition:'all .15s' }}>
-              {(LC[lang]||LC.tr)[i]}
-            </button>
-          ))}
-        </div>
-      </div>
-      {lvl1===lvl2 && <div style={{ color:'#E5484D',fontSize:13,textAlign:'center',marginBottom:10 }}>{wt('lvl_same')}</div>}
-      <button onClick={startGame} disabled={lvl1===lvl2}
-        style={{ width:'100%',padding:'14px',borderRadius:14,border:'none',background:lvl1===lvl2?'#ccc':'linear-gradient(135deg,var(--acc-btn),var(--acc))',color:'#fff',fontWeight:700,fontSize:16,cursor:lvl1===lvl2?'not-allowed':'pointer' }}>
-        {wt('start')} →
-      </button>
-    </div>
-  );
-
-  /* ── RESULT ── */
-  if (phase==='result') {
-    const pct = Math.round((score/questions.length)*100);
-    return (
-      <div style={{ maxWidth:480,margin:'0 auto',textAlign:'center',padding:'32px 0' }}>
-        <div style={{ fontSize:56 }}>{pct>=70?'🏆':pct>=40?'👍':'💪'}</div>
-        <div style={{ fontWeight:800,fontSize:22,margin:'16px 0 6px' }}>{wt('score')}</div>
-        <div style={{ fontSize:52,fontWeight:900,color:'var(--acc-tx)',lineHeight:1 }}>{score}<span style={{ fontSize:22,color:'#aaa' }}>{wt('of')}{questions.length}</span></div>
-        <div style={{ fontSize:24,marginTop:6,color:pct>=70?'#30A46C':'#F76B15',fontWeight:700 }}>{pct}%</div>
-        <div style={{ display:'flex',gap:12,marginTop:32,justifyContent:'center' }}>
-          <button onClick={()=>setPhase('setup')} style={{ padding:'12px 28px',borderRadius:12,border:'1px solid #ddd',background:'var(--surface)',fontWeight:600,fontSize:15,cursor:'pointer' }}>{wt('back')}</button>
-          <button onClick={startGame} style={{ padding:'12px 28px',borderRadius:12,border:'none',background:'linear-gradient(135deg,var(--acc-btn),var(--acc))',color:'#fff',fontWeight:700,fontSize:15,cursor:'pointer' }}>{wt('restart')}</button>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── GAME ── */
-  const q = questions[qIdx];
-  const k1 = LK[lvl1], k2 = LK[lvl2];
-  const refWord = q[k1], correctWord = q[k2];
-  const exRef   = getEx(q, k1);
-  const exMatch = getEx(q, k2);
-
-  return (
-    <div style={{ maxWidth:540, margin:'0 auto' }}>
-      {/* Progress bar */}
-      <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:20 }}>
-        <button onClick={()=>setPhase('setup')} style={{ background:'none',border:'none',color:'#888',cursor:'pointer',fontSize:18 }}>←</button>
-        <div style={{ flex:1,height:7,background:'var(--line)',borderRadius:4 }}>
-          <div style={{ height:'100%',width:`${(qIdx/questions.length)*100}%`,background:'linear-gradient(90deg,var(--acc-btn),var(--acc))',borderRadius:4,transition:'width .4s' }} />
-        </div>
-        <div style={{ fontSize:13,color:'#888',whiteSpace:'nowrap',fontWeight:600 }}>{qIdx+1}/{questions.length}</div>
-      </div>
-
-      {/* Reference word */}
-      <div style={{ background:'linear-gradient(135deg,var(--acc-btn),var(--acc))',borderRadius:20,padding:'22px 20px',marginBottom:14,color:'#fff' }}>
-        <div style={{ fontSize:12,fontWeight:700,opacity:.65,letterSpacing:'.1em',marginBottom:6 }}>{LL[lvl1]}</div>
-        <div style={{ display:'flex',alignItems:'center',gap:10 }}>
-          <div style={{ fontSize:34,fontWeight:900,flex:1,lineHeight:1.15 }}>{refWord}</div>
-          <button onClick={()=>speak(refWord)} style={{ width:38,height:38,borderRadius:10,border:'none',background:'rgba(255,255,255,.2)',color:'#fff',cursor:'pointer',fontSize:17 }}>🔊</button>
-        </div>
-        {exRef.de && (
-          <div style={{ marginTop:12,fontSize:13,borderTop:'1px solid rgba(255,255,255,.2)',paddingTop:10 }}>
-            <div style={{ fontStyle:'italic',opacity:.9 }}>{exRef.de}</div>
-            {exRef.nat && <div style={{ marginTop:3,opacity:.65,fontSize:12 }}>{exRef.nat}</div>}
-          </div>
-        )}
-      </div>
-
-      {/* Drop zone */}
-      <div
-        onDragOver={e=>e.preventDefault()}
-        onDrop={e=>{ e.preventDefault(); handleAnswer(e.dataTransfer.getData('word')); }}
-        style={{ border:`2px dashed ${dropResult==='correct'?'#30A46C':dropResult==='wrong'?'#E5484D':'var(--acc)'}`,
-          borderRadius:16,padding:'16px 18px',marginBottom:16,
-          background:dropResult==='correct'?'#30A46C0e':dropResult==='wrong'?'#E5484D0e':'color-mix(in srgb, var(--acc) 4%, transparent)',
-          textAlign:'center',minHeight:68,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:5,
-          transition:'all .25s' }}>
-        {!dropResult && <>
-          <div style={{ fontSize:13,color:'var(--acc-tx)',fontWeight:600 }}>{wt('drag_here')}</div>
-          <div style={{ fontSize:12,color:'#bbb' }}>{LL[lvl1]} → {LL[lvl2]} · {wt('tap_hint')}</div>
-        </>}
-        {dropResult==='correct' && <>
-          <div style={{ fontSize:24,color:'#30A46C',fontWeight:800 }}>{correctWord}</div>
-          <div style={{ fontSize:13,color:'#30A46C',fontWeight:600 }}>{wt('correct')}</div>
-          {exMatch.de && <div style={{ fontSize:12,color:'#555',fontStyle:'italic',marginTop:4 }}>{exMatch.de}</div>}
-          {exMatch.nat && <div style={{ fontSize:12,color:'#888' }}>{exMatch.nat}</div>}
-          <button onClick={()=>speak(correctWord)} style={{ marginTop:6,padding:'4px 14px',borderRadius:8,border:'1px solid #30A46C44',background:'#30A46C10',color:'#30A46C',cursor:'pointer',fontSize:12 }}>🔊 {wt('listen')}</button>
-        </>}
-        {dropResult==='wrong' && <>
-          <div style={{ fontSize:13,color:'#E5484D',fontWeight:600 }}>{wt('wrong')}</div>
-          <div style={{ fontSize:12,color:'#555' }}>✓ <strong>{correctWord}</strong></div>
-          <button onClick={()=>speak(correctWord)} style={{ marginTop:4,padding:'3px 12px',borderRadius:8,border:'1px solid #ddd',background:'var(--surface)',cursor:'pointer',fontSize:12 }}>🔊 {correctWord}</button>
-        </>}
-      </div>
-
-      {/* Option cards */}
-      <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:18 }}>
-        {options.map((word,i)=>{
-          const isOk   = dropResult==='correct' && word===correctWord;
-          const isBad  = dropResult==='wrong'   && word===wrongGuess;
-          const reveal = dropResult==='wrong'   && word===correctWord;
-          return (
-            <div key={i}
-              draggable={!dropResult}
-              onDragStart={e=>{ e.dataTransfer.setData('word',word); setDragging(word); }}
-              onDragEnd={()=>setDragging(null)}
-              onClick={()=>handleAnswer(word)}
-              style={{ background:isOk?'#30A46C12':reveal?'#30A46C08':isBad?'#E5484D10':'var(--surface)',
-                border:`2px solid ${isOk?'#30A46C':reveal?'#30A46C55':isBad?'#E5484D':'var(--line)'}`,
-                borderRadius:14,padding:'15px 12px',textAlign:'center',
-                cursor:dropResult?'default':'grab',
-                opacity:dropResult&&!isOk&&!isBad&&!reveal?.45:1,
-                transition:'all .2s',userSelect:'none',
-                display:'flex',flexDirection:'column',alignItems:'center',gap:8 }}>
-              <div style={{ fontSize:15,fontWeight:700,color:'var(--ink)',lineHeight:1.3,wordBreak:'break-word' }}>{word}</div>
-              <button onClick={e=>{e.stopPropagation();speak(word);}}
-                style={{ padding:'3px 10px',borderRadius:7,border:'1px solid #eee',background:'var(--surface-hi)',cursor:'pointer',fontSize:12,color:'#666' }}>🔊</button>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Next */}
-      {dropResult && (
-        <button onClick={handleNext}
-          style={{ width:'100%',padding:'14px',borderRadius:14,border:'none',background:'linear-gradient(135deg,var(--acc-btn),var(--acc))',color:'#fff',fontWeight:700,fontSize:16,cursor:'pointer' }}>
-          {qIdx+1>=questions.length ? wt('finish') : wt('next')} →
-        </button>
-      )}
-    </div>
-  );
-}
 
 
 // ── Hikayeler (Masal) Dictionary — auto-generated coverage for MASALS story vocabulary ──
@@ -20402,7 +19744,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
   );
 }
 
-function ZahlkodeGame({ lang = "tr", onBack }) {
+function ZahlkodeGame({ lang = "tr", name, onBack }) {
   const ZK_T = {
     tr:{ back:"Geri", title:"Sayı Kodu", sub:"Şifreli kelimeleri çöz", choose:"Bölüm seç", chapter:"Bölüm", check:"Kontrol Et", wrong:"Bazı harfler yanlış — tekrar dene!", solved:"Tüm kelimeler doğru!", chapters:"Bölümler", next:"Sonraki" },
     uk:{ back:"Назад", title:"Числовий код", sub:"Розшифруй слова", choose:"Оберіть розділ", chapter:"Розділ", check:"Перевірити", wrong:"Деякі літери неправильні — спробуй ще раз!", solved:"Усі слова правильні!", chapters:"Розділи", next:"Далі" },
@@ -20569,7 +19911,7 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
       {w:'ZUSTAND',      c:'Wie etwas gerade ist'},
       {w:'VERLUST',      c:'Wenn man etwas verliert'},
       {w:'GEWINN',       c:'Wenn man etwas gewinnt'},
-      {w:'LOSUNG',       c:'Antwort auf ein Problem'},
+      {w:'LÖSUNG',       c:'Antwort auf ein Problem'},
     ],
     B2:[
       {w:'AMBIVALENZ',     c:'Zwiespältige Gefühle'},
@@ -20608,11 +19950,11 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
       {w:'FINANZIERUNG',   c:'Beschaffung von Geldmitteln'},
       {w:'SUBSTANZ',       c:'Das Wesentliche einer Sache'},
       {w:'PROJEKTION',     c:'Übertragung auf eine Fläche'},
-      {w:'KAPAZITAT',      c:'Maximale Aufnahmefähigkeit'},
-      {w:'DIVERSITAT',     c:'Vielfalt und Verschiedenartigkeit'},
-      {w:'FLEXIBILITAT',   c:'Anpassungsfähigkeit'},
-      {w:'STABILITAT',     c:'Gleichgewicht und Beständigkeit'},
-      {w:'VALIDITAT',      c:'Gültigkeit und Richtigkeit'},
+      {w:'KAPAZITÄT',      c:'Maximale Aufnahmefähigkeit'},
+      {w:'DIVERSITÄT',     c:'Vielfalt und Verschiedenartigkeit'},
+      {w:'FLEXIBILITÄT',   c:'Anpassungsfähigkeit'},
+      {w:'STABILITÄT',     c:'Gleichgewicht und Beständigkeit'},
+      {w:'VALIDITÄT',      c:'Gültigkeit und Richtigkeit'},
       {w:'TRANSPARENZ',    c:'Offenheit und Durchschaubarkeit'},
       {w:'POTENTIAL',      c:'Entwicklungsmöglichkeit'},
       {w:'GLOBALISIERUNG', c:'Weltweite wirtschaftliche Vernetzung'},
@@ -20667,11 +20009,11 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
       {w:'RATIONALISIERUNG', c:'Effizienzsteigerung durch Vernunft'},
       {w:'SYSTEMATISIERUNG', c:'Ordnen in ein System'},
       {w:'ZENTRALISIERUNG',  c:'Konzentration der Macht in der Mitte'},
-      {w:'LEGITIMITAT',      c:'Rechtmäßige Anerkennung'},
-      {w:'OBJEKTIVITAT',     c:'Unparteiische Betrachtung'},
-      {w:'AMBIGUITAT',       c:'Mehrdeutigkeit'},
+      {w:'LEGITIMITÄT',      c:'Rechtmäßige Anerkennung'},
+      {w:'OBJEKTIVITÄT',     c:'Unparteiische Betrachtung'},
+      {w:'AMBIGUITÄT',       c:'Mehrdeutigkeit'},
       {w:'TAXINOMIE',        c:'Systematische Klassifikation'},
-      {w:'LINEARITAT',       c:'Geradlinige Entwicklung'},
+      {w:'LINEARITÄT',       c:'Geradlinige Entwicklung'},
       {w:'TRANSZENDENZ',     c:'Überschreitung der Erfahrungsgrenzen'},
       {w:'VOLUNTARISMUS',    c:'Wille als Grundprinzip'},
     ],
@@ -20719,11 +20061,11 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
       {w:'SYNTAGMATISCH',      c:'Im linearen Sprachzusammenhang'},
       {w:'KATEGORISIERUNG',    c:'Einordnung in Kategorien'},
       {w:'KOMPARATIVISTIK',    c:'Vergleichende Wissenschaft'},
-      {w:'INTERTEXTUALITAT',   c:'Bezüge zwischen Texten'},
-      {w:'DISKURSIVITAT',      c:'Gedankenmäßige Durchdringung'},
-      {w:'UNIVOZITAT',         c:'Eindeutigkeit eines Begriffs'},
-      {w:'FUNGIBILITAT',       c:'Austauschbarkeit von Gütern'},
-      {w:'LIMINALT',           c:'Schwellenzustand zwischen zwei Phasen'},
+      {w:'INTERTEXTUALITÄT',   c:'Bezüge zwischen Texten'},
+      {w:'DISKURSIVITÄT',      c:'Gedankenmäßige Durchdringung'},
+      {w:'UNIVOZITÄT',         c:'Eindeutigkeit eines Begriffs'},
+      {w:'FUNGIBILITÄT',       c:'Austauschbarkeit von Gütern'},
+      {w:'LIMINALITÄT',           c:'Schwellenzustand zwischen zwei Phasen'},
       {w:'OSTENTATIV',         c:'Auffällig zur Schau gestellt'},
       {w:'DEKONTEXTUALISIERUNG',c:'Herauslösen aus dem Zusammenhang'},
     ],
@@ -20732,7 +20074,6 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
   const CEFR_LEVELS = ['A1','A2','B1','B2','C1','C2'];
   const PUZZLES_PER_LEVEL = 30;
   const WORDS_PER_PUZZLE = 5;
-  const ICONS = ['😊','😎','🧠','🏆','📚','🌍','💡','🎯','🔑','🌟'];
 
   // ── Helpers ───────────────────────────────────────────────────────────────
   function seededRng(seed) {
@@ -20742,8 +20083,8 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
 
   function buildCipher(lvl, puzzleNum) {
     const rng = seededRng(CEFR_LEVELS.indexOf(lvl) * 1000 + puzzleNum * 37);
-    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    for (let i = 25; i > 0; i--) { const j = Math.floor(rng() * (i+1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
+    for (let i = letters.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i+1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
     const l2n = {}; const n2l = {};
     letters.forEach((lt, i) => { l2n[lt] = i+1; n2l[i+1] = lt; });
     return { l2n, n2l };
@@ -20833,150 +20174,61 @@ function ZahlkodeGame({ lang = "tr", onBack }) {
     if (ok) setSolved(true);
   }
 
-  const backBtn = (s) => (
-    <button onClick={() => s === 'exit' ? onBack() : setScreen(s)} className="s-glassback" style={{ fontSize:14, marginBottom:8, display:'inline-flex', alignItems:'center', gap:6 }}>
-      ← {zt('back')}
-    </button>
-  );
+  const T = packT(lang); const t = hubT(lang);
+  useNavLayer(screen === 'game', () => setScreen('levels'), { depth: 2 });
+  const [done, setDone] = useState(() => { try { return JSON.parse(localStorage.getItem("suri_zk_done") || "{}"); } catch { return {}; } });
+  const { best, finish } = useFinish("zk", addXp);
+  useEffect(() => {
+    if (!solved || done[`${selLvl}-${selPuzz}`]) return;
+    const d = { ...done, [`${selLvl}-${selPuzz}`]: 1 }; setDone(d); finish(Object.keys(d).length, 15);
+    try { localStorage.setItem("suri_zk_done", JSON.stringify(d)); } catch { /* storage full */ }
+  }, [solved]); // eslint-disable-line
 
-  // ── Screens ───────────────────────────────────────────────────────────────
-  if (screen === 'levels') return (
-    <div style={{ maxWidth:420, margin:'0 auto', padding:16 }}>
-      {backBtn('exit')}
-      <div style={{ textAlign:'center', marginBottom:24 }}>
-        <div style={{ fontSize:48, marginBottom:8 }}>🔢</div>
-        <div style={{ fontWeight:900, fontSize:22 }}>{zt('title')}</div>
-        <div style={{ color:'#888', fontSize:13 }}>{lang === 'uk' ? zt('sub') : 'Entschlüssle die Wörter'}</div>
-      </div>
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:12 }}>
-        {CEFR_LEVELS.map(lv => (
-          <button key={lv} onClick={() => { setSelLvl(lv); setScreen('puzzles'); }}
-            style={{ background:'linear-gradient(135deg,#f59e0b,#ef8c00)', color:'#fff', border:'none', borderRadius:16, padding:'20px 8px', fontSize:20, fontWeight:900, cursor:'pointer', boxShadow:'0 4px 12px rgba(245,158,11,.3)' }}>
-            {lv}
-          </button>
-        ))}
-      </div>
-    </div>
+  if (screen !== 'game') return (
+    <GameFrame T={T} color="var(--g-gold)" art="zk" name={name} onBack={onBack}>
+      <div className="pk-intro pk-in" style={{ paddingBottom: 0 }}><div className="pk-hero"><Art id="zk" size={210} eager /></div><h2 className="pk-h2">{name}</h2><p className="pk-desc">{t("zk")}</p>
+        <GameChips label={T.level} items={CEFR_LEVELS} value={selLvl} onChange={setSelLvl} /></div>
+      <div className="pk-chiplab" style={{ textAlign:'center' }}>{zt('choose')}{best > 0 ? ` · ${best}` : ''}</div>
+      <div className="zk-grid" dir="ltr">{Array.from({ length: PUZZLES_PER_LEVEL }, (_, i) => i + 1).map(p => <button key={p} type="button" data-done={done[`${selLvl}-${p}`] ? "1" : undefined} onClick={() => startGame(selLvl, p)}>{p}</button>)}</div>
+    </GameFrame>
   );
-
-  if (screen === 'puzzles') return (
-    <div style={{ maxWidth:420, margin:'0 auto', padding:16 }}>
-      {backBtn('levels')}
-      <div style={{ fontWeight:900, fontSize:18, marginBottom:16, textAlign:'center' }}>🔢 {selLvl} — {zt('choose')}</div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:8 }}>
-        {Array.from({ length: PUZZLES_PER_LEVEL }, (_,i) => i+1).map(p => (
-          <button key={p} onClick={() => startGame(selLvl, p)}
-            style={{ background:'#f4f4f6', border:'1.5px solid var(--line)', borderRadius:12, padding:'12px 4px', fontWeight:700, fontSize:14, cursor:'pointer' }}>
-            {p}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
-  // ── Game screen ───────────────────────────────────────────────────────────
   return (
-    <div style={{ maxWidth:440, margin:'0 auto', padding:16 }}>
-      <button onClick={() => setScreen('puzzles')} className="s-glassback" style={{ fontSize:14, marginBottom:8, display:'inline-flex', alignItems:'center', gap:6 }}>
-        ← {zt('back')}
-      </button>
-
-      <h2 style={{ textAlign:'center', fontWeight:900, fontSize:18, margin:'0 0 4px' }}>Entschlüssle die Wörter</h2>
-      <div style={{ textAlign:'center', fontSize:12, color:'var(--muted)', marginBottom:12 }}>
-        {selLvl} · {zt('chapter')} {selPuzz}
-        {hintNum && (
-          <span style={{ marginLeft:12, background:'#fef3c7', border:'1px solid #fbbf24', padding:'2px 10px', borderRadius:20, fontWeight:800, color:'#92400e' }}>
-            {hintNum} = {hintLet}
-          </span>
-        )}
-      </div>
-
-      {/* Clue rows */}
-      <div style={{ display:'flex', flexDirection:'column', gap:14, marginBottom:16 }}>
-        {words.map((pw, wi) => {
-          const nums = pw.w.split('').map(ch => l2n[ch]);
-          return (
-            <div key={wi} style={{ display:'flex', alignItems:'flex-start', gap:10, background:'#fafafa', borderRadius:14, padding:'10px 12px', border:'1px solid #f0f0f0' }}>
-              <div style={{ fontSize:20, minWidth:28, textAlign:'center', paddingTop:2 }}>{ICONS[wi % ICONS.length]}</div>
-              <div style={{ flex:1 }}>
-                <div style={{ fontWeight:700, fontSize:12, color:'#444', marginBottom:6 }}>{pw.c}</div>
-                <div style={{ display:'flex', flexWrap:'wrap', gap:3 }}>
-                  {nums.map((num, li) => {
-                    const displayed = getLetter(num);
-                    const isHint = num === hintNum;
-                    const isSel = selNum === num;
-                    const isOk = checked && displayed === pw.w[li];
-                    const isBad = checked && displayed && displayed !== pw.w[li];
-                    return (
-                      <div key={li} role="button" tabIndex={0} aria-label={`${num}.`} onKeyDown={keyClick} onClick={() => handleBox(num, wi)} style={{
-                        width:28, minHeight:34, border:`2px solid ${isSel?'#f59e0b':isOk?'#30A46C':isBad?'#E5484D':'#d1d5db'}`,
-                        borderRadius:6, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
-                        background: isHint?'#fef3c7':isSel?'#fff8ed':'#fff',
-                        cursor: isHint?'default':'pointer', transition:'border-color .12s',
-                      }}>
-                        <div style={{ fontSize:13, fontWeight:900, color:isOk?'#30A46C':isBad?'#E5484D':'#1a1a2e', lineHeight:1 }}>{displayed||''}</div>
-                        <div style={{ fontSize:8, color:'var(--muted)', lineHeight:1 }}>{num}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {!solved && (
-        <>
-          {/* A–Z keyboard */}
-          <div style={{ display:'flex', flexWrap:'wrap', gap:3, justifyContent:'center', marginBottom:10 }}>
-            {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(lt => (
-              <button key={lt} onClick={() => handleKey(lt)} style={{
-                width:26, height:26, border:'1.5px solid var(--line)', borderRadius:5,
-                background: selNum ? '#fff8ed' : '#f4f4f6',
-                fontWeight:700, fontSize:12, cursor:'pointer', padding:0,
-              }}>{lt}</button>
-            ))}
-            <button onClick={() => { if (selNum) { setFills(f => { const c={...f}; delete c[selNum]; return c; }); setSelNum(null); }}} style={{ width:40, height:26, border:'1.5px solid var(--line)', borderRadius:5, background:'#fdecea', fontWeight:700, fontSize:12, cursor:'pointer' }}>⌫</button>
-          </div>
-          <button onClick={check} style={{ width:'100%', padding:'13px', background:'linear-gradient(135deg,#f59e0b,#ef8c00)', color:'#fff', border:'none', borderRadius:14, fontWeight:800, fontSize:15, cursor:'pointer' }}>
-            {zt('check')} ✓
-          </button>
-          {checked && !solved && (
-            <div style={{ textAlign:'center', marginTop:10, color:'#E5484D', fontWeight:700, fontSize:13 }}>{zt('wrong')} 🔄</div>
-          )}
-        </>
-      )}
-
-      {solved && (
-        <div style={{ textAlign:'center', padding:'20px 16px', background:'#e8f5e9', borderRadius:16, border:'1.5px solid #30A46C' }}>
-          <div style={{ fontSize:44 }}>🎉</div>
-          <div style={{ fontWeight:900, fontSize:20, color:'#30A46C', marginBottom:4 }}>Bravo!</div>
-          <div style={{ color:'#666', fontSize:13, marginBottom:16 }}>{lang === 'uk' ? zt('solved') : 'Alle Wörter richtig!'}</div>
-          <div style={{ display:'flex', gap:10, justifyContent:'center' }}>
-            <button onClick={() => setScreen('puzzles')} style={{ background:'#f4f4f6', border:'none', padding:'11px 18px', borderRadius:12, fontWeight:700, cursor:'pointer' }}>← {zt('chapters')}</button>
-            {selPuzz < PUZZLES_PER_LEVEL && (
-              <button onClick={() => startGame(selLvl, selPuzz+1)} style={{ background:'linear-gradient(135deg,#f59e0b,#ef8c00)', color:'#fff', border:'none', padding:'11px 18px', borderRadius:12, fontWeight:700, cursor:'pointer' }}>
-                {zt('next')} → {selPuzz+1}
-              </button>
-            )}
-          </div>
+    <GameFrame T={T} color="var(--g-gold)" art="zk" name={name} onBack={onBack} right={`${selLvl} · ${selPuzz}`}>
+      {solved ? (
+        <div className="pk-result pk-in"><div className="pk-trophy"><Sprite name="zk_open" frames={14} size={220} ms={620} /></div>
+          <h2 className="pk-h2">{T.t3}</h2><p className="pk-desc" dir="ltr" lang="de">{words.map(w => w.w).join(" · ")}</p>
+          <div className="pk-actions">{selPuzz < PUZZLES_PER_LEVEL && <button className="pk-cta" onClick={() => startGame(selLvl, selPuzz + 1)}>{zt('next')}</button>}<button className="pk-ghost" onClick={() => setScreen('levels')}>{zt('chapters')}</button></div></div>
+      ) : (
+        <div className={selNum !== null ? "zk-open" : ""}>
+          {hintNum && <div style={{ textAlign:'center' }}><span className="zk-hint" dir="ltr">{hintNum} = {hintLet}</span></div>}
+          {words.map((pw, wi) => (
+            <div key={wi} className="zk-word"><p lang="de" dir="ltr">{pw.c}</p><div className="zk-boxes">{pw.w.split('').map((ch, li) => {
+              const num = l2n[ch], shown = getLetter(num);
+              const st = num === hintNum ? "hint" : selNum === num ? "sel" : checked && shown ? (shown === ch ? "ok" : "bad") : undefined;
+              return <button key={li} type="button" className="zk-box" data-s={st} disabled={num === hintNum} aria-label={`${num}: ${shown || "?"}`} onClick={() => handleBox(num, wi)}><b>{shown || ''}</b><small>{num}</small></button>; })}</div></div>
+          ))}
+          {selNum !== null && <div className="zk-keys">{'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('').map(lt => <button key={lt} type="button" onClick={() => handleKey(lt)}>{lt}</button>)}
+            <button type="button" aria-label="⌫" onClick={() => { setFills(f => { const c = { ...f }; delete c[selNum]; return c; }); }}>⌫</button></div>}
+          {checked && <div className="pk-err">{zt('wrong')}</div>}
+          <button className="pk-cta" style={{ width:'100%' }} onClick={check}>{zt('check')}</button>
         </div>
       )}
-    </div>
+    </GameFrame>
   );
 }
 
-function DasSpiel({ lang = "ku", initialGame = null, onConsumeInitialGame, setTab }) {
+const WM_DATA = { verb: FIIL_DATA, noun: ISIM_DATA, adj: SIFAT_DATA };
+function DasSpiel({ lang = "ku", initialGame = null, onConsumeInitialGame }) {
   const [activeGame, setActiveGame] = useState(initialGame);
   useNavLayer(!!activeGame, () => setActiveGame(null), { depth: 1 });
   useEffect(() => { if (initialGame && onConsumeInitialGame) onConsumeInitialGame(); }, []);
 
-  if (activeGame === 'word-match') return <WordMatch lang={lang} onBack={()=>setActiveGame(null)} />;
-  if (activeGame === 'artikel')    return <ArtikelQuiz lang={lang} onBack={()=>setActiveGame(null)} />;
-  if (activeGame === 'sentence')   return <SatzPuzzle lang={lang} onBack={()=>setActiveGame(null)} />;
+  const names = { title: tSpiel(lang, "title"), sub: tSpiel(lang, "sub"), wm: tSpiel(lang, "wm_name"), aq: tSpiel(lang, "aq_name"), sp: tSpiel(lang, "sp_name"), zk: tSpiel(lang, "zk_name") };
+  if (activeGame === 'word-match') return <WordMatch lang={lang} addXp={addXp} name={names.wm} data={WM_DATA} onBack={()=>setActiveGame(null)} />;
+  if (activeGame === 'artikel')    return <ArtikelQuiz lang={lang} addXp={addXp} name={names.aq} data={ARTIKEL_DATA} onBack={()=>setActiveGame(null)} />;
+  if (activeGame === 'sentence')   return <SatzPuzzle lang={lang} addXp={addXp} name={names.sp} data={SATZ_DATA} onBack={()=>setActiveGame(null)} />;
   if (activeGame === 'journey')    return <JourneyScreen lang={lang} onBack={()=>setActiveGame(null)} onPractice={()=>setActiveGame('artikel')} />;
-  if (activeGame === 'zahlkode')   return <ZahlkodeGame lang={lang} onBack={()=>setActiveGame(null)} />;
+  if (activeGame === 'zahlkode')   return <ZahlkodeGame lang={lang} name={names.zk} onBack={()=>setActiveGame(null)} />;
   if (activeGame === 'hor-diktat')      return <HorDiktat lang={lang} addXp={addXp} onBack={()=>setActiveGame(null)} />;
   if (activeGame === 'verb-jagd')       return <VerbJagd lang={lang} addXp={addXp} onBack={()=>setActiveGame(null)} />;
   if (activeGame === 'prap-bruecke')    return <PrapBruecke lang={lang} addXp={addXp} onBack={()=>setActiveGame(null)} />;
@@ -20984,78 +20236,7 @@ function DasSpiel({ lang = "ku", initialGame = null, onConsumeInitialGame, setTa
   if (activeGame === 'fehler-detektiv') return <FehlerDetektiv lang={lang} addXp={addXp} onBack={()=>setActiveGame(null)} />;
   if (activeGame === 'radio-quiz')      return <RadioQuiz lang={lang} addXp={addXp} onBack={()=>setActiveGame(null)} />;
 
-  return (
-    <div style={{ maxWidth: 680, margin: "0 auto" }}>
-      {setTab && (
-        <button onClick={()=>setTab("home")} style={{
-          background:'none', border:'none', color:'var(--muted)', cursor:'pointer',
-          display:'flex', alignItems:'center', gap:6, fontSize:14, marginTop:20 }}>
-          ← {tApp(lang,"home_back")}
-        </button>
-      )}
-      {/* Header */}
-      <div style={{ textAlign:"center", padding:"32px 0 24px" }}>
-        <div style={{ fontWeight:800, fontSize:26, color:"#1a1a2e", marginBottom:6 }}>
-          {tSpiel(lang,"title")}
-        </div>
-        <div style={{ fontSize:15, color:"var(--muted)", marginBottom:0 }}>
-          {tSpiel(lang,"sub")}
-        </div>
-      </div>
-
-      {/* Game cards */}
-      <div style={{ display:"flex", flexDirection:"column", gap:16, padding:"0 4px" }}>
-        {SPIEL_GAMES.map(g => (
-          <div key={g.id}
-            onClick={()=>{ if(g.ready) setActiveGame(g.id); }}
-            style={{ borderRadius:22, border:"1px solid var(--line)",
-              boxShadow:"0 2px 12px rgba(0,0,0,.06)", position:"relative", overflow:"hidden",
-              opacity: g.ready ? 1 : 0.68, cursor: g.ready ? "pointer" : "default",
-              transition:"transform .15s, box-shadow .15s",
-              minHeight: g.img ? 180 : 0, display:"flex", flexDirection:"column", justifyContent:"flex-end",
-              backgroundColor:"var(--surface)",
-              backgroundImage: g.img
-                ? `linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.78) 100%), url(${g.img})`
-                : "none",
-              backgroundSize:"cover", backgroundPosition: g.pos || "center" }}
-            onMouseEnter={e=>{ if(g.ready){ e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 6px 24px rgba(0,0,0,.1)'; }}}
-            onMouseLeave={e=>{ e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 2px 12px rgba(0,0,0,.06)'; }}>
-            {!g.ready && (
-              <div style={{ position:"absolute", top:12, right:12, zIndex:1,
-                background:"color-mix(in srgb, var(--acc) 10%, transparent)", color:"var(--acc-tx)",
-                fontSize:12, fontWeight:700, padding:"3px 8px", borderRadius:20, letterSpacing:".04em" }}>
-                {tSpiel(lang,"soon")}
-              </div>
-            )}
-            {(() => { const cd = tSpielCard(lang, g); return (
-            <div style={{ position:"relative", zIndex:1, padding:"14px 20px" }}>
-              {!g.img && (
-                <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-                  <div style={{ width:56, height:56, borderRadius:18, flexShrink:0,
-                    background:`linear-gradient(145deg, ${A(g.color,"33")}, ${A(g.color,"10")})`,
-                    border:`1px solid ${A(g.color,"40")}`, display:"grid", placeItems:"center", fontSize:28 }}>
-                    {g.icon}
-                  </div>
-                  <div style={{ minWidth:0, flex:1 }}>
-                    <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                      <div style={{ fontWeight:800, fontSize:17, color:"var(--ink)" }}>{cd.name}</div>
-                      {g.lv && <span style={{ fontSize:11, fontWeight:800, padding:"2px 8px", borderRadius:99, background:A(g.color,"1c"), color:g.color }}>{g.lv}</span>}
-                    </div>
-                    {cd.desc && <div style={{ fontSize:13, color:"var(--muted)", marginTop:3, lineHeight:1.4 }}>{cd.desc}</div>}
-                  </div>
-                </div>
-              )}
-              {g.img && (
-                <div style={{ fontWeight:700, fontSize:16, color:"#fff", textShadow:"0 2px 6px rgba(0,0,0,.5)" }}>{cd.name}</div>
-              )}
-            </div>
-            ); })()}
-          </div>
-        ))}
-      </div>
-
-    </div>
-  );
+  return <GamesHub lang={lang} names={names} onOpen={setActiveGame} />;
 }
 
 function LiD({ lang = "ku" }) {

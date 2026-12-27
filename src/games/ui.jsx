@@ -2,13 +2,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Star, Play, RotateCcw, Trophy } from "lucide-react";
 import { packT } from "./labels.js";
+import { Art, Sprite } from "./art.jsx";
+import "./games.css";
 
 export const LV = ["A1", "A2", "B1", "B2", "C1", "C2"];
 export const LEVEL_COLORS = { A1: "#C84F0A", A2: "#A83E06", B1: "#6A7A2E", B2: "#4F5B26", C1: "#C8201A", C2: "#A5001C" };
 export const rnd = (n) => Math.floor(Math.random() * n);
 export const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const sample = (a, n) => shuffle(a).slice(0, n);
-export const OK = "#1F8A57", BAD = "#C93A3F";
+export const OK = "var(--g-ok)", BAD = "var(--g-bad)";
 
 const BKEY = "suri_pack_best_v1";
 export function getBest(id) { try { return (JSON.parse(localStorage.getItem(BKEY) || "{}"))[id] || 0; } catch { return 0; } }
@@ -28,12 +30,18 @@ export function useFinish(id, addXp) {
 
 export const useT = (lang) => packT(lang);
 
-export function Frame({ T, color, icon, name, onBack, right, children }) {
+export function Frame({ T, color, art, name, onBack, right, children }) {
+  const root = useRef(null), seen = useRef(null);
+  useEffect(() => { // bring fresh feedback (with its Next button) above the tab bar
+    const el = root.current?.querySelector(".pk-fb") || null;
+    if (el && el !== seen.current) el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    seen.current = el;
+  });
   return (
-    <div className="pk" dir={T._dir} style={{ "--pk": color }}>
+    <div ref={root} className="pk" dir={T._dir} style={{ "--pk": color }}>
       <style>{CSS}</style>
       <div className="pk-top">
-        <div className="pk-title"><span className="pk-ico">{icon}</span><span>{name}</span></div>
+        <div className="pk-title"><span className="pk-ico"><Art id={art} size={40} eager /></span><span>{name}</span></div>
         <div className="pk-right">{right}</div>
       </div>
       {children}
@@ -41,15 +49,15 @@ export function Frame({ T, color, icon, name, onBack, right, children }) {
   );
 }
 
-export function Intro({ T, icon, name, desc, best, onStart, children }) {
+export function Intro({ T, art, name, desc, best, onStart, disabled, children }) {
   return (
     <div className="pk-intro pk-in">
-      <div className="pk-hero"><span>{icon}</span></div>
+      <div className="pk-hero"><Art id={art} size={210} eager /></div>
       <h2 className="pk-h2">{name}</h2>
       <p className="pk-desc">{desc}</p>
       {best > 0 && <div className="pk-bestchip"><Trophy size={14} /> {T.best}: <b>{best}</b></div>}
       {children}
-      <button className="pk-cta" onClick={onStart}><Play size={18} fill="currentColor" /> {T.start}</button>
+      <button className="pk-cta" disabled={disabled} onClick={onStart}><Play size={18} fill="currentColor" /> {T.start}</button>
     </div>
   );
 }
@@ -62,10 +70,9 @@ export function Chips({ items, value, onChange, label }) {
         {items.map((it) => {
           const v = typeof it === "string" ? it : it.v;
           const l = typeof it === "string" ? it : it.l;
-          const c = LEVEL_COLORS[v];
           const on = v === value;
           return (
-            <button key={v} className={"pk-chip" + (on ? " on" : "")} onClick={() => onChange(v)} style={on && c ? { background: c, borderColor: c } : null}>{l}</button>
+            <button key={v} aria-pressed={on} className={"pk-chip" + (on ? " on" : "")} onClick={() => onChange(v)}>{l}</button>
           );
         })}
       </div>
@@ -88,8 +95,9 @@ export function Result({ T, pct, main, sub, xp, newBest, onAgain, onBack, childr
   const title = [T.t0, T.t1, T.t2, T.t3][stars];
   return (
     <div className="pk-result pk-in">
+      {stars >= 2 && <div className="pk-trophy"><Sprite name="trophy_in" frames={20} size={190} ms={820} /></div>}
       <div className="pk-stars">
-        {[0, 1, 2].map((k) => <Star key={k} size={44} className={"pk-star" + (k < stars ? " on" : "")} style={{ animationDelay: `${k * 0.18}s` }} fill={k < stars ? "currentColor" : "none"} />)}
+        {[0, 1, 2].map((k) => <Star key={k} size={stars >= 2 ? 30 : 44} className={"pk-star" + (k < stars ? " on" : "")} style={{ animationDelay: `${k * 0.18}s` }} fill={k < stars ? "currentColor" : "none"} />)}
       </div>
       <h2 className="pk-h2">{title}</h2>
       <div className="pk-big">{main}</div>

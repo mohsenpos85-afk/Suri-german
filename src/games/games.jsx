@@ -7,6 +7,7 @@ import { LESSONS } from "../data/lessons.js";
 import { VERBS } from "../data/verbs.js";
 import { GAME_NAMES, packDesc, packLang, pickTx, wordTx } from "./labels.js";
 import { VJ_VERBS, VJ_PRON, PB_ITEMS, FD_ITEMS, RQ_BULLETINS } from "./content.js";
+import { Art, Sprite } from "./art.jsx";
 import { say, stopSay, canSpeak, sfx } from "./audio.js";
 import { Frame, Intro, Chips, Dots, Result, useFinish, useT, useTick, LV, LEVEL_COLORS, rnd, shuffle, sample, OK, BAD } from "./ui.jsx";
 
@@ -46,7 +47,7 @@ function levelWords(level, cumulative) {
 
 /* ════════════════════════ 1 · HÖR-DIKTAT ════════════════════════ */
 export function HorDiktat({ lang, onBack, addXp }) {
-  const T = useT(lang), color = "#F76B15";
+  const T = useT(lang), color = "var(--g-orange)";
   const { best, finish } = useFinish("hd", addXp);
   const [phase, setPhase] = useState("intro");
   const [level, setLevel] = useState("A1");
@@ -121,9 +122,9 @@ export function HorDiktat({ lang, onBack, addXp }) {
   const exKey = { tr: "extr", en: "exen", ar: "exar", uk: "exuk", fa: "exfa", es: "exes", ku: "exku" }[packLang(lang)] || "exen";
 
   return (
-    <Frame T={T} color={color} icon="🎧" name={GAME_NAMES.hd} onBack={onBack} right={phase === "play" ? `${i + 1}/${items.length}` : null}>
+    <Frame T={T} color={color} art="hd" name={GAME_NAMES.hd} onBack={onBack} right={phase === "play" ? `${i + 1}/${items.length}` : null}>
       {phase === "intro" && (
-        <Intro T={T} icon="🎧" name={GAME_NAMES.hd} desc={packDesc(lang, "hd")} best={best} onStart={start}>
+        <Intro T={T} art="hd" name={GAME_NAMES.hd} desc={packDesc(lang, "hd")} best={best} onStart={start}>
           <Chips label={T.mode} items={[{ v: "word", l: T.word }, { v: "sent", l: T.sentence }]} value={mode} onChange={setMode} />
           <Chips label={T.level} items={LV} value={level} onChange={setLevel} />
           {noSpeech && <div className="pk-err">{T.noSpeech}</div>}
@@ -133,10 +134,10 @@ export function HorDiktat({ lang, onBack, addXp }) {
         <div className="pk-in" key={i}>
           <Dots n={items.length} i={i} marks={marks} />
           <div className="pk-card" style={{ textAlign: "center" }}>
-            <button className={"pk-listen" + (speaking ? " on" : "")} onClick={() => play(0.9)} aria-label={T.listen}><Volume2 size={40} /></button>
+            <button className={"pk-listen" + (speaking ? " on" : "")} onClick={() => play(0.9)} aria-label={T.listen}><Art id="hd" size={168} eager /></button>
             <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 14 }}>
               <button className="pk-btn sec" onClick={() => play(0.9)}><Volume2 size={16} /> {T.listen}</button>
-              <button className="pk-btn sec" onClick={() => play(0.55)}>🐢 {T.slow}</button>
+              <button className="pk-btn sec" onClick={() => play(0.55)}>{T.slow}</button>
             </div>
             {noSpeech && <div className="pk-tr" style={{ textAlign: "center", fontWeight: 700 }}>{it.de}</div>}
             {hint > 0 && !it.sent && <div className="pk-mask">{it.de.split("").map((c, k) => (k < hint ? c : "•")).join(" ")}</div>}
@@ -166,7 +167,7 @@ export function HorDiktat({ lang, onBack, addXp }) {
               {fb.cap && <div className="pk-fbt m">{T.capTip}</div>}
               <div className="pk-fbt m">{it.sent ? (it.w[exKey] || it.w.exen) : wordTx(it.w, lang)}</div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button className="pk-btn sec" onClick={() => play(0.9, it.show)}><Volume2 size={16} /></button>
+                <button className="pk-btn sec" aria-label={T.listen} onClick={() => play(0.9, it.show)}><Volume2 size={16} /></button>
                 <button className="pk-btn" style={{ flex: 1 }} onClick={next}>{T.next} <ChevronRight size={17} style={T._dir === "rtl" ? { transform: "scaleX(-1)" } : null} /></button>
               </div>
             </div>
@@ -203,7 +204,7 @@ function makeVJ(mode, lastInf) {
 }
 
 export function VerbJagd({ lang, onBack, addXp }) {
-  const T = useT(lang), color = "#C93A3F";
+  const T = useT(lang), color = "var(--g-red)";
   const { best, finish } = useFinish("vj", addXp);
   const TOTAL = 60000;
   const [phase, setPhase] = useState("intro");
@@ -243,9 +244,9 @@ export function VerbJagd({ lang, onBack, addXp }) {
 
   const modes = [{ v: "pres", l: T.pres }, { v: "perf", l: T.perf }, { v: "mix", l: T.mix }];
   return (
-    <Frame T={T} color={color} icon="🏹" name={GAME_NAMES.vj} onBack={onBack}>
+    <Frame T={T} color={color} art="vj" name={GAME_NAMES.vj} onBack={onBack}>
       {phase === "intro" && (
-        <Intro T={T} icon="🏹" name={GAME_NAMES.vj} desc={packDesc(lang, "vj")} best={best} onStart={start}>
+        <Intro T={T} art="vj" name={GAME_NAMES.vj} desc={packDesc(lang, "vj")} best={best} onStart={start}>
           <Chips label={T.mode} items={modes} value={mode} onChange={setMode} />
         </Intro>
       )}
@@ -259,8 +260,9 @@ export function VerbJagd({ lang, onBack, addXp }) {
           </div>
           <div className="pk-card" style={{ position: "relative", textAlign: "center" }}>
             {pop > 0 && <div key={pop} className="pk-pop">+4s ⏱</div>}
-            <div style={{ marginBottom: 8 }}><span className="pk-inf">{q.kind === "pres" ? T.pres : T.perf} · {q.v.inf}{verbTx(q.v.inf, lang) ? ` — ${verbTx(q.v.inf, lang)}` : ""}</span></div>
-            <div className="pk-pron" dir="ltr"><small>{q.prompt}</small> ___</div>
+            <div className="vj-row"><div><span className="pk-inf">{q.kind === "pres" ? T.pres : T.perf} · {q.v.inf}{verbTx(q.v.inf, lang) ? ` — ${verbTx(q.v.inf, lang)}` : ""}</span>
+            <div className="pk-pron" dir="ltr"><small>{q.prompt}</small> {pick === q.ans ? pick.split(" ").slice(-2).join(" ") : "___"}</div></div>
+            <Sprite name="vj_hit" frames={14} size={148} ms={420} run={score} /></div>
           </div>
           <div className="pk-opts" style={{ marginTop: 12 }} dir="ltr">
             {q.opts.map((o) => {
@@ -279,7 +281,7 @@ export function VerbJagd({ lang, onBack, addXp }) {
 
 /* ════════════════════════ 3 · PRÄPOSITION-BRÜCKE ════════════════════════ */
 export function PrapBruecke({ lang, onBack, addXp }) {
-  const T = useT(lang), color = "#0E7C86";
+  const T = useT(lang), color = "var(--g-teal)";
   const { best, finish } = useFinish("pb", addXp);
   const [phase, setPhase] = useState("intro");
   const [level, setLevel] = useState("A1");
@@ -311,17 +313,19 @@ export function PrapBruecke({ lang, onBack, addXp }) {
 
   const bridge = (
     <div className="pk-bridge" aria-hidden>
-      <div className="pk-planks">
-        {items.map((_, k) => <span key={k} className={"pk-plank" + (marks[k] === true ? " ok" : marks[k] === false ? " bad" : k === i ? " cur" : "")} />)}
+      <i className="pb-bank" /><i className="pb-bank r" />
+      <div className="pb-row" style={{ gridTemplateColumns: `repeat(${items.length || 1}, minmax(0, 1fr))` }}>
+        {items.map((_, k) => <span key={k} className={"pb-cell" + (marks[k] === true ? " ok" : marks[k] === false ? " bad" : k === i ? " cur" : "")}>{marks[k] !== undefined && <img src={`/games/${marks[k] ? "plank" : "plank_bad"}.webp`} alt="" />}</span>)}
+        <span className={"pb-bus" + (marks[marks.length - 1] === false ? " hop" : "")} key={marks[marks.length - 1] === false ? marks.length : "bus"} style={{ left: marks.length ? (marks.length === items.length && marks.filter(Boolean).length / items.length >= 0.7 ? "calc(100% + 30px)" : `${(marks.length - .5) / items.length * 100}%`) : "-26px" }}><Art id="bus" size={60} eager /></span>
       </div>
       <div className="pk-water" />
     </div>
   );
 
   return (
-    <Frame T={T} color={color} icon="🌉" name={GAME_NAMES.pb} onBack={onBack} right={phase === "play" ? `${i + 1}/${items.length}` : null}>
+    <Frame T={T} color={color} art="pb" name={GAME_NAMES.pb} onBack={onBack} right={phase === "play" ? `${i + 1}/${items.length}` : null}>
       {phase === "intro" && (
-        <Intro T={T} icon="🌉" name={GAME_NAMES.pb} desc={packDesc(lang, "pb")} best={best} onStart={start}>
+        <Intro T={T} art="pb" name={GAME_NAMES.pb} desc={packDesc(lang, "pb")} best={best} onStart={start}>
           <Chips label={T.level} items={["A1", "A2", "B1", "B2"]} value={level} onChange={setLevel} />
         </Intro>
       )}
@@ -344,7 +348,7 @@ export function PrapBruecke({ lang, onBack, addXp }) {
               <div className="pk-fbt m">{it.s.replace("___", it.a)}</div>
               <div className="pk-fbt m">{pickTx(it.t, lang)}</div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button className="pk-btn sec" onClick={() => say(it.s.replace("___", it.a))}><Volume2 size={16} /></button>
+                <button className="pk-btn sec" aria-label={T.listen} onClick={() => say(it.s.replace("___", it.a))}><Volume2 size={16} /></button>
                 <button className="pk-btn" style={{ flex: 1 }} onClick={next}>{T.next} <ChevronRight size={17} style={T._dir === "rtl" ? { transform: "scaleX(-1)" } : null} /></button>
               </div>
             </div>
@@ -352,7 +356,7 @@ export function PrapBruecke({ lang, onBack, addXp }) {
         </div>
       )}
       {phase === "result" && (
-        <Result T={T} pct={res.ok / items.length} main={`${res.ok}/${items.length}`} sub={res.ok / items.length >= 0.7 ? `🌉 ${T.bridgeOk}` : `💥 ${T.bridgeFall}`} xp={res.xp} newBest={res.nb} onAgain={() => setPhase("intro")} onBack={onBack}>
+        <Result T={T} pct={res.ok / items.length} main={`${res.ok}/${items.length}`} sub={res.ok / items.length >= 0.7 ? T.bridgeOk : T.bridgeFall} xp={res.xp} newBest={res.nb} onAgain={() => setPhase("intro")} onBack={onBack}>
           <div style={{ marginTop: 14 }}>{bridge}</div>
         </Result>
       )}
@@ -367,7 +371,7 @@ const lastOf = (w) => edge(w[w.length - 1].toLowerCase());
 const TURN = 20;
 
 export function Wortschlange({ lang, onBack, addXp }) {
-  const T = useT(lang), color = "#1F8A57";
+  const T = useT(lang), color = "var(--g-green)";
   const { best, finish } = useFinish("ws", addXp);
   const [phase, setPhase] = useState("intro");
   const [level, setLevel] = useState("A1");
@@ -448,9 +452,9 @@ export function Wortschlange({ lang, onBack, addXp }) {
 
   const mineCount = chain.filter((c) => c.by === "me").length;
   return (
-    <Frame T={T} color={color} icon="🐍" name={GAME_NAMES.ws} onBack={onBack} right={phase === "play" ? `${T.chain}: ${mineCount}` : null}>
+    <Frame T={T} color={color} art="ws" name={GAME_NAMES.ws} onBack={onBack} right={phase === "play" ? `${T.chain}: ${mineCount}` : null}>
       {phase === "intro" && (
-        <Intro T={T} icon="🐍" name={GAME_NAMES.ws} desc={packDesc(lang, "ws")} best={best} onStart={start}>
+        <Intro T={T} art="ws" name={GAME_NAMES.ws} desc={packDesc(lang, "ws")} best={best} onStart={start}>
           <Chips label={T.level} items={LV} value={level} onChange={setLevel} />
         </Intro>
       )}
@@ -468,7 +472,8 @@ export function Wortschlange({ lang, onBack, addXp }) {
               {thinking && <span className="pk-seg" style={{ opacity: 0.6 }}>…</span>}
             </div>
           </div>
-          <div className="pk-next">
+          <div className="pk-next ws-row">
+            <span className={thinking ? "think" : ""}><Art id="ws" size={104} eager /></span>
             <span style={{ color: "var(--muted)", fontWeight: 700, fontSize: 13 }}>{T.lastLetter}</span>
             <div className="pk-letter">{need}</div>
           </div>
@@ -498,6 +503,7 @@ function parseCase(s) {
   const toks = [];
   s.split(/(\{[^}]*\})/).forEach((p) => {
     if (!p) return;
+    if (toks.length && /^[.,!?;:]/.test(p)) { toks[toks.length - 1].t += p[0]; p = p.slice(1); if (!p.trim()) return; }
     const bad = p.startsWith("{");
     const txt = bad ? p.slice(1, -1) : p;
     txt.split(/\s+/).filter(Boolean).forEach((t) => toks.push({ t, bad }));
@@ -506,7 +512,7 @@ function parseCase(s) {
 }
 
 export function FehlerDetektiv({ lang, onBack, addXp }) {
-  const T = useT(lang), color = "#7A4FD0";
+  const T = useT(lang), color = "var(--g-purple)";
   const { best, finish } = useFinish("fd", addXp);
   const [phase, setPhase] = useState("intro");
   const [level, setLevel] = useState("A1");
@@ -538,9 +544,9 @@ export function FehlerDetektiv({ lang, onBack, addXp }) {
   const solved = sel !== null && marks[i];
 
   return (
-    <Frame T={T} color={color} icon="🔍" name={GAME_NAMES.fd} onBack={onBack} right={phase === "play" ? `${i + 1}/${cases.length}` : null}>
+    <Frame T={T} color={color} art="fd" name={GAME_NAMES.fd} onBack={onBack} right={phase === "play" ? `${i + 1}/${cases.length}` : null}>
       {phase === "intro" && (
-        <Intro T={T} icon="🔍" name={GAME_NAMES.fd} desc={packDesc(lang, "fd")} best={best} onStart={start}>
+        <Intro T={T} art="fd" name={GAME_NAMES.fd} desc={packDesc(lang, "fd")} best={best} onStart={start}>
           <Chips label={T.level} items={["A1", "A2", "B1", "B2"]} value={level} onChange={setLevel} />
         </Intro>
       )}
@@ -576,7 +582,7 @@ export function FehlerDetektiv({ lang, onBack, addXp }) {
               <div className="pk-fbt m">{pickTx(cur.n, lang)}</div>
               <div className="pk-fbt m">{pickTx(cur.t, lang)}</div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button className="pk-btn sec" onClick={() => say(cur.f ? cur.s.replace(/\{[^}]*\}/, cur.f) : cur.s)}><Volume2 size={16} /></button>
+                <button className="pk-btn sec" aria-label={T.listen} onClick={() => say(cur.f ? cur.s.replace(/\{[^}]*\}/, cur.f) : cur.s)}><Volume2 size={16} /></button>
                 <button className="pk-btn" style={{ flex: 1 }} onClick={next}>{T.next} <ChevronRight size={17} style={T._dir === "rtl" ? { transform: "scaleX(-1)" } : null} /></button>
               </div>
             </div>
@@ -592,7 +598,7 @@ export function FehlerDetektiv({ lang, onBack, addXp }) {
 
 /* ════════════════════════ 6 · RADIO-QUIZ ════════════════════════ */
 export function RadioQuiz({ lang, onBack, addXp }) {
-  const T = useT(lang), color = "#E8590C";
+  const T = useT(lang), color = "var(--g-orange)";
   const { best, finish } = useFinish("rq", addXp);
   const [phase, setPhase] = useState("intro");
   const [lvl, setLvl] = useState("all");
@@ -631,9 +637,9 @@ export function RadioQuiz({ lang, onBack, addXp }) {
   const freq = useMemo(() => (87.5 + (bi * 3.7) % 18).toFixed(1).replace(".", ","), [bi]);
 
   return (
-    <Frame T={T} color={color} icon="📻" name={GAME_NAMES.rq} onBack={() => { stopSay(); onBack(); }} right={phase === "play" ? `${bi + 1}/${list.length}` : null}>
+    <Frame T={T} color={color} art="rq" name={GAME_NAMES.rq} onBack={() => { stopSay(); onBack(); }} right={phase === "play" ? `${bi + 1}/${list.length}` : null}>
       {phase === "intro" && (
-        <Intro T={T} icon="📻" name={GAME_NAMES.rq} desc={packDesc(lang, "rq")} best={best} onStart={start}>
+        <Intro T={T} art="rq" name={GAME_NAMES.rq} desc={packDesc(lang, "rq")} best={best} onStart={start}>
           <Chips label={T.level} items={[{ v: "all", l: T.all }, { v: "A2", l: "A2" }, { v: "B1", l: "B1" }]} value={lvl} onChange={setLvl} />
           {noSpeech && <div className="pk-err">{T.noSpeech}</div>}
         </Intro>

@@ -21,6 +21,7 @@ import { KU_DIALECTS, KU_DIALECT_UI, KU_DIALECT_OB, kuDialect } from "./data/kuD
 import WordOfDay from "./wotd.jsx";
 import { LegalLinks, TermsCheck, LegalNote, RevokeDocConsent, wipeLocalData, legalUrl, lg, TERMS_VERSION } from "./legal.jsx";
 import FocusTimer from "./timer.jsx";
+import Termin, { TerminHome } from "./termin/Termin.jsx";
 import { keyClick } from "./ui.jsx";
 import { HomeRadioCard, HomeRadioTile, RadioScreen, RadioMiniPlayer, RadioFullPlayer } from "./radio/RadioUI.jsx";
 import { JOURNEY_LEVELS, JOURNEY_STORIES, CEFR_META } from "./data/journey.js";
@@ -2521,6 +2522,7 @@ export default function App() {
     return () => el.removeAttribute("data-glass");
   }, [glassNight, intro, onboarding, appLoaded]);
   const [showDaily, setShowDaily] = useState(false);
+  const [termin, setTermin] = useState(null); // "have" | "make" | null
   const [showRadio, setShowRadio] = useState(false);
   useNavLayer(showMenu, () => setShowMenu(false), { depth: 8, modal: true });
   const [openLesson, setOpenLesson] = useState(null);
@@ -2931,7 +2933,7 @@ export default function App() {
         </div>
       )}
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
-        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
+        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenTermin={setTermin} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
         {tab === "lessons" && lessonsLevel && !isLevelOpen(lessonsLevel) && <UpgradeGate level={lessonsLevel} lang={appLang} onBack={() => { setLessonsLevel(null); goToTab("levels"); }} />}
         {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
@@ -2946,6 +2948,7 @@ export default function App() {
         {tab === "docs" && <DocAssistant lang={appLang} onBack={() => goToTab("home")} callClaude={callClaude} privacyUrl={legalUrl("datenschutz", appLang)} impressumUrl={legalUrl("impressum", appLang)} />}
       </main>}
 
+      {termin && !intro && !onboarding && <Termin lang={appLang} initialMode={termin} onClose={() => setTermin(null)} speak={speakDe} addXp={addXp} />}
       {showDaily && !intro && !onboarding && (
         <DailyPlan lang={appLang} onClose={() => setShowDaily(false)} SbQuiz={SbQuiz} sbForLevel={sbForLevel} addXp={addXp} getXp={getXp} Confetti={Confetti} />
       )}
@@ -3963,7 +3966,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
 }
 
 // ── ماڵەوە / Home ──────────────────────────────────────────────────
-function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenRadio, favs = [], toggleFav }) {
+function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenDaily, onOpenTermin, onOpenRadio, favs = [], toggleFav }) {
   const [wideTiles, setWideTiles] = useState(() => typeof window !== "undefined" && window.innerWidth >= 900);
   useEffect(() => {
     const on = () => setWideTiles(window.innerWidth >= 900);
@@ -4126,6 +4129,9 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
         <WordOfDay className="s-dt s-dt-purple s-half" lang={lang} favs={favs} toggleFav={toggleFav} speak={speakDe} tC={tC} tEx={tEx} tF={tF} />
         {onOpenRadio && <HomeRadioTile onOpen={onOpenRadio} lang={lang} />}
         </div>
+
+        {/* Appointments */}
+        {onOpenTermin && <TerminHome lang={lang} onOpen={onOpenTermin} />}
 
         {/* Focus timer */}
         <FocusTimer lang={lang} />

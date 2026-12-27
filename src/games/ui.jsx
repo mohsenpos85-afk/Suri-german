@@ -1,8 +1,11 @@
 // Shared UI for the Das Spiel mini-games.
 import React, { useEffect, useRef, useState } from "react";
-import { Star, Play, RotateCcw, Trophy } from "lucide-react";
+import { Flame, Star, Play, RotateCcw, Trophy, Volume2, VolumeX } from "lucide-react";
 import { packT } from "./labels.js";
 import { Art, Sprite } from "./art.jsx";
+import { setSfx, sfx, sfxOn } from "./audio.js";
+import { calm, confetti } from "./fx.js";
+import { hubT } from "./hubText.js";
 import "./games.css";
 
 export const LV = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -30,11 +33,14 @@ export function useFinish(id, addXp) {
 
 export const useT = (lang) => packT(lang);
 
-export function Frame({ T, color, art, name, onBack, right, children }) {
-  const root = useRef(null), seen = useRef(null);
+export const runOf = (marks) => { let n = 0; for (let k = marks.length - 1; k >= 0 && marks[k]; k--) n++; return n; };
+export const Combo = ({ n }) => (n >= 2 ? <span key={n} className="pk-combo" data-hot={n >= 5 ? "1" : undefined}><Flame size={16} fill="currentColor" />{n}</span> : null);
+
+export function Frame({ T, color, art, name, right, combo = 0, children }) {
+  const root = useRef(null), seen = useRef(null); const [snd, setSnd] = useState(sfxOn); const t = hubT(T._l === "kmj" ? "ku" : T._l);
   useEffect(() => { // bring fresh feedback (with its Next button) above the tab bar
     const el = root.current?.querySelector(".pk-fb") || null;
-    if (el && el !== seen.current) el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (el && el !== seen.current) el.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
     seen.current = el;
   });
   return (
@@ -42,7 +48,7 @@ export function Frame({ T, color, art, name, onBack, right, children }) {
       <style>{CSS}</style>
       <div className="pk-top">
         <div className="pk-title"><span className="pk-ico"><Art id={art} size={40} eager /></span><span>{name}</span></div>
-        <div className="pk-right">{right}</div>
+        <div className="pk-right"><Combo n={combo} />{right}<button type="button" className="pk-snd" aria-label={t(snd ? "sndOff" : "sndOn")} onClick={() => { setSfx(!snd); setSnd(!snd); if (!snd) sfx("tap"); }}>{snd ? <Volume2 size={19} /> : <VolumeX size={19} />}</button></div>
       </div>
       {children}
     </div>
@@ -52,7 +58,7 @@ export function Frame({ T, color, art, name, onBack, right, children }) {
 export function Intro({ T, art, name, desc, best, onStart, disabled, children }) {
   return (
     <div className="pk-intro pk-in">
-      <div className="pk-hero"><Art id={art} size={210} eager /></div>
+      <div className="pk-hero">{art === "vj" ? <Sprite name="vj_hit" frames={14} size={210} ms={560} /> : <Sprite name={"in_" + art} frames={16} size={210} ms={760} />}</div>
       <h2 className="pk-h2">{name}</h2>
       <p className="pk-desc">{desc}</p>
       {best > 0 && <div className="pk-bestchip"><Trophy size={14} /> {T.best}: <b>{best}</b></div>}
@@ -90,20 +96,30 @@ export function Dots({ n, i, marks }) {
   );
 }
 
+function CountUp({ v, ms = 700 }) { // counts the first number up, keeps the rest ("8/10")
+  const m = v.match(/^(\d+(?:\.\d+)?)(.*)$/); const end = m ? Number(m[1]) : 0; const [n, setN] = useState(() => (calm() || !m ? end : 0));
+  useEffect(() => { if (calm() || !m) return undefined; let raf = 0; const t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setN(k === 1 ? end : Math.round(end * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [v]); // eslint-disable-line
+  return m ? <>{n}{m[2]}</> : v;
+}
 export function Result({ T, pct, main, sub, xp, newBest, onAgain, onBack, children }) {
   const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct >= 0.3 ? 1 : 0;
   const title = [T.t0, T.t1, T.t2, T.t3][stars];
+  const self = useRef(null);
+  useEffect(() => { self.current?.closest(".pk")?.scrollIntoView({ block: "start" }); }, []);
+  useEffect(() => { // the ceremony: stars tick in, then the fanfare
+    const id = [0, 1, 2].slice(0, stars).map((k) => setTimeout(() => sfx("star"), 120 + k * 180)); id.push(setTimeout(() => { sfx(stars >= 2 ? "win" : stars ? "found" : "lose"); if (stars === 3) confetti(); }, 160 + stars * 180)); return () => id.forEach(clearTimeout);
+  }, []); // eslint-disable-line
   return (
-    <div className="pk-result pk-in">
+    <div ref={self} className="pk-result pk-in">
       {stars >= 2 && <div className="pk-trophy"><Sprite name="trophy_in" frames={20} size={190} ms={820} /></div>}
       <div className="pk-stars">
         {[0, 1, 2].map((k) => <Star key={k} size={stars >= 2 ? 30 : 44} className={"pk-star" + (k < stars ? " on" : "")} style={{ animationDelay: `${k * 0.18}s` }} fill={k < stars ? "currentColor" : "none"} />)}
       </div>
       <h2 className="pk-h2">{title}</h2>
-      <div className="pk-big">{main}</div>
+      <div className="pk-big" dir="ltr"><CountUp v={String(main)} /></div>
       {sub && <div className="pk-sub">{sub}</div>}
       {newBest && <div className="pk-newbest"><Trophy size={14} /> {T.newBest}</div>}
-      {xp > 0 && <div className="pk-xp">+{xp} {T.xp}</div>}
+      {xp > 0 && <div className="pk-xp">+<CountUp v={String(xp)} ms={900} /> {T.xp}</div>}
       {children}
       <div className="pk-actions">
         <button className="pk-cta" onClick={onAgain}><RotateCcw size={17} /> {T.again}</button>

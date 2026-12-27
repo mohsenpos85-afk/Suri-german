@@ -256,7 +256,9 @@ import { LEVELS, levelColor } from './data/levels';
 import { HorDiktat, VerbJagd, PrapBruecke, Wortschlange, FehlerDetektiv, RadioQuiz } from "./games/games.jsx";
 import { WordMatch, ArtikelQuiz, SatzPuzzle } from "./games/classic.jsx";
 import GamesHub from "./games/Hub.jsx";
-import { Art, Sprite } from "./games/art.jsx";
+import { Sprite, preload } from "./games/art.jsx";
+import { sfx } from "./games/audio.js";
+import { confetti } from "./games/fx.js";
 import { Frame as GameFrame, Chips as GameChips, useFinish } from "./games/ui.jsx";
 import { packT } from "./games/labels.js";
 import { hubT } from "./games/hubText.js";
@@ -12493,7 +12495,7 @@ const SATZ_DATA = [
   {de:"Wir brauchen eine Lösung.",     ku:"ئێمە چارەسەرێک پێویستمانە.", tr:"Bir çözüme ihtiyacımız var.", en:"We need a solution.",            ar:"نحتاج إلى حل.",             lv:"B2", fa:"باید یه راه حل پیدا کنیم","es":"Necesitamos una solución."},
   {de:"Das Konzept ist gut durchdacht.",ku:"کۆنسێپتەکە باش دیزاین کراوە.", tr:"Konsept iyi düşünülmüş.",  en:"The concept is well thought out.",ar:"المفهوم مدروس جيداً.",      lv:"B2", fa:"این مفهوم به خوبی در نظر گرفته شده است.","es":"El concepto está bien pensado."},
   // C1
-  {de:"Es ist wichtig das zu verstehen.",ku:"گرنگە ئەمە تێبگەیێت.",   tr:"Bunu anlamak önemlidir.",      en:"It is important to understand this.", ar:"من المهم فهم هذا.",       lv:"C1", fa:"مهم است که این را درک کنیم.","es":"Es importante entender esto."},
+  {de:"Es ist wichtig, das zu verstehen.",ku:"گرنگە ئەمە تێبگەیێت.",   tr:"Bunu anlamak önemlidir.",      en:"It is important to understand this.", ar:"من المهم فهم هذا.",       lv:"C1", fa:"مهم است که این را درک کنیم.","es":"Es importante entender esto."},
   {de:"Sie hat einen guten Eindruck gemacht.", ku:"ئەو چاپەمەنییەکی باشی دروست کرد.", tr:"İyi bir izlenim bıraktı.", en:"She made a good impression.", ar:"تركت انطباعاً جيداً.",     lv:"C1", fa:"تاثیر خوبی گذاشت","es":"Ella causó una buena impresión."},
 ];
 
@@ -20184,16 +20186,25 @@ function ZahlkodeGame({ lang = "tr", name, onBack }) {
     try { localStorage.setItem("suri_zk_done", JSON.stringify(d)); } catch { /* storage full */ }
   }, [solved]); // eslint-disable-line
 
+  const wordOk = words.map(w => w.w.split('').every(ch => getLetter(l2n[ch]) === ch)); const nOk = wordOk.filter(Boolean).length; const prevOk = useRef(0);
+  useEffect(() => { // a finished word locks in with a click; the last one opens the lock
+    if (screen !== 'game' || solved) return undefined; const up = nOk > prevOk.current; prevOk.current = nOk;
+    if (up) sfx(nOk === words.length ? "lock" : "found");
+    if (nOk && nOk === words.length) { setSelNum(null); const id = setTimeout(() => setSolved(true), 900); return () => clearTimeout(id); }
+    return undefined;
+  }, [nOk, screen]); // eslint-disable-line
+  useEffect(() => { if (!solved) return undefined; preload("zk_open"); const a = setTimeout(() => sfx("lock"), 180), b = setTimeout(() => { sfx("win"); confetti(); }, 520); return () => { clearTimeout(a); clearTimeout(b); }; }, [solved]);
+
   if (screen !== 'game') return (
     <GameFrame T={T} color="var(--g-gold)" art="zk" name={name} onBack={onBack}>
-      <div className="pk-intro pk-in" style={{ paddingBottom: 0 }}><div className="pk-hero"><Art id="zk" size={210} eager /></div><h2 className="pk-h2">{name}</h2><p className="pk-desc">{t("zk")}</p>
+      <div className="pk-intro pk-in" style={{ paddingBottom: 0 }}><div className="pk-hero"><Sprite name="in_zk" frames={16} size={210} ms={760} /></div><h2 className="pk-h2">{name}</h2><p className="pk-desc">{t("zk")}</p>
         <GameChips label={T.level} items={CEFR_LEVELS} value={selLvl} onChange={setSelLvl} /></div>
       <div className="pk-chiplab" style={{ textAlign:'center' }}>{zt('choose')}{best > 0 ? ` · ${best}` : ''}</div>
       <div className="zk-grid" dir="ltr">{Array.from({ length: PUZZLES_PER_LEVEL }, (_, i) => i + 1).map(p => <button key={p} type="button" data-done={done[`${selLvl}-${p}`] ? "1" : undefined} onClick={() => startGame(selLvl, p)}>{p}</button>)}</div>
     </GameFrame>
   );
   return (
-    <GameFrame T={T} color="var(--g-gold)" art="zk" name={name} onBack={onBack} right={`${selLvl} · ${selPuzz}`}>
+    <GameFrame T={T} color="var(--g-gold)" art="zk" name={name} onBack={onBack} right={`${nOk}/${words.length}`}>
       {solved ? (
         <div className="pk-result pk-in"><div className="pk-trophy"><Sprite name="zk_open" frames={14} size={220} ms={620} /></div>
           <h2 className="pk-h2">{T.t3}</h2><p className="pk-desc" dir="ltr" lang="de">{words.map(w => w.w).join(" · ")}</p>
@@ -20202,12 +20213,12 @@ function ZahlkodeGame({ lang = "tr", name, onBack }) {
         <div className={selNum !== null ? "zk-open" : ""}>
           {hintNum && <div style={{ textAlign:'center' }}><span className="zk-hint" dir="ltr">{hintNum} = {hintLet}</span></div>}
           {words.map((pw, wi) => (
-            <div key={wi} className="zk-word"><p lang="de" dir="ltr">{pw.c}</p><div className="zk-boxes">{pw.w.split('').map((ch, li) => {
+            <div key={wi} className="zk-word" data-done={wordOk[wi] ? "1" : undefined}><p lang="de" dir="ltr">{pw.c}</p><div className="zk-boxes">{pw.w.split('').map((ch, li) => {
               const num = l2n[ch], shown = getLetter(num);
               const st = num === hintNum ? "hint" : selNum === num ? "sel" : checked && shown ? (shown === ch ? "ok" : "bad") : undefined;
-              return <button key={li} type="button" className="zk-box" data-s={st} disabled={num === hintNum} aria-label={`${num}: ${shown || "?"}`} onClick={() => handleBox(num, wi)}><b>{shown || ''}</b><small>{num}</small></button>; })}</div></div>
+              return <button key={li} type="button" className="zk-box" style={{ "--i": li }} data-s={st} disabled={num === hintNum} aria-label={`${num}: ${shown || "?"}`} onClick={() => handleBox(num, wi)}><b key={shown || "-"}>{shown || ''}</b><small>{num}</small></button>; })}</div></div>
           ))}
-          {selNum !== null && <div className="zk-keys">{'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('').map(lt => <button key={lt} type="button" onClick={() => handleKey(lt)}>{lt}</button>)}
+          {selNum !== null && <div className="zk-keys">{'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('').map(lt => <button key={lt} type="button" onClick={() => { sfx("tap"); handleKey(lt); }}>{lt}</button>)}
             <button type="button" aria-label="⌫" onClick={() => { setFills(f => { const c = { ...f }; delete c[selNum]; return c; }); }}>⌫</button></div>}
           {checked && <div className="pk-err">{zt('wrong')}</div>}
           <button className="pk-cta" style={{ width:'100%' }} onClick={check}>{zt('check')}</button>

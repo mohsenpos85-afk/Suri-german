@@ -18,6 +18,9 @@ const X = {
   verb: "Fiil|Verb|Verbo|Дієслово|فعل|فعل|کردار|Lêker", noun: "İsim|Noun|Sustantivo|Іменник|اسم|اسم|ناو|Navdêr", adj: "Sıfat|Adjective|Adjetivo|Прикметник|صفة|صفت|ئاوەڵناو|Rengdêr",
   same: "İki seviye farklı olmalı|Choose two different levels|Elige dos niveles distintos|Обери два різні рівні|اختر مستويين مختلفين|دو سطح متفاوت انتخاب کن|دوو ئاستی جیاواز هەڵبژێرە|Du astên cuda hilbijêre",
   find: "Hangi kelime aynı anlama geliyor?|Which word means the same?|¿Qué palabra significa lo mismo?|Яке слово означає те саме?|أي كلمة تحمل المعنى نفسه؟|کدام واژه هم‌معنی است؟|کام وشە هەمان واتای هەیە؟|Kîjan peyv heman wateyê dide?",
+  sndOn: "Efekt seslerini aç|Turn sound effects on|Activar efectos de sonido|Увімкнути звукові ефекти|تشغيل المؤثرات الصوتية|روشن کردن صداها|دەنگی کاریگەرییەکان بکەرەوە|Dengên efektan veke",
+  sndOff: "Efekt seslerini kapat|Turn sound effects off|Desactivar efectos de sonido|Вимкнути звукові ефекти|إيقاف المؤثرات الصوتية|خاموش کردن صداها|دەنگی کاریگەرییەکان بکوژێنەرەوە|Dengên efektan bigire",
+  solved: "Çözüldü|Solved|Resuelto|Розкрито|حُلّت|حل شد|شیکار بوو|Çareser bû",
   tap: "Kelimelere sırayla dokun|Tap the words in order|Toca las palabras en orden|Торкайся слів по порядку|اضغط على الكلمات بالترتيب|واژه‌ها را به ترتیب لمس کن|بە ڕیز دەست لە وشەکان بدە|Bi rêzê li peyvan bitikîne",
 };
 const T = Object.fromEntries(Object.entries(X).map(([k, v]) => [k, v.split("|")]));

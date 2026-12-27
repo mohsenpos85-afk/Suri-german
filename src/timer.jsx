@@ -1,7 +1,9 @@
 // Focus timer (pomodoro): pick minutes to work + minutes to rest. State lives in a tiny module-level store so it keeps
 // running while the user moves around the app, and survives a reload (end time is stored, not a counter).
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Play, Pause, RotateCcw, Minus, Plus, SkipForward } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Play, Pause, RotateCcw, Minus, Plus, SkipForward, SlidersHorizontal, X } from "lucide-react";
+import { useNavLayer } from "./lib/nav.js";
 
 const KEY = "suri_tm";
 const clampN = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -94,8 +96,33 @@ function Dial({ s }) {
   );
 }
 
-// ───── tile ─────
+// ───── home tile (half width): dial and start. The dial or the settings button opens the full panel ─────
 export default function FocusTimer({ lang = "tr" }) {
+  const s = useTm(); const t = TX[lang] || TX.en; const [open, setOpen] = useState(false);
+  const run = s.status === "run"; const left = run ? Math.max(0, s.endAt - Date.now()) : s.remMs;
+  useNavLayer(open, () => setOpen(false), { depth: 4, modal: true });
+  const go = run ? t.pause : s.status === "idle" ? t.start : t.resume;
+  return (
+    <div className="s-dt s-dt-teal s-tm s-tm-half" dir={["ar", "fa", "ku"].includes(lang) ? "rtl" : "ltr"} role="region" aria-label={t.title} data-run={run ? "1" : "0"} data-ph={s.phase}>
+      <button type="button" className="s-tm-dialwrap" dir="ltr" onClick={() => setOpen(true)} aria-label={`${t.title}: ${fmt(left)}`}>
+        <Dial s={s} />
+        <span className="s-tm-center"><b className="s-tm-time">{fmt(left)}</b><span className="s-tm-ph">{s.phase === "work" ? t.focus : t.brk}</span></span>
+      </button>
+      <div className="s-tm-actions">
+        <button type="button" className="s-tm-go" onClick={() => (run ? timerApi.pause() : timerApi.start())}>{run ? <Pause size={17} /> : <Play size={17} />}<span>{go}</span></button>
+        <button type="button" className="s-tm-ic" onClick={() => setOpen(true)} aria-label={`${t.work}, ${t.rest}`}><SlidersHorizontal size={17} /></button>
+      </div>
+      {open && createPortal(
+        <div className="s-tm-sheet" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-label={t.title}><button type="button" className="s-tm-x" autoFocus onClick={() => setOpen(false)} aria-label={CLOSE[lang] || CLOSE.en}><X size={20} /></button><TimerPanel lang={lang} /></div>
+        </div>, document.body)}
+    </div>
+  );
+}
+const CLOSE = { tr: "Kapat", en: "Close", es: "Cerrar", uk: "Закрити", ar: "إغلاق", fa: "بستن", ku: "داخستن" };
+
+// ───── full panel ─────
+function TimerPanel({ lang = "tr" }) {
   const s = useTm(); const t = TX[lang] || TX.en; const rtl = lang === "ar" || lang === "fa" || lang === "ku";
   const run = s.status === "run"; const idle = s.status === "idle";
   const left = run ? Math.max(0, s.endAt - Date.now()) : s.remMs;

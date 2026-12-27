@@ -1,8 +1,9 @@
 .tm-de { unicode-bidi: isolate; }
-.tm-home { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 92px; padding: 16px; border: 0; border-radius: 26px; background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--sh-card); transition: transform .18s ease; }
+.tm-home { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; min-width: 0; padding: 16px 14px; border: 0; border-radius: 26px; background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--sh-card); transition: transform .18s ease; }
 .tm-home-ic { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 18px; background: var(--hero); color: var(--on30); }
-.tm-home .tm-mid .tm-home-t { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; color: var(--ink); }
-.tm-home small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.tm-home .tm-mid { flex: none; width: 100%; margin-top: auto; }
+.tm-home .tm-mid .tm-home-t { display: block; font-size: 24px; font-weight: 900; line-height: 1.2; color: var(--ink); }
+.tm-home small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
 .tm-home:active, .tm-part:active, .tm-row:active, .tm-btn:active { transform: scale(.985); }
 
 .tm-full { position: fixed; inset: 0; z-index: 205; overflow-y: auto; overscroll-behavior: contain; background: var(--page); color: var(--ink); font-family: 'Vazirmatn Variable','Plus Jakarta Sans Variable',system-ui,sans-serif; outline: none; }
@@ -17,6 +18,15 @@
 .tm-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .tm-seg button { min-height: 50px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 16px; background: transparent; color: var(--ink); font-size: 16px; font-weight: 800; }
 .tm-seg button[aria-pressed="true"] { background: var(--hero); border-color: transparent; color: var(--on30); }
+.tm-seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .tm-seg.three button { padding: 8px 6px; font-size: 14.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.tm-lines .tm-pickrow { border: 2px solid transparent; align-items: center; } .tm-pickrow[data-on] { border-color: var(--ink); }
+.tm-pick { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: none; color: var(--ink); text-align: start; } .tm-pick > span { min-width: 0; }
+.tm-pick i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--muted); border-radius: 9px; } .tm-pick[aria-pressed="true"] i { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.tm-field { display: block; margin-top: 16px; } .tm-field span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+.tm-field input, .tm-field textarea { display: block; width: 100%; min-height: 50px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; resize: vertical; }
+.tm-field input:focus-visible, .tm-field textarea:focus-visible { outline: 3px solid var(--acc-tx); outline-offset: 1px; }
+.tm-mynote { padding: 18px; border-radius: 22px; background: var(--hero); color: var(--on30); } .tm-mynote p { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.tm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .tm-acts button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--ink); color: var(--page); font-size: 14.5px; font-weight: 700; }
 .tm-parts { display: grid; gap: 14px; margin-top: 20px; }
 .tm-part { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px; border: 0; border-radius: 24px; background: var(--hero); color: var(--on30); text-align: start; box-shadow: var(--sh-card); }
 .tm-part .tm-de { margin-top: 12px; font-size: 22px; font-weight: 900; line-height: 1.2; } .tm-part b { font-size: 16px; font-weight: 700; } .tm-full .tm-part small { color: var(--on30); }

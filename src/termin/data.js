@@ -1,5 +1,6 @@
 // "Termin": two modes (have = I have an appointment, make = I want to book one) × the places people need most.
 // Translations are arrays in the order of LANGS. easy = A1/A2 reply, hard = B1+ reply with the same meaning.
+import { PREP } from "./prepare.js";
 export const LANGS = ["tr", "en", "es", "uk", "ar", "fa", "ku", "kmr"];
 
 // Turns that are the same everywhere
@@ -95,7 +96,7 @@ const P = [
 const core = ([them, t, easy, hard, rt, wrong, why]) => ({ them, t, easy, hard, rt, wrong, why });
 export const PLACES = P.map((p) => ({
   id: p.id, icon: p.icon, de: p.de, name: p.name, vocab: [V.termin, ...p.v],
-  have: [S.hello, core(p.c1), core(p.c2), S.ask],
+  ...PREP[p.id], have: [S.hello, PREP[p.id].topic, core(p.c1), core(p.c2), S.ask],
   make: [{ ...S.call, easy: p.req[0], hard: p.req[1], rt: p.req[2], wrong: "Ich bin ein Termin.", why: S.bin }, core(p.q), S.time, S.name, { ...S.bring, them: p.br[0], t: p.br[1] }],
 }));
 

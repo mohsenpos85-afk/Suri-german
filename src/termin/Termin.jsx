@@ -1,10 +1,11 @@
 // Home card "Termin". Inside: two parts, "Hast du einen Termin?" (at the desk) and "Termin vereinbaren" (booking one),
 // each with the 15 most used sentences and practice conversations for 8 places.
 import { useEffect, useRef, useState } from "react";
-import { Banknote, Briefcase, Building2, CalendarCheck2, CalendarDays, CalendarPlus, Check, ChevronRight, House, Landmark, School, Smile, Stethoscope, Volume2 } from "lucide-react";
+import { Banknote, Briefcase, Building2, CalendarCheck2, CalendarDays, CalendarPlus, Check, ChevronRight, Copy, House, Landmark, School, Smile, Stethoscope, Trash2, Volume2 } from "lucide-react";
 import { useNavLayer } from "../lib/nav.js";
 import { kuDialect } from "../data/kuDialects.js";
 import { LANGS, PLACES, UI } from "./data.js";
+import { PUI } from "./prepare.js";
 import { SENTENCES, TIERS } from "./sentences.js";
 import "./termin.css";
 
@@ -15,7 +16,10 @@ const HELP = ["Können Sie das bitte wiederholen?", "Bitte sprechen Sie langsam.
 const KEY = "suri_termin";
 const colOf = (lang) => { if (lang === "ku" && kuDialect() === "kurmanji") return 7; const i = LANGS.indexOf(lang); return i < 0 ? 1 : i; };
 const dirOf = (c) => (c >= 4 && c <= 6 ? "rtl" : "ltr");
-const readDone = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { return {}; } };
+const MY = "suri_termin_my"; // own notes: name + picked sentences per place. Device only, not part of cloud sync.
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch { return {}; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } };
+const readDone = () => read(KEY);
 const userLevel = () => { try { return localStorage.getItem("suri_daily_level") || JSON.parse(localStorage.getItem("ob_data") || "{}").level || "A1"; } catch { return "A1"; } };
 const De = ({ children, className = "" }) => <span lang="de" dir="ltr" className={"tm-de " + className}>{children}</span>;
 
@@ -25,17 +29,48 @@ export function TerminHome({ lang, onOpen }) {
     <button type="button" className="tm-home" dir={dirOf(c)} onClick={onOpen}>
       <span className="tm-home-ic"><CalendarDays size={28} aria-hidden="true" /></span>
       <span className="tm-mid"><De className="tm-home-t">Termin</De><small>{UI.homeS[c]}</small></span>
-      <ChevronRight size={22} className="tm-flip" aria-hidden="true" />
     </button>
   );
 }
 
 function Say({ text, speak, label }) { return <button type="button" className="tm-say" onClick={() => speak(text)} aria-label={`${label}: ${text}`}><Volume2 size={19} /></button>; }
 
+// Pick the sentences that are true for you: they become one German text to read aloud, copy or show at the desk.
+function Tell({ place, c, speak, my, setMy }) {
+  const p = (k) => PUI[k][c]; const [copied, setCopied] = useState(false);
+  const mine = my[place.id] || {}; const pick = mine.pick || [];
+  const set = (x) => setMy({ ...my, [place.id]: { ...mine, ...x } });
+  const toggle = (i) => set({ pick: pick.includes(i) ? pick.filter((n) => n !== i) : [...pick, i].sort((a, b) => a - b) });
+  const name = (my.name || "").trim(); const extra = (mine.extra || "").trim();
+  const text = ["Guten Tag." + (name ? ` Mein Name ist ${name}.` : ""), ...pick.map((i) => place.say[i][0]), extra].filter(Boolean).join(" ");
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked: the text stays selectable */ } };
+  return <>
+    <p className="tm-sub">{p("pickS")}</p>
+    <ul className="tm-lines">{place.say.map(([de, x], i) => <li key={de} className="tm-pickrow" data-on={pick.includes(i) ? "1" : undefined}>
+      <Say text={de} speak={speak} label={UI.listen[c]} />
+      <button type="button" className="tm-pick" aria-pressed={pick.includes(i)} onClick={() => toggle(i)}><span><De className="b">{de}</De><small>{x[c]}</small></span><i aria-hidden="true">{pick.includes(i) && <Check size={16} strokeWidth={3} />}</i></button></li>)}</ul>
+    <label className="tm-field"><span>{p("name")}</span><input value={my.name || ""} maxLength={60} autoComplete="name" onChange={(e) => setMy({ ...my, name: e.target.value })} /></label>
+    <label className="tm-field"><span>{p("extra")}</span><textarea rows={2} lang="de" dir="auto" maxLength={400} value={mine.extra || ""} onChange={(e) => set({ extra: e.target.value })} /></label>
+    <h2>{p("note")}</h2>
+    <div className="tm-mynote"><p lang="de" dir="ltr">{text}</p>
+      <div className="tm-acts"><button type="button" onClick={() => speak(text)}><Volume2 size={18} />{UI.listen[c]}</button><button type="button" onClick={copy}>{copied ? <Check size={18} /> : <Copy size={18} />}<span aria-live="polite">{copied ? p("copied") : p("copy")}</span></button>
+        {(pick.length > 0 || extra) && <button type="button" onClick={() => set({ pick: [], extra: "" })}><Trash2 size={18} />{p("clear")}</button>}</div></div>
+    <p className="tm-note">{p("noteS")}</p>
+  </>;
+}
+
+function Bring({ place, c, my, setMy }) {
+  const mine = my[place.id] || {}; const got = mine.bring || [];
+  const toggle = (i) => setMy({ ...my, [place.id]: { ...mine, bring: got.includes(i) ? got.filter((n) => n !== i) : [...got, i] } });
+  return <><p className="tm-sub">{PUI.bringS[c]}</p>
+    <ul className="tm-lines">{place.bring.map(([de, x], i) => <li key={de} className="tm-pickrow" data-on={got.includes(i) ? "1" : undefined}><button type="button" className="tm-pick" aria-pressed={got.includes(i)} onClick={() => toggle(i)}><span><De className="b">{de}</De><small>{x[c]}</small></span><i aria-hidden="true">{got.includes(i) && <Check size={16} strokeWidth={3} />}</i></button></li>)}</ul></>;
+}
+
 export default function Termin({ lang, onClose, speak, addXp }) {
   const c = colOf(lang); const t = (k) => UI[k][c]; const box = useRef(null);
   const [mode, setMode] = useState(null); const [tab, setTab] = useState("s"); const [pid, setPid] = useState(null); const [step, setStep] = useState(-1); const [picked, setPicked] = useState(null);
-  const [done, setDone] = useState(readDone);
+  const [done, setDone] = useState(readDone); const [pt, setPt] = useState("tell"); const [my, setMyState] = useState(() => read(MY));
+  const setMy = (v) => { setMyState(v); write(MY, v); };
   const good = /^[BC]/.test(userLevel()) ? "hard" : "easy";
   const place = mode ? PLACES.find((p) => p.id === pid) : null; const turns = place ? place[mode] : [];
   const turn = turns[step]; const over = !!place && step >= turns.length;
@@ -46,13 +81,13 @@ export default function Termin({ lang, onClose, speak, addXp }) {
   useNavLayer(!!mode, () => setMode(null), { depth: 4 });
   useNavLayer(!!pid, () => { setPid(null); setStep(-1); setPicked(null); }, { depth: 5 });
   useNavLayer(!!pid && step >= 0, () => { setStep(-1); setPicked(null); }, { depth: 6 });
-  useEffect(() => { box.current?.scrollTo(0, 0); box.current?.focus({ preventScroll: true }); }, [mode, tab, pid, step]);
+  useEffect(() => { box.current?.scrollTo(0, 0); box.current?.focus({ preventScroll: true }); }, [mode, tab, pt, pid, step]);
   useEffect(() => () => { try { window.speechSynthesis?.cancel(); } catch { /* no speech */ } }, []);
 
   const go = (n) => {
     setPicked(null); setStep(n); setFlip(coin());
     if (turns[n]) { speak(turns[n].them); return; }
-    const k = `${mode}-${pid}`; if (!done[k]) { const d = { ...done, [k]: 1 }; setDone(d); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage full */ } addXp?.(10); }
+    const k = `${mode}-${pid}`; if (!done[k]) { const d = { ...done, [k]: 1 }; setDone(d); write(KEY, d); addXp?.(10); }
   };
   const pick = (o) => { setPicked(o); if (o === turn[good]) speak(o); };
   const ok = picked === turn?.[good];
@@ -81,7 +116,7 @@ export default function Termin({ lang, onClose, speak, addXp }) {
         {mode && !place && tab === "p" && <>
           <h2>{t("where")}</h2>
           <ul className="tm-list">{PLACES.map((p) => { const I = IC[p.icon]; return (
-            <li key={p.id}><button type="button" className="tm-row" onClick={() => setPid(p.id)}>
+            <li key={p.id}><button type="button" className="tm-row" onClick={() => { setPt("tell"); setPid(p.id); }}>
               <span className="tm-ic"><I size={22} aria-hidden="true" /></span><span className="tm-mid"><b>{p.name[c]}</b><De>{p.de}</De></span>
               {done[`${mode}-${p.id}`] ? <Check size={20} className="tm-check" aria-hidden="true" /> : <ChevronRight size={20} className="tm-flip" aria-hidden="true" />}
             </button></li>); })}</ul>
@@ -91,9 +126,15 @@ export default function Termin({ lang, onClose, speak, addXp }) {
         {place && step < 0 && <>
           <p className="tm-sub"><De>{M.de}</De></p>
           <h1>{place.name[c]}</h1><p className="tm-sub"><De>{place.de}</De></p>
+          <div className="tm-seg three" role="group" aria-label={place.de}>{[["tell", "tTell"], ["talk", "tTalk"], ["ready", "tReady"]].map(([k, l]) => <button key={k} type="button" aria-pressed={pt === k} onClick={() => setPt(k)}>{PUI[l][c]}</button>)}</div>
+          {pt === "tell" && <Tell place={place} c={c} speak={speak} my={my} setMy={setMy} />}
+          {pt === "ready" && <Bring place={place} c={c} my={my} setMy={setMy} />}
+          {pt === "talk" && <>
           <button type="button" className="tm-btn" onClick={() => go(0)}>{t("start")}</button>
+          <h2>{PUI.they[c]}</h2>
+          <ul className="tm-lines">{place.ask.map(([de, x]) => <li key={de}><Say text={de} speak={speak} label={t("listen")} /><span><De className="b">{de}</De><small>{x[c]}</small></span></li>)}</ul>
           <h2>{t("words")}</h2>
-          <ul className="tm-lines">{place.vocab.map(([de, x]) => <li key={de}><Say text={de} speak={speak} label={t("listen")} /><span><De className="b">{de}</De><small>{x[c]}</small></span></li>)}</ul>
+          <ul className="tm-lines">{place.vocab.map(([de, x]) => <li key={de}><Say text={de} speak={speak} label={t("listen")} /><span><De className="b">{de}</De><small>{x[c]}</small></span></li>)}</ul></>}
         </>}
 
         {turn && <>

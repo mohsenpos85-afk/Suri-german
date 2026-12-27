@@ -1133,3 +1133,14 @@ html[data-glass="night"] .s-dt.s-wotd-card .s-wotd-lv { background: rgba(20,32,1
 .lesson-continue-btn { text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 .s-pc.pro .s-pc-btn:not(:disabled) { background: var(--acc, #BDEB1F); }
 .s-trio .s-half.s-wotd-card .s-wotd-tr { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Home: Termin and timer side by side, same size (grid stretches both to one height) */
+.s-tm.s-tm-half { min-width: 0; min-height: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 12px; border-radius: 26px; }
+.s-tm-half .s-tm-dialwrap { width: min(124px, 100%); height: auto; aspect-ratio: 1; padding: 0; border: 0; font: inherit; cursor: pointer; z-index: 1; }
+.s-tm-half .s-tm-actions { width: 100%; gap: 6px; } .s-tm-half .s-tm-go { min-width: 0; padding: 0 8px; gap: 6px; font-size: 13.5px; } .s-tm-half .s-tm-go span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .s-tm-half .s-tm-ic { flex: none; }
+.s-tm-half .s-tm-dialwrap:focus-visible { outline: 3px solid var(--acc-tx); outline-offset: 3px; }
+.s-tm.s-tm-half { overflow: clip; }
+.s-tm-sheet { font-family: 'Vazirmatn Variable','Plus Jakarta Sans Variable',system-ui,sans-serif; position: fixed; inset: 0; z-index: 230; display: grid; place-items: center; padding: 18px; background: rgba(10,16,8,.62); }
+.s-tm-sheet button { font-family: inherit; }
+.s-tm-sheet > div { position: relative; width: min(440px, 100%); } .s-tm-sheet .s-tm { background: var(--page); color: var(--ink); --tm-ink: var(--ink); padding: 60px 18px 18px; border-radius: 28px; }
+.s-tm-x { position: absolute; z-index: 2; top: 10px; inset-inline-end: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }

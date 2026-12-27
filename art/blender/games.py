@@ -53,8 +53,8 @@ def extrude2d(pts, h, m, loc=(0, 0, 0), rot=(0, 0, 0), b=.05, par=None, **k):
     me.from_pydata(v, [], [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, (i + 1) % n + n, i + n] for i in range(n)]); o = bpy.data.objects.new("e", me)
     bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = rot
     bv = o.modifiers.new("b", "BEVEL"); bv.width = b; bv.segments = 4; bv.limit_method = "ANGLE"; bv.angle_limit = math.radians(50); smooth(o); return put(o, mat(m, **k), par)
-def flat(pts, h, m, b=.045, par=None, **k):  # filled 2D curve: clean caps for concave outlines
-    c = bpy.data.curves.new("f", "CURVE"); c.dimensions = "2D"; c.fill_mode = "BOTH"; c.extrude = h / 2 - b; c.bevel_depth = b; c.bevel_resolution = 4; c.offset = -b
+def flat(pts, h, m, b=.045, par=None, off=None, **k):  # filled 2D curve: clean caps for concave outlines
+    c = bpy.data.curves.new("f", "CURVE"); c.dimensions = "2D"; c.fill_mode = "BOTH"; c.extrude = h / 2 - b; c.bevel_depth = b; c.bevel_resolution = 4; c.offset = -b if off is None else off
     sp_ = c.splines.new("POLY"); sp_.points.add(len(pts) - 1); sp_.use_cyclic_u = True
     for i, (x, y) in enumerate(pts): sp_.points[i].co = (x, y, 0, 1)
     o = bpy.data.objects.new("f", c); bpy.context.collection.objects.link(o); o.location = (0, 0, h / 2); return put(o, mat(m, **k), par)

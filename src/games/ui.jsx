@@ -96,7 +96,7 @@ export function Dots({ n, i, marks }) {
   );
 }
 
-function CountUp({ v, ms = 700 }) { // counts the first number up, keeps the rest ("8/10")
+export function CountUp({ v, ms = 700 }) { // counts the first number up, keeps the rest ("8/10")
   const m = v.match(/^(\d+(?:\.\d+)?)(.*)$/); const end = m ? Number(m[1]) : 0; const [n, setN] = useState(() => (calm() || !m ? end : 0));
   useEffect(() => { if (calm() || !m) return undefined; let raf = 0; const t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / ms); setN(k === 1 ? end : Math.round(end * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [v]); // eslint-disable-line
   return m ? <>{n}{m[2]}</> : v;

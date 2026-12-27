@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "./lib/supabase.js";
 import { startSync, stopSync, syncNow, clearLocalState } from "./lib/sync.js";
 import {
-  Home as HomeIcon, BookOpen, LayoutGrid, MessageCircle,
+  ArrowUp, Home as HomeIcon, BookOpen, LayoutGrid, MessageCircle,
   AlertTriangle, GraduationCap, Briefcase,
   Library, Target, Trophy, Pin, BookMarked, BookOpenCheck,
   Check, CheckCircle2, XCircle, AlertCircle, RotateCcw, Zap, Layers, Sparkles, RefreshCw, Mic, Volume2,
@@ -256,10 +256,16 @@ import { LEVELS, levelColor } from './data/levels';
 import { HorDiktat, VerbJagd, PrapBruecke, Wortschlange, FehlerDetektiv, RadioQuiz } from "./games/games.jsx";
 import { WordMatch, ArtikelQuiz, SatzPuzzle } from "./games/classic.jsx";
 import GamesHub from "./games/Hub.jsx";
-import { Sprite, preload } from "./games/art.jsx";
+import { Art, Sprite, preload } from "./games/art.jsx";
+import { gap } from "./polish/gaps.js";
+import ResultArt from "./polish/ResultArt.jsx";
+import Streak from "./polish/Streak.jsx";
+import { NAT, pcol, pdir, pt } from "./polish/text.js";
+import "./polish/polish.css";
+import "./polish/light-islands.css";
 import { sfx } from "./games/audio.js";
-import { confetti } from "./games/fx.js";
-import { Frame as GameFrame, Chips as GameChips, useFinish } from "./games/ui.jsx";
+import { calm, confetti } from "./games/fx.js";
+import { Frame as GameFrame, Chips as GameChips, CountUp as CountNum, useFinish } from "./games/ui.jsx";
 import { packT } from "./games/labels.js";
 import { hubT } from "./games/hubText.js";
 import PlacementTest, { placementLabels, ChoiceScreen } from "./placement.jsx";
@@ -984,8 +990,8 @@ const APP_TRANS = {
     quiz_start:     "دەست بکە",
     quiz_continue:  "بەردەوامبە",
     quiz_check:     "وەڵامەکانم پشکنە",
-    quiz_good:      "🎉 باش بوو!",
-    quiz_study:     "📚 تازەدووبارەبکەرەوە",
+    quiz_good:      "باش بوو!",
+    quiz_study:     "تازەدووبارەبکەرەوە",
     quiz_right:     "ڕاست",
     quiz_retry:     "دووبارە هەوڵبدەرەوە",
     ubung_reset:    "↺ دووبارە",
@@ -1101,8 +1107,8 @@ const APP_TRANS = {
     quiz_start:     "Başla",
     quiz_continue:  "Devam Et",
     quiz_check:     "Cevaplarımı Kontrol Et",
-    quiz_good:      "🎉 Harika!",
-    quiz_study:     "📚 Tekrar Çalış",
+    quiz_good:      "Harika!",
+    quiz_study:     "Tekrar Çalış",
     quiz_right:     "doğru",
     quiz_retry:     "Tekrar Dene",
     ubung_reset:    "↺ Tekrar",
@@ -1171,7 +1177,7 @@ const APP_TRANS = {
     exam_done95:"✓ Done", exam_go:"Let's Go", pretest_title:"Pre-Test",
     exam_unlock_tip:"💡 Complete your topics, then you can take the exam.",
     quiz_questions:"Questions", quiz_start:"Start", quiz_continue:"Continue",
-    quiz_check:"Check Answers", quiz_good:"🎉 Well done!", quiz_study:"📚 Study More",
+    quiz_check:"Check Answers", quiz_good:"Well done!", quiz_study:"Study More",
     quiz_right:"correct", quiz_retry:"Try Again", ubung_reset:"↺ Reset",
     ai_loading:"⏳ AI is generating questions…", ai_quiz_title:"AI Test",
     ai_start:"Start Exam", ai_continue10:"Continue — 10 Questions",
@@ -1218,7 +1224,7 @@ const APP_TRANS = {
     exam_done95:"✓ تمام", exam_go:"هيا نبدأ", pretest_title:"الاختبار التمهيدي",
     exam_unlock_tip:"💡 أكمل موضوعاتك، ثم يمكنك أداء الاختبار.",
     quiz_questions:"أسئلة", quiz_start:"ابدأ", quiz_continue:"تابع",
-    quiz_check:"تحقق من إجاباتي", quiz_good:"🎉 أحسنت!", quiz_study:"📚 راجع المادة",
+    quiz_check:"تحقق من إجاباتي", quiz_good:"أحسنت!", quiz_study:"راجع المادة",
     quiz_right:"صحيح", quiz_retry:"حاول مجددًا", ubung_reset:"↺ إعادة",
     ai_loading:"⏳ الذكاء الاصطناعي يولّد الأسئلة…", ai_quiz_title:"اختبار الذكاء الاصطناعي",
     ai_start:"ابدأ الاختبار", ai_continue10:"تابع — 10 أسئلة",
@@ -1265,7 +1271,7 @@ const APP_TRANS = {
     exam_done95:"✓ تمام", exam_go:"بزن بریم", pretest_title:"پیش‌آزمون",
     exam_unlock_tip:"💡 موضوعاتت را کامل کن، سپس می‌توانی در آزمون شرکت کنی.",
     quiz_questions:"سؤال‌ها", quiz_start:"شروع", quiz_continue:"ادامه",
-    quiz_check:"بررسی پاسخ‌ها", quiz_good:"🎉 آفرین!", quiz_study:"📚 بیشتر مطالعه کن",
+    quiz_check:"بررسی پاسخ‌ها", quiz_good:"آفرین!", quiz_study:"بیشتر مطالعه کن",
     quiz_right:"درست", quiz_retry:"دوباره تلاش کن", ubung_reset:"↺ بازنشانی",
     ai_loading:"⏳ هوش مصنوعی در حال ساختن سؤال‌هاست…", ai_quiz_title:"آزمون هوش مصنوعی",
     ai_start:"شروع آزمون", ai_continue10:"ادامه — ۱۰ سؤال",
@@ -1316,7 +1322,7 @@ const APP_TRANS = {
     exam_done95:"✓ Готово", exam_go:"Уперед", pretest_title:"Перед-тест",
     exam_unlock_tip:"💡 Завершіть свої теми, після цього зможете скласти іспит.",
     quiz_questions:"Питання", quiz_start:"Почати", quiz_continue:"Продовжити",
-    quiz_check:"Перевірити відповіді", quiz_good:"🎉 Молодець!", quiz_study:"📚 Вчіть більше",
+    quiz_check:"Перевірити відповіді", quiz_good:"Молодець!", quiz_study:"Вчіть більше",
     quiz_right:"правильно", quiz_retry:"Спробувати ще раз", ubung_reset:"↺ Скинути",
     ai_loading:"⏳ ШІ генерує питання…", ai_quiz_title:"ШІ-тест",
     ai_start:"Почати іспит", ai_continue10:"Продовжити — 10 питань",
@@ -1444,7 +1450,7 @@ function ProfileScreen({ lang="ku", onLogout }) {
       <div style={{ padding:"0 16px" }}>
         <button onClick={onLogout} style={{
           width:"100%", padding:"15px", borderRadius:14, border:"none",
-          background:"#B3261E", color:"#fff", fontWeight:700, fontSize:15,
+          background:"transparent", boxShadow:"inset 0 0 0 2px var(--line)", color:"var(--g-bad)", fontWeight:700, fontSize:15,
           cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10,
         }}>
           <LogOut size={18} />
@@ -2408,11 +2414,11 @@ function SessionComplete({ lang = "tr", xpEarned = 0, sessionWords = [], streakC
   return (
     <div style={{
       position: "fixed", inset: 0, zIndex: 99998,
-      background: "radial-gradient(ellipse at 50% 30%, rgba(124,58,237,.35) 0%, transparent 60%), #0c0f24",
-      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, padding: 24,
+      background: "#16200F",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", gap: 14, padding: 24,
     }}>
       <Confetti />
-      <img src="/fuxi-mascot.png" alt="SURI" style={{ width: 96, height: 96, objectFit: "contain", animation: "robotHappy .65s cubic-bezier(.22,1,.36,1) both" }} />
+      <Sprite name="trophy_in" frames={20} size={190} ms={900} />
       <div style={{ color: "#fff", fontSize: 22, fontWeight: 900, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", textAlign: "center" }}>{t("title")}</div>
       {xpEarned > 0 && (
         <div style={{ background: "linear-gradient(135deg,var(--acc),var(--acc-dk))", color: "#fff", borderRadius: 99, padding: "8px 22px", fontSize: 22, fontWeight: 900, boxShadow: "0 6px 22px rgba(22,40,58,.35)" }}>
@@ -2427,8 +2433,8 @@ function SessionComplete({ lang = "tr", xpEarned = 0, sessionWords = [], streakC
       )}
       {streakCount > 0 && (
         <div style={{ background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.15)", borderRadius: 16, padding: "14px 20px", textAlign: "center", minWidth: 96 }}>
-          <div style={{ fontSize: 24, fontWeight: 900, color: "#fb923c", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Flame size={24} strokeWidth={2.4} />{streakCount}</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,.65)", marginTop: 2 }}>{t("streak")}</div>
+          <div style={{ fontSize: 24, fontWeight: 900, color: "#fb923c", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Art id="flame" size={40} eager />{streakCount}</div>
+          <div style={{ fontSize: 13.5, color: "rgba(255,255,255,.85)", marginTop: 2 }}>{t("streak")}</div>
         </div>
       )}
       {topWords.length > 0 && (
@@ -2436,7 +2442,7 @@ function SessionComplete({ lang = "tr", xpEarned = 0, sessionWords = [], streakC
           {topWords.map((w, i) => (
             <div key={i} style={{ background: "rgba(255,255,255,.1)", borderRadius: 20, padding: "6px 14px", fontSize: 13, color: "#fff", fontWeight: 600 }}>{w}</div>
           ))}
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,.5)", width: "100%", textAlign: "center", marginTop: 2 }}>{topWords.length} {t("words")}</div>
+          <div style={{ fontSize: 13.5, color: "rgba(255,255,255,.8)", width: "100%", textAlign: "center", marginTop: 2 }}>{topWords.length} {t("words")}</div>
         </div>
       )}
       <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
@@ -2944,7 +2950,7 @@ export default function App() {
         {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "cards" && <Flashcards favs={favs} toggleFav={toggleFav} lang={appLang} />}
         {tab === "talk" && <Talk lang={appLang} />}
-        {tab === "favs" && <FavPage favs={favs} toggleFav={toggleFav} lang={appLang} />}
+        {tab === "favs" && <FavPage favs={favs} toggleFav={toggleFav} lang={appLang} onWords={() => goToTab("levels")} />}
         {tab === "lid" && <LiD lang={appLang} />}
         {tab === "compare" && <LevelComparison lang={appLang} />}
         {tab === "stats" && <StatsPage lang={appLang} progress={progress} />}
@@ -2962,30 +2968,7 @@ export default function App() {
       {!intro && !onboarding && <RadioFullPlayer lang={appLang} />}
       {!intro && !onboarding && <GlobalBackButton lang={appLang} />}
       {/* ── Streak badge — sağ üst köşe ──────────────────────────────── */}
-      {!intro && !onboarding && streak.count > 0 && (
-        <div style={{
-          position: 'fixed', top: 'calc(14px + env(safe-area-inset-top))', right: 'calc(16px + env(safe-area-inset-right))', zIndex: 200,
-          background: streak.count >= 7 ? 'linear-gradient(135deg,var(--acc),var(--acc-dk))' : 'var(--surface)',
-          backdropFilter: 'blur(12px)',
-          border: 'none',
-          borderRadius: 20,
-          padding: '5px 12px',
-          display: 'flex', alignItems: 'center', gap: 5,
-          boxShadow: 'var(--sh-card)',
-          cursor: 'default',
-          transition: 'all .3s ease',
-        }}>
-          <Flame size={18} strokeWidth={2.4} />
-          <span style={{
-            fontSize: 14, fontWeight: 800,
-            color: streak.count >= 7 ? '#fff' : 'var(--acc-tx)',
-            fontVariantNumeric: 'tabular-nums',
-          }}>{streak.count}</span>
-          {streak.count >= 7 && (
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,.85)', fontWeight: 600 }}>gün</span>
-          )}
-        </div>
-      )}
+      {!intro && !onboarding && <Streak streak={streak} lang={appLang} onHome={tab === "home" && !showDaily && !showTermin && !showRadio} />}
 
       {/* ── Mobile Bottom Nav (telefon only) ─────────────────────────── */}
       {!intro && !onboarding && (
@@ -3515,8 +3498,8 @@ const LV_CMP_CFG = [
 
 function LevelComparison({ lang = "ku" }) {
   const [idx,    setIdx]    = useState(0);
-  const [selLv,  setSelLv]  = useState(null);
-  const [categ,  setCateg]  = useState(null); // null=genel, "fiil", "isim", "sifat"
+  const [selLv,  setSelLv]  = useState("b1");
+  const [categ,  setCateg]  = useState("fiil"); // null=genel, "fiil", "isim", "sifat"
 
   const nothingSelected = categ === null && selLv === null;
   const noLevel        = selLv === null;
@@ -3531,6 +3514,7 @@ function LevelComparison({ lang = "ku" }) {
   const total   = activeData.length;
   const isEmpty = total === 0;
   const row     = isEmpty ? null : activeData[Math.min(idx, total - 1)];
+  const rtl = pcol(lang) >= 4 && pcol(lang) <= 6;
   const lv    = LV_CMP_CFG.find(l => l.key === selLv) ?? LV_CMP_CFG[0];
   const title = lang === "tr" ? "Seviyeler Karşılaştırması" : lang === "en" ? "Level Comparison" : lang === "ar" ? "مقارنة المستويات" : lang === "ku" ? "بەراوردکردنی ئاستەکان" : lang === "es" ? "Comparación de niveles" : lang === "uk" ? "Порівняння рівнів" : lang === "fa" ? "مقایسه سطوح" : "Niveauvergleich";
 
@@ -3538,8 +3522,8 @@ function LevelComparison({ lang = "ku" }) {
     <div style={{ marginTop:28 }}>
       {/* ── section header */}
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14 }}>
-        <div style={{ width:4, height:22, borderRadius:99, background:"linear-gradient(180deg,#FF7E2E,#C040E0)" }} />
-        <div style={{ fontWeight:800, fontSize:17, color:"#18181B" }}>{title}</div>
+        <div style={{ width:4, height:22, borderRadius:99, background:"var(--acc-btn)" }} />
+        <div style={{ fontWeight:800, fontSize:17, color:"var(--ink)" }}>{title}</div>
       </div>
 
       <div style={{ ...CARD, padding:"18px 16px 20px" }}>
@@ -3547,7 +3531,7 @@ function LevelComparison({ lang = "ku" }) {
         {/* ── kategori butonları: Fiiller / İsimler / Sıfatlar + Sıfırla ── */}
         <div style={{ display:"flex", gap:7, marginBottom:10 }}>
           {[
-            { key:"fiil",  label: lang==="tr" ? "Fiiller" : lang==="en" ? "Verbs" : lang==="ar" ? "الأفعال" : lang==="ku" ? "کرداریەکان" : lang === "es" ? "Verbos" : lang==="uk" ? "Дієслова" : lang === "fa" ? "افعال" : "Verben",    color:"#C2570F" },
+            { key:"fiil",  label: lang==="tr" ? "Fiiller" : lang==="en" ? "Verbs" : lang==="ar" ? "الأفعال" : lang==="ku" ? "کرداریەکان" : lang === "es" ? "Verbos" : lang==="uk" ? "Дієслова" : lang === "fa" ? "افعال" : "Verben",    color:"var(--muted)" },
             { key:"isim",  label: lang==="tr" ? "İsimler" : lang==="en" ? "Nouns" : lang==="ar" ? "الأسماء" : lang==="ku" ? "ناوەکان"    : lang === "es" ? "Sustantivos" : lang==="uk" ? "Іменники" : lang === "fa" ? "اسم‌ها" : "Nomen",     color:"#2563EB" },
             { key:"sifat", label: lang==="tr" ? "Sıfatlar" : lang==="en" ? "Adjectives" : lang==="ar" ? "الصفات" : lang==="ku" ? "ستانەکان"   : lang === "es" ? "Adjetivos" : lang==="uk" ? "Прикметники" : lang === "fa" ? "صفت‌ها" : "Adjektive", color:"#0B8A63" },
           ].map(cat => {
@@ -3557,12 +3541,12 @@ function LevelComparison({ lang = "ku" }) {
                 onClick={() => { setCateg(active ? null : cat.key); setIdx(0); }}
                 style={{
                   flex:1, padding:"8px 4px", borderRadius:10, cursor:"pointer",
-                  fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:12,
-                  border: active ? "none" : `1.5px solid ${A(cat.color,"55")}`,
-                  background: active ? cat.color : `${A(cat.color,"0D")}`,
-                  color: active ? "#fff" : `color-mix(in srgb, ${cat.color} 50%, var(--ink))`,
+                  fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:700, fontSize:14,
+                  minHeight:44, border: active ? "1.5px solid var(--ink)" : "1.5px solid var(--line)",
+                  background: active ? "var(--ink)" : "transparent",
+                  color: active ? "var(--page)" : "var(--ink)",
                   transition:"all .18s ease",
-                  boxShadow: active ? `0 3px 10px ${A(cat.color,"44")}` : "none",
+                  boxShadow: "none",
                 }}>
                 {cat.label}
               </button>
@@ -3579,9 +3563,9 @@ function LevelComparison({ lang = "ku" }) {
                 style={{
                   flex:1, padding:"9px 4px", borderRadius:11, border:"none", cursor:"pointer",
                   fontFamily:"'Vazirmatn Variable',sans-serif", fontWeight:800, fontSize:13, letterSpacing:".03em",
-                  background: active ? `linear-gradient(135deg,${lc.from},${lc.to})` : `${A(lc.from,"18")}`,
-                  color: active ? "#fff" : `color-mix(in srgb, ${lc.from} 40%, var(--ink))`, textShadow: active ? "0 1px 3px rgba(0,0,0,.45)" : "none",
-                  boxShadow: active ? `0 4px 14px ${A(lc.from,"55")}` : "none",
+                  minHeight:44, background: active ? "var(--ink)" : "color-mix(in srgb, var(--ink) 8%, transparent)",
+                  color: active ? "var(--page)" : "var(--ink)",
+                  boxShadow: "none",
                   transition:"all .18s ease",
                 }}>
                 {lc.label}
@@ -3603,24 +3587,24 @@ function LevelComparison({ lang = "ku" }) {
         {/* ── A1 main box with prev / next ── */}
         <div style={{
           position:"relative", background:"linear-gradient(135deg,#FF7E2E14,#FF3B8C14)",
-          borderRadius:16, padding:"22px 52px", marginBottom:12,
+          borderRadius:16, padding:"22px 58px", marginBottom:12,
           minHeight:88, display:"flex", alignItems:"center", justifyContent:"center",
           border:"1.5px solid #FF7E2E30",
         }}>
-          {/* LEFT = next */}
+          {/* left: back in LTR, forward in RTL */}
           <button
-            onClick={() => !isEmpty && setIdx(i => (i + 1) % total)}
-            title="Sonraki"
+            onClick={() => !isEmpty && setIdx(i => (i + (rtl ? 1 : total - 1)) % total)}
+            aria-label={rtl ? "+1" : "-1"}
             style={{
               position:"absolute", left:8, top:"50%", transform:"translateY(-50%)",
-              width:34, height:34, borderRadius:9, border:"1.5px solid #FF7E2E44",
+              width:44, height:44, borderRadius:14, border:"1.5px solid var(--line)",
               background:"var(--surface)", cursor: isEmpty ? "default" : "pointer", display:"flex", alignItems:"center",
-              justifyContent:"center", fontSize:18, color: isEmpty ? "#D4D4D8" : "#FF7E2E",
+              justifyContent:"center", fontSize:24, color: isEmpty ? "var(--muted)" : "var(--ink)",
               boxShadow:"0 2px 8px rgba(0,0,0,.07)", lineHeight:1,
-            }}>›</button>
+            }}>‹</button>
 
           <div style={{ textAlign:"center" }}>
-            <div style={{ fontSize:12.5, fontWeight:800, color:"#C2570F", letterSpacing:".1em", marginBottom:8, textTransform:"uppercase" }}>
+            <div style={{ fontSize:12.5, fontWeight:800, color:"var(--muted)", letterSpacing:".1em", marginBottom:8, textTransform:"uppercase" }}>
               {isEmpty ? "A1" : `A1  ·  ${idx + 1} / ${total}`}
             </div>
             <div dir="ltr" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
@@ -3642,17 +3626,17 @@ function LevelComparison({ lang = "ku" }) {
             )}
           </div>
 
-          {/* RIGHT = previous */}
+          {/* right: forward in LTR, back in RTL */}
           <button
-            onClick={() => !isEmpty && setIdx(i => (i - 1 + total) % total)}
-            title="Önceki"
+            onClick={() => !isEmpty && setIdx(i => (i + (rtl ? total - 1 : 1)) % total)}
+            aria-label={rtl ? "-1" : "+1"}
             style={{
               position:"absolute", right:8, top:"50%", transform:"translateY(-50%)",
-              width:34, height:34, borderRadius:9, border:"1.5px solid #FF7E2E44",
+              width:44, height:44, borderRadius:14, border:"1.5px solid var(--line)",
               background:"var(--surface)", cursor: isEmpty ? "default" : "pointer", display:"flex", alignItems:"center",
-              justifyContent:"center", fontSize:18, color: isEmpty ? "#D4D4D8" : "#FF7E2E",
+              justifyContent:"center", fontSize:24, color: isEmpty ? "var(--muted)" : "var(--ink)",
               boxShadow:"0 2px 8px rgba(0,0,0,.07)", lineHeight:1,
-            }}>‹</button>
+            }}>›</button>
         </div>
 
         {/* ── comparison box for selected level ── */}
@@ -3673,23 +3657,23 @@ function LevelComparison({ lang = "ku" }) {
             border:`1.5px solid ${A(lv.from,"30")}`,
             minHeight:60, display:"flex", flexDirection:"column", justifyContent:"center",
           }}>
-            <div style={{ fontSize:12.5, fontWeight:800, color:lv.from, letterSpacing:".1em", marginBottom:7, textTransform:"uppercase" }}>
+            <div style={{ fontSize:12.5, fontWeight:800, color:"var(--muted)", letterSpacing:".1em", marginBottom:7, textTransform:"uppercase" }}>
               {lv.label}
             </div>
             <div dir="ltr" style={{ display:"flex", alignItems:"center", gap:6 }}>
               <span style={{ fontSize:15, fontWeight:700, color: isEmpty ? "#A1A1AA" : "var(--ink)", lineHeight:1.6, fontStyle: isEmpty ? "italic" : "normal" }}>
                 {isEmpty ? (lang==="tr" ? "Yakında eklenecek…" : lang==="en" ? "Coming soon…" : lang==="ar" ? "قريبًا…" : lang==="ku" ? "بەزووی دێت…" : lang === "es" ? "Próximamente…" : lang==="uk" ? "Незабаром…" : lang === "fa" ? "به‌زودی…" : "Demnächst…") : row[selLv]}
               </span>
-              {!isEmpty && <SpeakBtn text={row[selLv]} color={lv.from} />}
+              {!isEmpty && <SpeakBtn text={row[selLv]} color="var(--ink)" />}
             </div>
             {!isEmpty && row['ex_' + selLv] && (
               <div dir="ltr" style={{ display:"flex", alignItems:"flex-start", gap:5, marginTop:6 }}>
-                <span style={{ fontSize:15, color: A(lv.from,"BB"), fontStyle:"italic", lineHeight:1.4 }}>{row['ex_' + selLv]}</span>
-                <SpeakBtn text={row['ex_' + selLv]} color={lv.from} small />
+                <span style={{ fontSize:15, color:"var(--ink)", fontStyle:"italic", lineHeight:1.4 }}>{row['ex_' + selLv]}</span>
+                <SpeakBtn text={row['ex_' + selLv]} color="var(--ink)" small />
               </div>
             )}
             {!isEmpty && row['ex_' + selLv] && (lang==="tr" ? row['ex_' + selLv + '_tr'] : lang==="en" ? row['ex_' + selLv + '_en'] : lang==="ar" ? row['ex_' + selLv + '_ar'] : lang === "es" ? row['ex_' + selLv + '_es'] : lang==="uk" ? row['ex_' + selLv + '_uk'] : lang==="fa" ? row['ex_' + selLv + '_fa'] : lang==="ku" ? row['ex_' + selLv + '_ku'] : null) && (
-              <div dir={(lang==="ku"||lang==="fa") ? "rtl" : "ltr"} style={{ fontSize:14, color: A(lv.from,"88"), marginTop:3, fontStyle:"italic", lineHeight:1.4 }}>
+              <div dir={(lang==="ku"||lang==="fa") ? "rtl" : "ltr"} style={{ fontSize:14, color:"var(--muted)", marginTop:3, fontStyle:"italic", lineHeight:1.4 }}>
                 {lang==="tr" ? row['ex_' + selLv + '_tr'] : lang==="en" ? (row['ex_' + selLv + '_en'] || row['ex_' + selLv + '_ku']) : lang==="ar" ? (row['ex_' + selLv + '_ar'] || row['ex_' + selLv + '_ku']) : lang === "es" ? (row['ex_' + selLv + '_es'] || row['ex_' + selLv + '_ku']) : lang==="uk" ? row['ex_' + selLv + '_uk'] : lang==="fa" ? row['ex_' + selLv + '_fa'] : row['ex_' + selLv + '_ku']}
               </div>
             )}
@@ -3849,7 +3833,7 @@ function SkillHexagon({ data, size = 240 }) {
     <svg className="s-hex" width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       <defs>
         <radialGradient id="hexFill">
-          <stop offset="0%" stopColor="#8B7CF6" stopOpacity="0.6"/>
+          <stop offset="0%" stopColor="var(--acc)" stopOpacity="0.6"/>
           <stop offset="100%" stopColor="var(--acc)" stopOpacity="0.18"/>
         </radialGradient>
       </defs>
@@ -3861,7 +3845,7 @@ function SkillHexagon({ data, size = 240 }) {
         const [x,y] = pointAt(i,1);
         return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="color-mix(in srgb, var(--on30) 22%, transparent)" strokeWidth={1} />;
       })}
-      <polygon points={dataPath} fill="url(#hexFill)" stroke="#8B7CF6" strokeWidth={2} strokeLinejoin="round" />
+      <polygon points={dataPath} fill="url(#hexFill)" stroke="var(--acc)" strokeWidth={2} strokeLinejoin="round" />
       {data.map((d,i)=>{
         const [x,y] = pointAt(i,1);
         const [lx,ly] = pointAt(i,1.34);
@@ -3869,7 +3853,7 @@ function SkillHexagon({ data, size = 240 }) {
           <g key={d.key}>
             <circle cx={x} cy={y} r={3.5} fill="var(--on30)" />
             <text x={lx} y={ly-4} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="var(--on30)">{d.label}</text>
-            <text x={lx} y={ly+10} textAnchor="middle" fontSize={11} fontWeight={800} fill="var(--acc-dk)">{Math.round(d.value)}%</text>
+            <text x={lx} y={ly+10} textAnchor="middle" fontSize={11} fontWeight={800} fill="var(--on30)">{Math.round(d.value)}%</text>
           </g>
         );
       })}
@@ -3906,7 +3890,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
   const week = recentDays(7); const maxW = Math.max(1, ...week.map(d => d.n));
   const overall = Math.round(lvs.reduce((a, l) => a + l.stats.completion, 0) / lvs.length);
   const isRtl = ["ar", "fa", "ku"].includes(lang);
-  const tile = (v, l) => (<div className="s-dt s-dt-sq s-stat-tile"><div className="s-dt-big">{v}</div><div className="s-dt-s">{l}</div></div>);
+  const tile = (v, l) => (<div className="s-dt s-dt-sq s-stat-tile"><div className="s-dt-big">{Number.isFinite(v) ? <CountNum v={String(v)} /> : v}</div><div className="s-dt-s">{l}</div></div>);
   return (
     <div className="rise s-stats" dir={isRtl ? "rtl" : "ltr"}>
       <div style={{ marginBottom: 14 }}>
@@ -3916,7 +3900,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
       <div className="s-dash">
         <div className="s-dt s-dt-span s-dt-rose">
           <div className="s-dt-head"><span className="s-dt-ic"><Target size={18} /></span><span className="s-dt-t">{T.overall}</span></div>
-          <div className="s-dt-big">{overall}%</div>
+          <div className="s-dt-big"><CountNum v={`${overall}%`} /></div>
           <div className="s-dt-bar"><i style={{ width: `${overall}%` }} /></div>
         </div>
         {tile(getXp(), T.xp)}{tile(streak, T.streak)}{tile(wordsKnown, T.words)}{tile(full, T.full)}
@@ -3938,7 +3922,7 @@ function StatsPage({ lang = "tr", progress = {} }) {
             {week.map(d => (
               <div key={d.k} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, height: "100%", justifyContent: "flex-end" }}>
                 <div style={{ fontSize: 11, fontWeight: 800, color: "var(--on30)" }}>{d.n || ""}</div>
-                <div style={{ width: "100%", maxWidth: 26, height: `${Math.max(4, (d.n / maxW) * 56)}px`, borderRadius: 8, background: d.n ? "var(--acc)" : "rgba(127,127,127,.25)" }} />
+                <div className="st-col" style={{ width: "100%", maxWidth: 26, height: `${Math.max(4, (d.n / maxW) * 56)}px`, borderRadius: 8, background: d.n ? "var(--acc)" : "rgba(127,127,127,.25)" }} />
                 <div style={{ fontSize: 10.5, opacity: .7 }}>{T.d[d.wd]}</div>
               </div>
             ))}
@@ -3956,10 +3940,10 @@ function StatsPage({ lang = "tr", progress = {} }) {
                   <b style={{ fontSize: 13, minWidth: 38, textAlign: "end" }}>{l.stats.completion}%</b>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginTop: 8, fontSize: 11.5, opacity: .85 }}>
-                  <span>📖 {T.lessons}: {l.stats.lessonsPct}%</span>
-                  <span>✨ {T.wotd}: {l.stats.extras.wotdKnown}/{totals[l.id] || 0}</span>
-                  <span>🗓️ {T.dailyPlan}: {l.stats.extras.dailySteps}/{5 * DAILY_TARGET}</span>
-                  <span>🃏 {T.cards}: {l.stats.cardsOwned}/10</span>
+                  <span>{T.lessons}: {l.stats.lessonsPct}%</span>
+                  <span>{T.wotd}: {l.stats.extras.wotdKnown}/{totals[l.id] || 0}</span>
+                  <span>{T.dailyPlan}: {l.stats.extras.dailySteps}/{5 * DAILY_TARGET}</span>
+                  <span>{T.cards}: {l.stats.cardsOwned}/10</span>
                 </div>
               </div>
             ))}
@@ -4352,7 +4336,7 @@ function Seviyeler({ setTab, setLessonsLevel, progress = {}, lang = "ku" }) {
               <div className="step-cta" style={{ display:"flex", alignItems:"center", gap:5,
                 fontSize:12, fontWeight:700, color:`color-mix(in srgb, color-mix(in srgb, ${lv.from} var(--lvmix, 100%), #fff) 65%, var(--ink))` }}>
                 <span>{STAT_LABEL.start[lang] || STAT_LABEL.start.ku}</span>
-                <span style={{ fontSize:14 }}>←</span>
+                <span style={{ fontSize:14 }}>{pdir(lang) === "rtl" ? "←" : "→"}</span>
               </div>
             </div>
           </div>
@@ -5098,8 +5082,8 @@ function LesenAItem({ ex, idx, lang = "ku" }) {
         <button onClick={() => setRevealed(true)} disabled={!allFilled}
           style={{ marginTop: 12, width: "100%", padding: "9px", borderRadius: 10, border: "none",
             cursor: allFilled ? "pointer" : "not-allowed",
-            background: allFilled ? "var(--acc)" : "var(--line)",
-            color: allFilled ? "#fff" : "#9CA3AF", fontWeight: 700, fontSize: 14 }}>
+            background: allFilled ? "var(--acc-btn)" : "var(--line)",
+            color: allFilled ? "#fff" : "var(--muted)", fontWeight: 700, fontSize: 14 }}>
           {allFilled ? `✓ ${DONE_WORD[lang] || "تەواو"}` : `${Object.keys(placements).length} / ${ex.texts.length} ${tApp(lang,"ubung_filled")}`}
         </button>
       ) : (
@@ -5212,8 +5196,8 @@ function LesenBItem({ ex, idx, lang = "ku" }) {
         <button onClick={() => setRevealed(true)} disabled={!allFilled}
           style={{ marginTop: 4, width: "100%", padding: "9px", borderRadius: 10, border: "none",
             cursor: allFilled ? "pointer" : "not-allowed",
-            background: allFilled ? "var(--acc)" : "var(--line)",
-            color: allFilled ? "#fff" : "#9CA3AF", fontWeight: 700, fontSize: 14 }}>
+            background: allFilled ? "var(--acc-btn)" : "var(--line)",
+            color: allFilled ? "#fff" : "var(--muted)", fontWeight: 700, fontSize: 14 }}>
           {allFilled ? `✓ ${DONE_WORD[lang] || "تەواو"}` : `${Object.keys(picks).length} / ${ex.statements.length} ${tApp(lang,"ubung_filled")}`}
         </button>
       ) : (
@@ -5326,8 +5310,8 @@ function LesenCItem({ ex, idx, lang = "ku" }) {
         <button onClick={() => setRevealed(true)} disabled={!allFilled}
           style={{ marginTop: 14, width: "100%", padding: "9px", borderRadius: 10, border: "none",
             cursor: allFilled ? "pointer" : "not-allowed",
-            background: allFilled ? "var(--acc)" : "var(--line)",
-            color: allFilled ? "#fff" : "#9CA3AF", fontWeight: 700, fontSize: 14 }}>
+            background: allFilled ? "var(--acc-btn)" : "var(--line)",
+            color: allFilled ? "#fff" : "var(--muted)", fontWeight: 700, fontSize: 14 }}>
           {allFilled ? `✓ ${DONE_WORD[lang] || "تەواو"}` : `${Object.keys(picks).length} / ${ex.questions.length} ${tApp(lang,"ubung_filled")}`}
         </button>
       ) : (
@@ -5938,11 +5922,11 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
         {/* header */}
         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:20 }}>
           <div style={{ width:40, height:40, borderRadius:12, background:"linear-gradient(135deg,var(--acc-btn),var(--acc-dk))", display:"grid", placeItems:"center", flexShrink:0, boxShadow:"0 4px 12px color-mix(in srgb, var(--acc) 30%, transparent)" }}>
-            <span style={{ fontSize:20 }}>🧠</span>
+            <Sparkles size={20} color="#fff" />
           </div>
           <div>
             <div style={{ fontWeight:800, fontSize:16, color:C.text }}>{tApp(lang,"ai_quiz_title")}</div>
-            <div style={{ fontSize:12, color:C.muted, marginTop:1 }}>{lang === "tr" ? "Her seferinde 10 soru" : lang === "en" ? "10 questions each round" : lang === "ar" ? "10 أسئلة في كل جولة" : lang === "es" ? "10 preguntas por ronda" : lang === "uk" ? "10 питань за раунд" : lang === "fa" ? "۱۰ سؤال در هر دور" : "هەر گەڕێک ١٠ پرسیار"}</div>
+            <div style={{ fontSize:12, color:C.muted, marginTop:1 }}>{lang === "tr" ? "Her seferinde 10 soru" : lang === "en" ? "10 questions each round" : lang === "ar" ? "10 أسئلة في كل جولة" : lang === "es" ? "10 preguntas por ronda" : lang === "uk" ? "10 питань за раунд" : lang === "fa" ? "۱۰ سؤال در هر دور" : "هەر گەڕێک 10 پرسیار"}</div>
           </div>
         </div>
 
@@ -5954,9 +5938,9 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
         {/* stats row */}
         <div style={{ display:"flex", justifyContent:"center", gap:20, marginBottom: lastDelta !== null ? 12 : 20 }}>
           {[
-            { label: lang === "tr" ? "Doğru" : lang === "en" ? "Correct" : lang === "ar" ? "صحيح" : lang === "es" ? "Correcto" : lang === "uk" ? "Правильно" : lang === "fa" ? "درست" : "وەڵامی ڕاست", val:"+١٪", color:"#0B8A63" },
-            { label: lang === "tr" ? "Yanlış" : lang === "en" ? "Wrong" : lang === "ar" ? "خطأ" : lang === "es" ? "Incorrecto" : lang === "uk" ? "Неправильно" : lang === "fa" ? "غلط" : "وەڵامی هەڵە", val:"−١٪", color:"#C93A3F" },
-            { label: lang === "tr" ? "Hedef" : lang === "en" ? "Target" : lang === "ar" ? "الهدف" : lang === "es" ? "Objetivo" : lang === "uk" ? "Ціль" : lang === "fa" ? "هدف" : "ئامانج",       val:"٩٥٪",  color:"var(--acc-tx)" },
+            { label: lang === "tr" ? "Doğru" : lang === "en" ? "Correct" : lang === "ar" ? "صحيح" : lang === "es" ? "Correcto" : lang === "uk" ? "Правильно" : lang === "fa" ? "درست" : "وەڵامی ڕاست", val:"+1%", color:"#0B8A63" },
+            { label: lang === "tr" ? "Yanlış" : lang === "en" ? "Wrong" : lang === "ar" ? "خطأ" : lang === "es" ? "Incorrecto" : lang === "uk" ? "Неправильно" : lang === "fa" ? "غلط" : "وەڵامی هەڵە", val:"−1%", color:"#C93A3F" },
+            { label: lang === "tr" ? "Hedef" : lang === "en" ? "Target" : lang === "ar" ? "الهدف" : lang === "es" ? "Objetivo" : lang === "uk" ? "Ціль" : lang === "fa" ? "هدف" : "ئامانج",       val:"95%",  color:"var(--acc-tx)" },
           ].map(r => (
             <div key={r.label} style={{ textAlign:"center" }}>
               <div style={{ fontWeight:700, fontSize:15, color:r.color }}>{r.val}</div>
@@ -5967,7 +5951,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
 
         {lastDelta !== null && (
           <div style={{ background: lastDelta >= 0 ? "rgba(16,185,129,.1)" : "rgba(239,68,68,.1)", borderRadius:10, padding:"7px 12px", fontSize:13, marginBottom:16, color: lastDelta >= 0 ? "#065f46" : "#991b1b", fontWeight:600, textAlign:"center" }}>
-            {lastDelta >= 0 ? `+${lastDelta}٪` : `${lastDelta}٪`} — {lang === "tr" ? "Son test" : lang === "en" ? "Last test" : lang === "ar" ? "آخر اختبار" : lang === "es" ? "Última prueba" : lang === "uk" ? "Останній тест" : lang === "fa" ? "آخرین آزمون" : "دوایین تاقیکردنەوە"}
+            {lastDelta >= 0 ? `+${lastDelta}%` : `${lastDelta}%`} — {lang === "tr" ? "Son test" : lang === "en" ? "Last test" : lang === "ar" ? "آخر اختبار" : lang === "es" ? "Última prueba" : lang === "uk" ? "Останній тест" : lang === "fa" ? "آخرین آزمون" : "دوایین تاقیکردنەوە"}
           </div>
         )}
 
@@ -6008,7 +5992,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
   return (
     <div style={{ marginTop: 26 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-        <div style={{ fontWeight: 700, fontSize: 18 }}>🧠 {tApp(lang,"ai_quiz_title")}</div>
+        <div style={{ fontWeight: 700, fontSize: 18 }}>{tApp(lang,"ai_quiz_title")}</div>
         <span style={{ background: reviewed ? C.green : C.muted, color: "#fff", padding: "4px 13px", borderRadius: 14, fontWeight: 700, fontSize: 14 }} dir="ltr">{correctCount} / {questions.length}</span>
       </div>
 
@@ -6018,7 +6002,7 @@ function AITest({ subject, level, pct = 0, onBatch, hint, lang = "ku" }) {
           <div style={{ textAlign: "center", minWidth: 150 }}>
             <div style={{ fontSize: 14, color: C.muted, marginBottom: 4 }}>{lang === "tr" ? "Bu test" : lang === "en" ? "This test" : lang === "ar" ? "هذا الاختبار" : lang === "es" ? "Esta prueba" : lang === "uk" ? "Цей тест" : lang === "fa" ? "این آزمون" : "ئەم تاقیکردنەوەیە"}</div>
             <div style={{ fontSize: 26, fontWeight: 800, color: lastDelta >= 0 ? C.green : C.redDk }} dir="ltr">{lastDelta >= 0 ? "+" : ""}{lastDelta}%</div>
-            <div style={{ fontSize: 13.5, color: C.muted, marginTop: 6 }}>{lang === "tr" ? "Genel puan:" : lang === "en" ? "Overall score:" : lang === "ar" ? "النتيجة الإجمالية:" : lang === "es" ? "Puntuación total:" : lang === "uk" ? "Загальний бал:" : lang === "fa" ? "امتیاز کلی:" : "ڕێژەی گشتی:"} <b style={{ color: C.green }}>{Math.round(pct)}٪</b></div>
+            <div style={{ fontSize: 13.5, color: C.muted, marginTop: 6 }}>{lang === "tr" ? "Genel puan:" : lang === "en" ? "Overall score:" : lang === "ar" ? "النتيجة الإجمالية:" : lang === "es" ? "Puntuación total:" : lang === "uk" ? "Загальний бал:" : lang === "fa" ? "امتیاز کلی:" : "ڕێژەی گشتی:"} <b style={{ color: C.green }}>{Math.round(pct)}%</b></div>
           </div>
         </div>
       )}
@@ -8212,12 +8196,12 @@ function PhrasePanel({ title, data, accent, lang = "ku", parent }) {
     <div style={{ marginBottom: 18 }}>
       <div style={{ fontSize: 13.5, fontWeight: 700, color: C.muted, marginBottom: 10 }}>{title}</div>
       <TopicBoxes memKey="main" parent={parent} items={data} lang={lang}
-        getTitle={(x) => tC(x, lang)} getSub={(x) => x.de} getIcon={(x) => data.indexOf(x) + 1}
+        getTitle={(x) => x[lang] || gap(lang, x.de) || (lang === "ku" ? x.ku : x.de)} getSub={(x) => x.de} getIcon={(x) => data.indexOf(x) + 1}
         renderContent={(cat) => (
           <div style={{ padding: "0 14px 8px" }}><div style={{ display: "grid", gap: 11, marginTop: 12 }}>
               {cat.items.map((it, i) => {
                 const hasEx = it.ex && it.ex !== it.p;
-                const exTrans = lang === "uk" ? it.exuk : (it["ex"+lang] || it.exku);
+                const exTrans = it["ex" + lang]; // no Sorani fallback for other languages
                 return (
                   <div key={i} style={{ borderTop: i ? `1px dashed ${C.line}` : "none", paddingTop: i ? 9 : 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
@@ -8371,7 +8355,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
     return (
       <div className="rise" style={{ textAlign: "center" }}>
         <div style={{ background: passed ? C.green : C.red, color: "#fff", borderRadius: 20, padding: "28px 20px" }}>
-          <div style={{ fontSize: 40 }}>{passed ? "🎉" : "💪"}</div>
+          <ResultArt ok={passed} size={140} />
           <div style={{ fontWeight: 700, fontSize: 22, marginTop: 8 }}>{provName} — {level}</div>
           <div style={{ fontSize: 48, fontWeight: 800, marginTop: 6 }} dir="ltr">{result.pct}%</div>
           <div style={{ fontSize: 15, opacity: .92, marginTop: 4 }} dir="ltr">{result.correct} / {result.total}</div>
@@ -8389,7 +8373,7 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
   if (phase === "overview") {
     return (
       <div className="rise">
-        <h3 style={{ fontWeight: 700, fontSize: 20, marginBottom: 4 }}>📋 {lang === "tr" ? "Genel Bakış" : lang === "en" ? "Overview" : lang === "ar" ? "نظرة عامة" : lang === "es" ? "Resumen" : lang === "uk" ? "Огляд" : lang === "fa" ? "نمای کلی" : "پێداچوونەوە"}</h3>
+        <h3 style={{ fontWeight: 700, fontSize: 20, marginBottom: 4 }}>{lang === "tr" ? "Genel Bakış" : lang === "en" ? "Overview" : lang === "ar" ? "نظرة عامة" : lang === "es" ? "Resumen" : lang === "uk" ? "Огляд" : lang === "fa" ? "نمای کلی" : "پێداچوونەوە"}</h3>
         <p style={{ color: C.muted, fontSize: 14, marginBottom: 16 }}>{lang === "tr" ? "Göndermeden önce bölümleri kontrol edin." : lang === "en" ? "Check the sections before submitting." : lang === "ar" ? "تحقق من الأقسام قبل الإرسال." : lang === "es" ? "Revisa las secciones antes de enviar." : lang === "uk" ? "Перевірте розділи перед надсиланням." : lang === "fa" ? "پیش از ارسال بخش‌ها را بررسی کنید." : "پێش ناردن، دڵنیابە لە بەشەکان."}</p>
         <div style={{ display: "grid", gap: 10 }}>
           {SECS.map((s, i) => {
@@ -8618,9 +8602,9 @@ function ExamRunner({ provName, provDe, level, onClose, onScore, lang = "ku" }) 
       <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
         {idx > 0 && <button onClick={() => setIdx(idx - 1)} style={{ background: "transparent", color: C.muted, border: `1.5px solid ${C.line}`, padding: "12px 14px", borderRadius: 11, fontWeight: 700 }}>{lang === "tr" ? "→ Önceki" : lang === "en" ? "→ Previous" : lang === "ar" ? "→ السابق" : lang === "es" ? "→ Anterior" : lang === "uk" ? "→ Попередній" : lang === "fa" ? "→ قبلی" : "→ پێشوو"}</button>}
         {idx < SECS.length - 1 ? (
-          <button onClick={() => setIdx(idx + 1)} style={{ flex: 1, background: C.red, color: "#fff", border: "none", padding: 13, borderRadius: 11, fontWeight: 700, fontSize: 15 }}>{lang === "tr" ? "Sonraki bölüm ←" : lang === "en" ? "Next section ←" : lang === "ar" ? "القسم التالي ←" : lang === "es" ? "Siguiente sección ←" : lang === "uk" ? "Наступний розділ ←" : lang === "fa" ? "بخش بعدی ←" : "بەشی دواتر ←"}</button>
+          <button onClick={() => setIdx(idx + 1)} style={{ flex: 1, background: C.red, color: "#fff", border: "none", padding: 13, borderRadius: 11, fontWeight: 700, fontSize: 15 }}>{lang === "tr" ? "Sonraki bölüm →" : lang === "en" ? "Next section →" : lang === "ar" ? "القسم التالي ←" : lang === "es" ? "Siguiente sección →" : lang === "uk" ? "Наступний розділ →" : lang === "fa" ? "بخش بعدی ←" : "بەشی دواتر ←"}</button>
         ) : (
-          <button onClick={() => setPhase("overview")} style={{ flex: 1, background: C.green, color: "#fff", border: "none", padding: 13, borderRadius: 11, fontWeight: 700, fontSize: 15 }}>📋 {lang === "tr" ? "Genel Bakış ←" : lang === "en" ? "Overview ←" : lang === "ar" ? "نظرة عامة ←" : lang === "es" ? "Resumen ←" : lang === "uk" ? "Огляд ←" : lang === "fa" ? "نمای کلی ←" : "پێداچوونەوە ←"}</button>
+          <button onClick={() => setPhase("overview")} style={{ flex: 1, background: C.green, color: "#fff", border: "none", padding: 13, borderRadius: 11, fontWeight: 700, fontSize: 15 }}>{lang === "tr" ? "Genel Bakış →" : lang === "en" ? "Overview →" : lang === "ar" ? "نظرة عامة ←" : lang === "es" ? "Resumen →" : lang === "uk" ? "Огляд →" : lang === "fa" ? "نمای کلی ←" : "پێداچوونەوە ←"}</button>
         )}
         <button onClick={onClose} style={{ background: "transparent", color: C.redDk, border: `1.5px solid ${C.line}`, padding: "13px 16px", borderRadius: 11, fontWeight: 700 }}>{lang === "tr" ? "Kapat" : lang === "en" ? "Close" : lang === "ar" ? "إغلاق" : lang === "es" ? "Cerrar" : lang === "uk" ? "Закрити" : lang === "fa" ? "بستن" : "داخستن"}</button>
       </div>
@@ -9086,7 +9070,7 @@ function QuizRunner({ items, lang = "ku", accent = "var(--acc)" }) {
     const pct = Math.round((score / items.length) * 100);
     return (
       <div style={{ background: "var(--surface)", border: "1.5px solid #F0F1F5", borderRadius: 18, padding: "26px 18px", textAlign: "center" }}>
-        <div style={{ fontSize: 40, marginBottom: 6 }}>{pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "💪"}</div>
+        <ResultArt ok={pct >= 60} size={140} />
         <div style={{ fontWeight: 800, fontSize: 24, color: accent }}>{score} / {items.length}</div>
         <div style={{ color: C.muted, fontSize: 13, margin: "4px 0 16px" }}>{qzT(lang, "score")} · {pct}%</div>
         <button onClick={() => setRun(r => r + 1)} style={{ background: accent, color: "#fff", border: "none", borderRadius: 12, padding: "10px 22px", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>↺ {qzT(lang, "again")}</button>
@@ -10375,7 +10359,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
   const goToMode = (newMode, ev) => {
     if (newMode === mode) return;
     const btn = ev && ev.currentTarget;
-    if (btn) { pageHold(btn, 900); setMode(newMode); return; }
+    if (btn) { if (mode) modeScrollRef.current[mode] = window.scrollY; setMode(newMode); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" })); return; }
     modeScrollRef.current[mode] = window.scrollY;
     setMode(newMode);
     const saved = modeScrollRef.current[newMode];
@@ -10667,14 +10651,14 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
 
   // tab meta
   const TABS = [
-    { id: "grammar",  label: tL("tab_grammar"),  Icon: BookOpen,      activeColor: "#1A1E2F" },
-    { id: "words",    label: tL("tab_words"),    Icon: WIcon,         activeColor: "#2D4A6A" },
-    { id: "cards",    label: tL("tab_cards"),    Icon: LayoutGrid,    activeColor: "#FFA586" },
-    { id: "masal",    label: tL("tab_stories"),  Icon: BookMarked,    activeColor: "var(--acc-dk)" },
-    { id: "ubung",    label: tL("tab_ubung"),    Icon: PenLine,       activeColor: "#B51A2B" },
-    { id: "dialog",   label: tL("tab_dialog"),   Icon: MessageCircle, activeColor: "#341A2B" },
-    { id: "pre",      label: tL("tab_pretest"),  Icon: ClipboardCheck,activeColor: "#384358" },
-    { id: "exam",     label: tL("tab_exam"),     Icon: examUnlocked ? CheckCircle2 : GraduationCap, activeColor: "#B51A2B" },
+    { id: "grammar",  label: tL("tab_grammar"),  art: "s_grammar", activeColor: "#1A1E2F" },
+    { id: "words",    label: tL("tab_words"),    art: "s_words", activeColor: "#2D4A6A" },
+    { id: "cards",    label: tL("tab_cards"),    art: "s_cards", activeColor: "#FFA586" },
+    { id: "masal",    label: tL("tab_stories"),  art: "s_stories", activeColor: "var(--acc-dk)" },
+    { id: "ubung",    label: tL("tab_ubung"),    art: "s_ubung", activeColor: "#B51A2B" },
+    { id: "dialog",   label: tL("tab_dialog"),   art: "s_dialog", activeColor: "#341A2B" },
+    { id: "pre",      label: tL("tab_pretest"),  art: "s_pre", activeColor: "#384358" },
+    { id: "exam",     label: tL("tab_exam"),     art: "s_exam", activeColor: "#B51A2B" },
   ];
 
   return (
@@ -10688,39 +10672,20 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
         .vcard { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .2s; }
       `}</style>
 
-      {/* ── Page header ── */}
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20, gap: 12, flexWrap: "wrap" }}>
+      {/* ── Page header (slim once a section is open, so its content is visible at once) ── */}
+      {level !== null && mode && <div className="lv-slim"><b>{level}</b><i style={{ "--p": `${avgPct}%` }} /><span>{avgPct}%</span></div>}
+      {!(level !== null && mode) && <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20, gap: 12, flexWrap: "wrap" }}>
         <div>
           <h2 style={{ fontWeight: 800, fontSize: 24, margin: 0, color: "var(--ink)", letterSpacing: "-.02em" }}>{lang === "tr" ? "Dersler ve Dilbilgisi" : lang === "en" ? "Lessons and Grammar" : lang === "ar" ? "الدروس والقواعد" : lang === "es" ? "Lecciones y gramática" : lang === "uk" ? "Уроки та граматика" : lang === "fa" ? "درس‌ها و دستور زبان" : "وانە و ڕێزمان"}</h2>
           <p style={{ color: C.muted, fontSize: 13.5, margin: "4px 0 0", lineHeight: 1.5 }}>
             {mode === "exam" ? tL("exam_pick_desc") : tL("lesson_pick_desc")}
           </p>
         </div>
-        {/* progress badge */}
-        <div className="s-glass" style={{ borderRadius: 18, padding: "8px 14px", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-          <span className="s-plate" style={{ width: 32, height: 32 }}>
-            <TrendingUp size={15} />
-          </span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ink)", lineHeight: 1 }}>{avgPct}%</div>
-            <div style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{doneCount}/{topicKeys.length} {lang === "tr" ? "konu" : lang === "en" ? "topics" : lang === "ar" ? "موضوعات" : lang === "es" ? "temas" : lang === "uk" ? "тем" : lang === "fa" ? "موضوع" : "تاک"}</div>
-          </div>
-        </div>
-      </div>
+      </div>}
 
       {/* ── Back button + Level header ── */}
-      {level !== null && lg && (
+      {level !== null && lg && !mode && (
         <>
-          {/* Back to home — standalone, above header */}
-          {setTab && (
-            <>
-              <button onClick={() => setTab("home")} className="home-back-btn s-capsule" style={{ marginBottom:16 }}>
-                <HomeIcon size={15} />
-                {tL("home_back")}
-              </button>
-            </>
-          )}
-
           {/* Level header — dark matte panel, accent = current level */}
           <div className="s-lv-hero">
             <div className="s-lv-glow" aria-hidden="true" />
@@ -10780,7 +10745,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
 
       {/* ── Section boxes: 2×4 phone, 4×2 tablet, 8×1 desktop; aligned with the level panel ── */}
       {level !== null && (
-        <div className="s-lv-grid" role="tablist">
+        <div className={"s-lv-grid" + (mode ? " strip" : "")} role="tablist" ref={(e) => { const a = mode && e?.querySelector(".is-active"); if (a && e.dataset.m !== mode) { e.dataset.m = mode; e.scrollTo({ left: a.offsetLeft - (e.clientWidth - a.offsetWidth) / 2, behavior: "smooth" }); } }}>
           {TABS.map((tb) => {
             const active = mode === tb.id;
             return (
@@ -10796,30 +10761,11 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                   }
                   goToMode(tb.id, e);
                 }}>
-                <span className="s-lv-ico"><tb.Icon size={22} strokeWidth={1.75} /></span>
+                <span className="s-lv-ico"><Art id={tb.art} size={72} eager /></span>
                 <span className="s-lv-lbl">{tb.label}{tb.id === "exam" && examUnlocked ? " ✓" : ""}</span>
               </button>
             );
           })}
-        </div>
-      )}
-
-      {level !== null && lg && !mode && (
-        <div className="s-lv-stats">
-          {[
-            { Icon: BookOpen,    v: lvLessons.length, l: STAT_LABEL.lesson[lang] || STAT_LABEL.lesson.ku },
-            { Icon: Type,        v: lvVocabCount,      l: STAT_LABEL.word[lang] || STAT_LABEL.word.ku },
-            { Icon: TrendingUp,  v: `${avgPct}%`,      l: STAT_LABEL.completed[lang] || STAT_LABEL.completed.ku },
-            { Icon: Clock,       v: 0,                 l: STAT_LABEL.hoursStudied[lang] || STAT_LABEL.hoursStudied.ku },
-          ].map(({Icon, v, l}, i) => (
-            <div key={i} style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
-              <span className="s-plate" style={{ width:38, height:38, flexShrink:0 }}><Icon size={17} /></span>
-              <div style={{ minWidth:0 }}>
-                <div style={{ fontSize:15, fontWeight:800, color:"var(--ink)", lineHeight:1.1 }}>{v}</div>
-                <div style={{ fontSize:12, color:C.muted, fontWeight:600 }}>{l}</div>
-              </div>
-            </div>
-          ))}
         </div>
       )}
 
@@ -10963,7 +10909,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
         <div>
           {/* Collapsing wheel picker */}
           <TopicBoxes memKey="main" parent={TABS.find((t) => t.id === mode)} items={UBUNG_SECTIONS} selIdx={selUbungIdx} onSelect={setSelUbungIdx} lang={lang}
-            getTitle={(x)=>x.label} getSub={(x)=>tF(x, lang, 'sub')} getIcon={(x)=>x.emoji} getColor={(x)=>x.color}
+            getTitle={(x)=>x.label} getSub={(x)=>gap(lang, x.id) || tF(x, lang, 'sub')} getIcon={(x)=>x.emoji} getColor={(x)=>x.color}
             renderContent={(x, idx) => {
               switch (idx) {
                 case 0: return <DragDropExercise key={level || "A1"} exercises={sbForLevel(level || "A1")} lang={lang} open={true} onToggle={()=>{}} />;
@@ -10992,7 +10938,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
             <div style={{ fontSize: 14, opacity: .92, marginTop: 8, lineHeight: 1.9 }}>
               {lang === "tr"
                 ? `${level} seviyesi resmi sınav hazırlığı için önemli ifadeler ve yapılar — örnekler ve çevirilerle.`
-                : `دەستەواژە و پێکهاتە گرنگەکان بۆ ئامادەکاری تاقیکردنەوەی فەرمی ئاستی ${level} — لەگەڵ نموونە و وەرگێڕانی سۆرانی.`}
+                : gap(lang, "pre", level) || `دەستەواژە و پێکهاتە گرنگەکان بۆ ئامادەکاری تاقیکردنەوەی فەرمی ئاستی ${level} — لەگەڵ نموونە و وەرگێڕانی سۆرانی.`}
             </div>
           </div>
           {level === "A1" && <PhrasePanel title={lang === "tr" ? "🗣️ A1 Önemli İfadeler (örneklerle)" : lang === "en" ? "🗣️ A1 Key Phrases (with examples)" : lang === "ar" ? "🗣️ عبارات A1 المهمة (بأمثلة)" : lang === "es" ? "🗣️ A1 Frases clave (con ejemplos)" : lang === "uk" ? "🗣️ A1 Ключові фрази (з прикладами)" : lang === "fa" ? "🗣️ A1 عبارات کلیدی (با مثال)" : "🗣️ دەستەواژە گرنگەکانی A1 (بە نموونە)"} data={A1_REDEMITTEL} accent={C.red} lang={lang} parent={TABS.find((t) => t.id === mode)} />}
@@ -11041,7 +10987,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                         </div>}
                       </div>
                       <div style={{ background:`${A(p.color,"14")}`, borderRadius:10, padding:"8px 14px", fontSize:13, fontWeight:800, color:p.color, flexShrink:0 }}>
-                        {tL("exam_go")} ←
+                        {tL("exam_go")} {pdir(lang) === "rtl" ? "←" : "→"}
                       </div>
                     </button>
                   );
@@ -11258,7 +11204,7 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
               </button>
 
               {/* hero */}
-              <div style={{ background:`linear-gradient(145deg,${story.color},${A(story.color,"BB")})`,
+              <div style={{ background:`linear-gradient(145deg, color-mix(in srgb, ${story.color} 68%, #1B1410), color-mix(in srgb, ${story.color} 52%, #1B1410))`,
                 borderRadius:22, padding:"22px 20px 20px", color:"#fff", marginBottom:20,
                 boxShadow:`0 12px 32px ${A(story.color,"44")}`,
                 position:"relative", overflow:"hidden" }}>
@@ -11267,8 +11213,8 @@ function Lessons({ open, setOpen, progress = {}, setProgress, startLevel = null,
                 <div style={{ fontSize:44, marginBottom:10 }}>{story.emoji}</div>
                 <h2 dir="ltr" style={{ fontWeight:900, fontSize:22, margin:"0 0 6px",
                   fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif" }}>{story.title}</h2>
-                <div style={{ fontSize:15, opacity:.88, fontWeight:700 }}>{story[lang] || story.ku}</div>
-                <div style={{ marginTop:10, fontSize:12, opacity:.7, fontWeight:600 }}>
+                <div style={{ fontSize:16, fontWeight:700 }}>{story[lang] || story.ku}</div>
+                <div style={{ marginTop:10, fontSize:14, fontWeight:600 }}>
                   {story.paragraphs.length} {tL("stories_para")} · {level}
                 </div>
               </div>
@@ -11663,7 +11609,7 @@ function Flashcards({ fixedLevel, onBack, favs = [], toggleFav, lang = "ku" } = 
               </div>
             )}
           </div>
-          <p style={{ color:C.muted, fontSize:13, marginBottom:14 }}>{lang === "tr" ? "Beyin hazır mı? Kelimeler savaşa hazır — kimin kazanacağını gör! ⚔️🧠" : lang === "en" ? "Brain ready? The words are ready to battle — see who wins! ⚔️🧠" : lang === "ar" ? "هل عقلك جاهز؟ الكلمات جاهزة للمعركة — انظر من سيفوز! ⚔️🧠" : lang === "es" ? "¿Cerebro listo? Las palabras están listas para la batalla — ¡mira quién gana! ⚔️🧠" : lang === "uk" ? "Мозок готовий? Слова готові до бою — побач, хто переможе! ⚔️🧠" : lang === "fa" ? "مغزت آماده است؟ واژه‌ها آماده نبردند — ببین چه کسی می‌برد! ⚔️🧠" : "مێشکت ئامادەیە؟ وشەکان ئامادەی شەڕن — ببینە کێ دەبەرێت! ⚔️🧠"}</p>
+          <p style={{ color:C.muted, fontSize:13, marginBottom:14 }}>{lang === "tr" ? "Beyin hazır mı? Kelimeler savaşa hazır — kimin kazanacağını gör!" : lang === "en" ? "Brain ready? The words are ready to battle — see who wins!" : lang === "ar" ? "هل عقلك جاهز؟ الكلمات جاهزة للمعركة — انظر من سيفوز!" : lang === "es" ? "¿Cerebro listo? Las palabras están listas para la batalla — ¡mira quién gana!" : lang === "uk" ? "Мозок готовий? Слова готові до бою — побач, хто переможе!" : lang === "fa" ? "مغزت آماده است؟ واژه‌ها آماده نبردند — ببین چه کسی می‌برد!" : "مێشکت ئامادەیە؟ وشەکان ئامادەی شەڕن — ببینە کێ دەبەرێت!"}</p>
           <LevelPills value={level} onChange={changeLevel} />
           {/* Spaced-repetition review entry */}
           <div style={{ display:"flex", justifyContent:"center", marginTop:10 }}>
@@ -11965,7 +11911,7 @@ function Flashcards({ fixedLevel, onBack, favs = [], toggleFav, lang = "ku" } = 
 // ── دڵخوازەکان / Favourites ──────────────────────────────────────────
 const FAV_TYPE_LABEL = { noun:'Substantiv', verb:'Verb', adj:'Adjektiv', adv:'Adverb', phrase:'Phrasel' };
 
-function FavPage({ favs = [], toggleFav, lang = "ku" }) {
+function FavPage({ favs = [], toggleFav, lang = "ku", onWords }) {
   const [detail, setDetail] = useState(null);       // { w, L }
   const [pressing, setPressing] = useState(null);   // lemma key of the card being pressed
   const press = useRef({ timer: null, x: 0, y: 0 });
@@ -11988,16 +11934,8 @@ function FavPage({ favs = [], toggleFav, lang = "ku" }) {
 
   if (favs.length === 0) {
     return (
-      <div className="rise" style={{ textAlign:"center", padding:"64px 0" }}>
-        <div style={{ width:72, height:72, borderRadius:"50%", background:"rgba(239,68,68,.08)",
-          display:"grid", placeItems:"center", margin:"0 auto 16px" }}>
-          <Heart size={32} color="#ef4444" />
-        </div>
-        <h3 style={{ fontWeight:800, fontSize:22, margin:"0 0 8px" }}>{tApp(lang,"fav_empty_h")}</h3>
-        <p style={{ color:"var(--muted)", fontSize:14, margin:0 }}>
-          {tApp(lang,"fav_empty_p")}
-        </p>
-      </div>
+      <div className="em"><Art id="heart" size={210} eager className="em-art" /><h3>{tApp(lang,"fav_empty_h")}</h3><p>{tApp(lang,"fav_empty_p")}</p>
+        {onWords && <button type="button" className="em-go" onClick={onWords}>{pt(lang, "favGo")}</button>}</div>
     );
   }
   const KIND_LABEL = { verb:"Verb", noun:"Substantiv", adj:"Adjektiv" };
@@ -12102,11 +12040,7 @@ function FavPage({ favs = [], toggleFav, lang = "ku" }) {
 
 // ── گفتوگۆ / AI Talk ───────────────────────────────────────────────
 function Talk({ lang = "ku" }) {
-  const [msgs, setMsgs] = useState(() => [
-    { role: "assistant", text: lang === "tr"
-      ? "Merhaba! Ben yapay zekâ Almanca asistanınızım. 😊 Kelimeler, cümleler, dilbilgisi veya serbest konuşma — ne isterseniz söyleyin, başlayalım!"
-      : "سڵاو! من یاریدەدەری زیرەکی دەستکردی ئەڵمانیتم. 😊 هەر مەبەستێک هەیت — وشە، ڕستە، گرامەر، یان ئازادانە قسەکردن — پێمبڵێ، با دەست پێبکەین!" },
-  ]);
+  const [msgs, setMsgs] = useState(() => [{ role: "assistant", text: pt(lang, "hi") }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const endRef = useRef(null);
@@ -12118,17 +12052,8 @@ function Talk({ lang = "ku" }) {
     const next = [...msgs, { role: "user", text }];
     setMsgs(next); setInput(""); setLoading(true);
 
-    const system = lang === "tr"
-      ? "Adın «Rehber»dir, Türkçe konuşan birine nazikçe Almanca öğreten bir öğretmensin. " +
-        "Öğrencinin seviyesi belirtilmemiş — yazdıklarından seviyeyi kendin belirle ve ona göre konuş. " +
-        "Kullanıcı istediği konuyu açabilir — konuşma, kelime, dilbilgisi, soru, çeviri — her şey. " +
-        "Almanca cevap ver ama her zaman Türkçe açıklama ve çeviri ekle. Cevapları kısa tut (2-4 cümle). " +
-        "Kullanıcının hatalarını nazikçe düzelt. Her seferinde bir Almanca örnek ver ve Türkçe anlamını göster."
-      : "ناوت «ڕێبەر»ە، مامۆستایەکی ئەڵمانیت کە بە دڵنەرمی فێری کەسێک دەکەیت کە زمانەکەی سۆرانی (کوردی) یە. " +
-        "ئاستی فێرخواز دیاری نییە — خۆت ئاستەکەی بناسەرەوە لە ئەو شتەی بەکارهێنەر دەنووسێت و بەپێی ئەوە قسە بکە. " +
-        "بەکارهێنەر ئازادە هەر مەبەستێک هەبێت — گفتوگۆ، وشە، گرامەر، پرسیار، وەرگێڕان — هەر شتێک بخوازێت. " +
-        "بە ئەڵمانی وەڵام بدەرەوە بەڵام هەمیشە ڕوونکردنەوە و وەرگێڕان بە سۆرانی زیاد بکە. وەڵامەکان کورت بکە (٢-٤ ڕستە). " +
-        "هەڵەکانی بەکارهێنەر بە نەرمی ڕاست بکەرەوە. هەر جارێک نموونەیەکی ئەڵمانی بدە و واتاکەی بە سۆرانی پیشان بدە.";
+    const nat = NAT[pcol(lang)];
+    const system = `You are a friendly German teacher for a learner whose language is ${nat}. Work out the learner's level from what they write and match it. The learner may choose any topic: conversation, words, grammar, questions, translation. Answer in German, and always add the explanation and translation in ${nat}. Keep answers short (2 to 4 sentences). Correct mistakes kindly. Give one German example each time with its meaning in ${nat}.`;
 
     try {
       const data = await callClaude({ model: "claude-sonnet-4-20250514", max_tokens: 1000, system, messages: next.map((m) => ({ role: m.role, content: m.text })) });
@@ -12142,74 +12067,14 @@ function Talk({ lang = "ku" }) {
   return (
     <div className="rise">
 
-      {/* ── ROBOT MASCOT PANEL ── */}
-      <div style={{ background:"linear-gradient(135deg,#0c0f24 0%,#1a1040 50%,#0c1a2e 100%)", borderRadius:28, padding:"24px 28px", marginBottom:16, position:"relative", overflow:"hidden", boxShadow:"0 24px 60px rgba(6,182,212,0.25)" }}>
-        {/* star dots */}
-        {[...Array(16)].map((_,i)=>(<div key={i} style={{ position:"absolute", width:i%3===0?3:2, height:i%3===0?3:2, borderRadius:"50%", background:"rgba(255,255,255,.6)", top:`${(i*17+7)%90}%`, left:`${(i*23+5)%88}%`, opacity:.35+i%4*.15, pointerEvents:"none" }}/>))}
-        <div style={{ position:"absolute", top:-60, right:-50, width:220, height:220, borderRadius:"50%", background:"radial-gradient(circle,rgba(6,182,212,.22) 0%,transparent 70%)", pointerEvents:"none" }}/>
-        <div style={{ position:"absolute", bottom:-50, left:60, width:180, height:180, borderRadius:"50%", background:"radial-gradient(circle,rgba(168,85,247,.18) 0%,transparent 70%)", pointerEvents:"none" }}/>
-
-        <div style={{ display:"flex", alignItems:"center", gap:20, position:"relative" }}>
-          {/* Info */}
-          <div style={{ flex:1 }}>
-            <div style={{ display:"inline-flex", alignItems:"center", gap:5, background:"rgba(6,182,212,.15)", border:"1px solid rgba(6,182,212,.3)", borderRadius:99, padding:"3px 12px", fontSize:12, color:"#67e8f9", fontWeight:700, marginBottom:8, letterSpacing:".06em" }}>✦ AI · {lang === "tr" ? "Almanca Öğretmeni" : lang === "en" ? "German Teacher" : lang === "ar" ? "معلم الألمانية" : lang === "es" ? "Profesor de alemán" : lang === "uk" ? "Учитель німецької" : lang === "fa" ? "معلم آلمانی" : "مامۆستای ئەڵمانیت"}</div>
-            <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize:20, fontWeight:700, color:"#fff", lineHeight:1.3, marginBottom:6 }}>
-              {loading
-                ? <span style={{ color:"#fbbf24" }}>{lang === "tr" ? "Notlarıma bakıyorum… " : lang === "en" ? "Checking my notes… " : lang === "ar" ? "أتحقق من ملاحظاتي… " : lang === "es" ? "Revisando mis notas… " : lang === "uk" ? "Переглядаю свої нотатки… " : lang === "fa" ? "در حال مرور یادداشت‌هایم… " : "دەفتەرەکەم دەبینم… "}<span style={{ fontSize:17 }}>📓</span></span>
-                : <span>{lang === "tr" ? "Merhaba! " : lang === "en" ? "Hello! " : lang === "ar" ? "مرحبًا! " : lang === "es" ? "¡Hola! " : lang === "uk" ? "Привіт! " : lang === "fa" ? "سلام! " : "باشە، "}<span className="gtext">{lang === "tr" ? "Ne öğrenmek istiyorsunuz?" : lang === "en" ? "What would you like to learn?" : lang === "ar" ? "ماذا تريد أن تتعلم؟" : lang === "es" ? "¿Qué te gustaría aprender?" : lang === "uk" ? "Що б ви хотіли вивчити?" : lang === "fa" ? "چه چیزی می‌خواهید یاد بگیرید؟" : "چی دەتەوێت بزانیت؟"}</span></span>}
-            </div>
-            {loading
-              ? <div style={{ display:"flex", gap:5, alignItems:"center" }}>
-                  {[0,1,2].map(d=>(<div key={d} style={{ width:7, height:7, borderRadius:"50%", background:"#fbbf24", animation:`thinkDot 1.4s ${d*.22}s ease infinite` }}/>))}
-                  <span style={{ color:"rgba(255,255,255,.5)", fontSize:12, marginInlineStart:6 }}>{lang === "tr" ? "Cevap hazırlanıyor…" : lang === "en" ? "Preparing an answer…" : lang === "ar" ? "جارٍ تحضير الإجابة…" : lang === "es" ? "Preparando una respuesta…" : lang === "uk" ? "Готую відповідь…" : lang === "fa" ? "در حال آماده‌سازی پاسخ…" : "وەڵامەکە دیده دەکات…"}</span>
-                </div>
-              : <div style={{ color:"rgba(255,255,255,.6)", fontSize:13, lineHeight:1.7 }}>{lang === "tr" ? "Her konu · Özgürce konuş" : lang === "en" ? "Any topic · Speak freely" : lang === "ar" ? "أي موضوع · تحدث بحرية" : lang === "es" ? "Cualquier tema · Habla libremente" : lang === "uk" ? "Будь-яка тема · Говоріть вільно" : lang === "fa" ? "هر موضوعی · آزادانه صحبت کنید" : "هەر مەبەستێک · ئازادانە قسەبکە"}</div>}
-          </div>
-          {/* SURI agent */}
-          <div style={{ flexShrink:0, textAlign:"center" }}>
-            <img src="/suri-agent.png" alt="SURI"
-              style={{ width:90, height:90, objectFit:"contain",
-                filter: loading ? "drop-shadow(0 0 14px rgba(251,191,36,0.7))" : "drop-shadow(0 8px 20px rgba(6,182,212,0.5))",
-                animation: loading ? "robotThink 1.4s ease-in-out infinite" : "robotFloat 3.2s ease-in-out infinite" }} />
-          </div>
-        </div>
-      </div>
-
-      <div style={{ background:"rgba(255,255,255,0.55)", border:"1px solid rgba(255,255,255,0.5)", backdropFilter:"blur(24px)", WebkitBackdropFilter:"blur(24px)", borderRadius:22, height:420, display:"flex", flexDirection:"column", overflow:"hidden", boxShadow:"0 12px 40px rgba(14,165,233,0.1)", marginTop:14 }}>
-        <div style={{ flex:1, overflowY:"auto", padding:18, display:"flex", flexDirection:"column", gap:12 }}>
-          {msgs.map((m, i) => (
-            <div key={i} style={{ display:"flex", alignItems:"flex-end", gap:10, flexDirection: m.role==="user" ? "row-reverse" : "row" }}>
-              {m.role==="assistant" && (
-                <img src="/suri-agent.png" alt="SURI" style={{ width:36, height:36, objectFit:"contain", flexShrink:0, filter:"drop-shadow(0 3px 8px rgba(6,182,212,0.45))" }} />
-              )}
-              {m.role==="user" && (
-                <div style={{ width:34, height:34, borderRadius:"50%", background:"linear-gradient(135deg,#0ea5e9,#8b5cf6)", display:"grid", placeItems:"center", fontSize:16, flexShrink:0, boxShadow:"0 4px 12px rgba(14,165,233,0.4)" }}>🧑‍🎓</div>
-              )}
-              <div style={{ maxWidth:"78%" }}>
-                <div style={{ background: m.role==="user" ? "linear-gradient(135deg,#0ea5e9,#8b5cf6)" : "rgba(255,255,255,0.92)", color: m.role==="user" ? "#fff" : "#1F2A1A", border: m.role==="user" ? "none" : "1px solid rgba(148,163,184,0.2)", padding:"12px 16px", borderRadius: m.role==="user" ? "18px 4px 18px 18px" : "4px 18px 18px 18px", fontSize:15, lineHeight:1.8, whiteSpace:"pre-wrap", boxShadow: m.role==="user" ? "0 4px 16px rgba(14,165,233,0.35)" : "0 2px 10px rgba(0,0,0,0.05)" }}>
-                  {m.text}
-                </div>
-              </div>
-            </div>
-          ))}
-          {loading && (
-            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <img src="/suri-agent.png" alt="SURI" style={{ width:36, height:36, objectFit:"contain", flexShrink:0, animation:"robotThink 1.4s ease-in-out infinite", filter:"drop-shadow(0 3px 8px rgba(251,191,36,0.5))" }} />
-              <div style={{ background:"rgba(255,255,255,0.92)", border:"1px solid rgba(148,163,184,0.2)", padding:"12px 18px", borderRadius:"4px 18px 18px 18px", display:"flex", gap:5 }}>
-                {[0,1,2].map(d=>(<div key={d} style={{ width:8, height:8, borderRadius:"50%", background:C.red, animation:`thinkDot 1.4s ${d*.22}s ease infinite` }}/>))}
-              </div>
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
-        <LegalNote lang={lang} k="ai" style={{ margin:"0 12px 10px", padding:"8px 12px", borderRadius:12, background:"rgba(255,255,255,.92)", color:"#1F2A1A", opacity:1 }} />
-
-        <div style={{ borderTop:"1px solid rgba(148,163,184,0.2)", padding:14, display:"flex", gap:10 }}>
-          <input aria-label={lang === "tr" ? "Mesajın" : "Your message"} value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&send()}
-            placeholder={lang === "tr" ? "Buraya Almanca yazın… (örn: Ich heiße…)" : lang === "en" ? "Type in German here… (e.g. Ich heiße…)" : lang === "ar" ? "اكتب بالألمانية هنا… (مثال: Ich heiße…)" : lang === "es" ? `Escribe en alemán aquí… (p. ej. Ich heiße…)` : lang === "uk" ? "Пишіть німецькою тут… (напр.: Ich heiße…)" : lang === "fa" ? "اینجا به آلمانی بنویسید… (مثلاً: Ich heiße…)" : "لێرە بە ئەڵمانی بنووسە… (نموونە: Ich heiße…)"}
-            style={{ flex:1, border:"1px solid rgba(148,163,184,0.3)", borderRadius:14, padding:"12px 16px", fontSize:15, outline:"none", background:"rgba(255,255,255,0.9)", color:"#1F2A1A", fontFamily:"inherit" }} />
-          <button onClick={send} disabled={loading} style={{ background:loading?C.muted:"linear-gradient(135deg,#0369a1,#6d28d9)", color:"#fff", border:"none", padding:"0 22px", borderRadius:14, fontWeight:700, fontSize:18, boxShadow:loading?"none":"0 4px 14px rgba(14,165,233,0.4)" }}>↑</button>
-        </div>
+      <div className="tk-top"><div><small>{lang === "tr" ? "Yapay zekâ öğretmenin" : "AI"}</small><h1>{loading ? (lang === "tr" ? "Notlarıma bakıyorum… " : lang === "en" ? "Checking my notes… " : lang === "ar" ? "أتحقق من ملاحظاتي… " : lang === "es" ? "Revisando mis notas… " : lang === "uk" ? "Переглядаю свої нотатки… " : lang === "fa" ? "در حال مرور یادداشت‌هایم… " : "دەفتەرەکەم دەبینم… ") : lang === "tr" ? "Ne öğrenmek istiyorsunuz?" : lang === "en" ? "What would you like to learn?" : lang === "ar" ? "ماذا تريد أن تتعلم؟" : lang === "es" ? "¿Qué te gustaría aprender?" : lang === "uk" ? "Що б ви хотіли вивчити?" : lang === "fa" ? "چه چیزی می‌خواهید یاد بگیرید؟" : "چی دەتەوێت بزانیت؟"}</h1><p>{lang === "tr" ? "Her konu · Özgürce konuş" : lang === "en" ? "Any topic · Speak freely" : lang === "ar" ? "أي موضوع · تحدث بحرية" : lang === "es" ? "Cualquier tema · Habla libremente" : lang === "uk" ? "Будь-яка тема · Говоріть вільно" : lang === "fa" ? "هر موضوعی · آزادانه صحبت کنید" : "هەر مەبەستێک · ئازادانە قسەبکە"}</p></div><img src="/suri-agent.webp" alt="" /></div>
+      <div className="tk"><div className="tk-log">
+        {msgs.map((m, i) => <div key={i} className={"tk-b " + (m.role === "user" ? "u" : "a")} dir="auto">{m.text}</div>)}
+        {loading && <div className="tk-b a tk-dots" aria-label="…"><i /><i /><i /></div>}
+        <div ref={endRef} /></div>
+        <LegalNote lang={lang} k="ai" style={{ margin:"0 14px 10px", opacity:1 }} />
+        <div className="tk-in"><input aria-label={lang === "tr" ? "Mesajın" : "Your message"} value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&send()} placeholder={lang === "tr" ? "Buraya Almanca yazın… (örn: Ich heiße…)" : lang === "en" ? "Type in German here… (e.g. Ich heiße…)" : lang === "ar" ? "اكتب بالألمانية هنا… (مثال: Ich heiße…)" : lang === "es" ? `Escribe en alemán aquí… (p. ej. Ich heiße…)` : lang === "uk" ? "Пишіть німецькою тут… (напр.: Ich heiße…)" : lang === "fa" ? "اینجا به آلمانی بنویسید… (مثلاً: Ich heiße…)" : "لێرە بە ئەڵمانی بنووسە… (نموونە: Ich heiße…)"} />
+          <button type="button" onClick={send} disabled={loading || !input.trim()} aria-label={lang === "tr" ? "Gönder" : "Send"}><ArrowUp size={22} strokeWidth={2.6} /></button></div>
       </div>
     </div>
   );
@@ -12237,7 +12102,7 @@ const LID_T = {
     finish_practice: "کۆتای پڕاکتیس",
     submit_test: "تاقیکردنەوە دامەزرێنە",
     score: "ئەنجام",
-    passed: "🎉 دەرچوویت!",
+    passed: "دەرچوویت!",
     failed: "❌ نەدەرچووی",
     pass_rule: "١٧ لە ٣٣ پرسیار پێویستە بۆ دەرچون",
     restart: "دووبارە",
@@ -12270,7 +12135,7 @@ const LID_T = {
     finish_practice: "Alıştırmayı bitir",
     submit_test: "Testi teslim et",
     score: "Sonuç",
-    passed: "🎉 Geçti!",
+    passed: "Geçti!",
     failed: "❌ Geçemedi",
     pass_rule: "Geçmek için 33 sorudan en az 17 doğru gerekli",
     restart: "Yeniden başla",
@@ -12336,7 +12201,7 @@ const LID_T = {
     finish_practice: "Finish practice",
     submit_test: "Submit test",
     score: "Result",
-    passed: "🎉 Passed!",
+    passed: "Passed!",
     failed: "❌ Failed",
     pass_rule: "At least 17 of 33 correct to pass",
     restart: "Restart",
@@ -12369,7 +12234,7 @@ const LID_T = {
     finish_practice: "إنهاء التدريب",
     submit_test: "تسليم الاختبار",
     score: "النتيجة",
-    passed: "🎉 نجحت!",
+    passed: "نجحت!",
     failed: "❌ رسبت",
     pass_rule: "١٧ من ٣٣ سؤالاً على الأقل للنجاح",
     restart: "إعادة",
@@ -18772,7 +18637,7 @@ function ChapterQuiz({ scenes, lang = 'tr', onPass, onCancel }) {
 
         {done && (
           <div style={{ textAlign: 'center', margin: 'auto', maxWidth: 340 }}>
-            <div style={{ fontSize: 52, marginBottom: 12 }}>{passed ? '🎉' : '📚'}</div>
+            <ResultArt ok={passed} />
             <div style={{ fontSize: 22, fontWeight: 800, color: passed ? '#1B5E20' : '#8B1A1A', fontFamily: 'Georgia,serif', marginBottom: 8 }}>
               {passed ? t('pass') : t('fail')}
             </div>
@@ -19315,37 +19180,37 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
     ku:{ title:"گەشتی فێربوون", back:"گەڕانەوە", cont:"بەردەوامبە", level:"ئاست",
          done:"تەواو کرا ✓", active:"ئێستا", locked:"قفڵکراوە",
          xp:"XP", words:"وشە", lessons:"وانە", start:"دەستپێبکە",
-         complete:"وانەی تەواوکرا!", next:"ئاستی داهاتوو ئەکرێتەوە 🎉",
+         complete:"وانەی تەواوکرا!", next:"ئاستی داهاتوو ئەکرێتەوە",
          storyMode:"دۆخی چیرۆک", storyIntro:"تۆ بۆ ئەڵمانیا هاتیتەوە. لە سفیردا دەستت پێدەکات.", storyEnd:"تۆ ئامادەیت. ئەڵمانیادا ژیانی نوێ.",
          chapter:"بەشی چیرۆک", needKey:"Du brauchst eine Eintrittskarte! (پێویستە بە کارتی چوونەژوورەوە)" },
     tr:{ title:"Öğrenme Yolculuğu", back:"Geri", cont:"Devam Et", level:"Seviye",
          done:"Tamamlandı ✓", active:"Aktif", locked:"Kilitli",
          xp:"XP", words:"kelime", lessons:"ders", start:"Başla",
-         complete:"Ders tamamlandı!", next:"Sonraki seviye açıldı 🎉",
+         complete:"Ders tamamlandı!", next:"Sonraki seviye açıldı",
          storyMode:"Hikâye Modu", storyIntro:"Almanya'ya geldin. Sıfırdan başlıyorsun.", storyEnd:"Hazırsın. Almanya'da yeni bir hayat.",
          chapter:"Hikâye Bölümü", needKey:"Du brauchst eine Eintrittskarte! (Giriş kartı lazım)" },
     en:{ title:"Your Journey", back:"Back", cont:"Continue", level:"Level",
          done:"Completed ✓", active:"Current", locked:"Locked",
          xp:"XP", words:"words", lessons:"lessons", start:"Start",
-         complete:"Lesson done!", next:"Next level unlocked 🎉",
+         complete:"Lesson done!", next:"Next level unlocked",
          storyMode:"Story Mode", storyIntro:"You arrived in Germany. Starting from zero.", storyEnd:"You're ready. A new life in Germany.",
          chapter:"Story Chapter", needKey:"Du brauchst eine Eintrittskarte! (You need an entry card)" },
     ar:{ title:"رحلتك", back:"رجوع", cont:"استمر", level:"المستوى",
          done:"مكتمل ✓", active:"الحالي", locked:"مقفل",
          xp:"XP", words:"كلمات", lessons:"دروس", start:"ابدأ",
-         complete:"اكتملت الدرس!", next:"المستوى التالي مفتوح 🎉",
+         complete:"اكتملت الدرس!", next:"المستوى التالي مفتوح",
          storyMode:"وضع القصة", storyIntro:"وصلت إلى ألمانيا. تبدأ من الصفر.", storyEnd:"أنت جاهز. حياة جديدة في ألمانيا.",
          chapter:"فصل القصة", needKey:"Du brauchst eine Eintrittskarte! (تحتاج بطاقة دخول)" },
     uk:{ title:"Твоя подорож", back:"Назад", cont:"Продовжити", level:"Рівень",
          done:"Завершено ✓", active:"Поточний", locked:"Заблоковано",
          xp:"XP", words:"слів", lessons:"уроків", start:"Почати",
-         complete:"Урок виконано!", next:"Наступний рівень відкрито 🎉",
+         complete:"Урок виконано!", next:"Наступний рівень відкрито",
          storyMode:"Режим історії", storyIntro:"Ти приїхав до Німеччини. Починаєш з нуля.", storyEnd:"Ти готовий. Нове життя в Німеччині.",
          chapter:"Розділ історії", needKey:"Du brauchst eine Eintrittskarte! (Потрібен вхідний квиток)" },
     fa:{ title:"سفر تو", back:"بازگشت", cont:"ادامه", level:"سطح",
          done:"تکمیل شد ✓", active:"فعلی", locked:"قفل",
          xp:"XP", words:"واژه", lessons:"درس", start:"شروع",
-         complete:"درس تمام شد!", next:"سطح بعدی باز شد 🎉",
+         complete:"درس تمام شد!", next:"سطح بعدی باز شد",
          storyMode:"حالت داستان", storyIntro:"به آلمان رسیدی. از صفر شروع می‌کنی.", storyEnd:"آماده‌ای. زندگی جدید در آلمان.",
          chapter:"فصل داستان", needKey:"Du brauchst eine Eintrittskarte! (به بلیت ورود نیاز داری)" },
   "es":{"title":"Su viaje","back":"Atrás","cont":"Continuar","level":"Nivel","done":"Terminado ✓","active":"Corriente","locked":"Bloqueado","xp":"XP","words":"palabras","lessons":"lecciones","start":"Comienzo","complete":"¡Lección hecha!","next":"Siguiente nivel desbloqueado","storyMode":"Modo de historia","storyIntro":"Llegaste a Alemania, empezando por cero.","storyEnd":"Estás listo, una nueva vida en Alemania.","chapter":"Capítulo de la historia","needKey":"Du brauchst eine Eintrittskarte! (Necesitas una tarjeta de entrada)"}};
@@ -19478,6 +19343,10 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
     };
   }, [dragging, keyHome]);
 
+  const enterLevel = (id) => { // the door swings open, then the chapter starts
+    const go = () => { setOpening(null); if (JOURNEY_STORIES[id]) setBookReader({ scenes: JOURNEY_STORIES[id], levelId: id }); else completeLevel(id); };
+    if (id !== currentLevel || calm()) { go(); return; } if (opening) return; setOpening(id); sfx("lock"); setTimeout(go, 760);
+  };
   const completedCount = journeyDone ? 60 : currentLevel - 1;
   const pct = Math.round((completedCount/60)*100);
 
@@ -19485,20 +19354,15 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
   const CONTAINER_W = 360;
   const CX = CONTAINER_W / 2;         // 180
   const OFFSET = 58;
-  const NODE_W = 62;
-  const NODE_H = 82; // matches the door artwork's 240:320 aspect ratio
-  const GAP = 36;
+  const NODE_W = 118;
+  const [opening, setOpening] = useState(null), [refuse, setRefuse] = useState(null); // door animation, "still locked" shake
+  useEffect(() => { preload("door_open"); }, []);
+  const GAP = 44;
   const getNodeX = (idx) => idx % 2 === 0 ? CX + OFFSET : CX - OFFSET; // 238 or 122
 
   return (
     <div style={{ maxWidth:400, margin:'0 auto', position:'relative', paddingBottom:120 }}>
       {proGate && <div className="s-gate-over"><UpgradeGate level={proGate} lang={lang} onBack={() => setProGate(null)} /></div>}
-
-      {/* ── Back button ── */}
-      <div style={{ padding:'12px 16px 0' }}>
-        <button onClick={onBack} className="s-glassback" style={{ fontSize:14 }}>← {jt('back')}</button>
-      </div>
-
 
       {/* ── Map ── */}
       <div style={{ padding:'20px 0 20px', overflowX:'hidden' }}>
@@ -19522,10 +19386,10 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
                   />
                   {idx > 0 && <div style={{ height:2, background:'var(--line)', margin:'0 10% 12px' }}/>}
                   <div style={{ display:'inline-flex', flexDirection:'column', alignItems:'center', gap:5 }}>
-                    <span style={{ background:meta.grad, color:'#fff', padding:'5px 18px', borderRadius:20, fontSize:12, fontWeight:800, boxShadow:`0 3px 12px ${A(meta.border,"44")}` }}>
+                    <span style={{ background:'var(--hero)', color:'var(--on30)', padding:'7px 18px', borderRadius:20, fontSize:14, fontWeight:800 }}>
                       {lv.cefr} · {getCefrLabel(lv.cefr)}
                     </span>
-                    <span style={{ fontSize:12, fontWeight:700, color:'#555', letterSpacing:'.01em' }}>
+                    <span style={{ fontSize:14.5, fontWeight:700, color:'var(--ink)' }}>
                       {getCefrArc(lv.cefr)}
                     </span>
                   </div>
@@ -19534,22 +19398,12 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
 
               {/* Connector SVG (from previous node) */}
               {idx > 0 && (
-                <svg width={CONTAINER_W} height={GAP} style={{ display:'block', marginLeft:`calc(50% - ${CONTAINER_W/2}px)` }}
+                <svg width={CONTAINER_W} height={GAP} style={{ display:'block', overflow:'visible', marginLeft:`calc(50% - ${CONTAINER_W/2}px)` }}
                   viewBox={`0 0 ${CONTAINER_W} ${GAP}`}>
                   <path
                     d={`M ${px} 0 C ${px} ${GAP/2}, ${nx} ${GAP/2}, ${nx} ${GAP}`}
-                    stroke={ state==='locked' ? '#e0e0e0' : getState(lv.id-1)==='done' ? '#43e97b' : '#667eea' }
-                    strokeWidth={state==='locked'?"2":"3"} fill="none" strokeLinecap="round"
-                    strokeDasharray={state==='locked'?"5 4":"none"}
-                    opacity={state==='locked'?.5:1}
+                    stroke={state==='locked' ? 'var(--line)' : '#1B7346'} strokeWidth="9" fill="none" strokeLinecap="round" strokeDasharray={state==='locked' ? "1 17" : "none"}
                   />
-                  {/* Animated flowing dot on active path */}
-                  {state==='active' && (
-                    <circle r="4" fill="#fff" stroke="#667eea" strokeWidth="2">
-                      <animateMotion dur="1.5s" repeatCount="indefinite"
-                        path={`M ${px} 0 C ${px} ${GAP/2}, ${nx} ${GAP/2}, ${nx} ${GAP}`}/>
-                    </circle>
-                  )}
                 </svg>
               )}
 
@@ -19565,74 +19419,37 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
                   {/* The door */}
                   <button
                     ref={pendingKey?.toLevelId === lv.id ? targetNodeRef : null}
-                    className={`journey-node${state==='active'?' journey-active':''}`}
+                    type="button" className={"jp-node" + (refuse === lv.id ? " no" : "")} data-s={state} aria-label={`${lv.id}. ${lv.de}, ${jt(state)}`}
                     onClick={(e)=>{
                       { const cl = LEVELS[Math.min(5, Math.ceil(lv.id / 10) - 1)].id; if (!isLevelOpen(cl)) { setProGate(cl); return; } }
                       if(state==='locked') {
-                        const r = e.currentTarget.getBoundingClientRect();
+                        const r = e.currentTarget.getBoundingClientRect(); setRefuse(lv.id); sfx("crack"); setTimeout(() => setRefuse(null), 360);
                         setLockedMsg({ x: r.left + r.width / 2, y: r.top });
                         clearTimeout(lockedMsgTimer.current);
                         lockedMsgTimer.current = setTimeout(() => setLockedMsg(null), 2000);
                         return;
                       }
-                      if(JOURNEY_STORIES[lv.id]) setBookReader({ scenes: JOURNEY_STORIES[lv.id], levelId: lv.id });
-                      else completeLevel(lv.id);
-                    }}
-                    style={{
-                      width:NODE_W, height:NODE_H, borderRadius:14, border:'none',
-                      display:'flex', alignItems:'center', justifyContent:'center',
-                      cursor:'pointer',
-                      transition:'transform .18s',
-                      overflow:'hidden', position:'relative',
-                      background: state==='locked' ? '#fdf6e8' : 'transparent',
-                      boxShadow:'none',
+                      enterLevel(lv.id);
                     }}>
-                    {state==='locked' ? (
-                      <img src="/door-closed.png" alt="locked" style={{
-                        position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover',
-                      }} />
-                    ) : (
-                      <img src="/door-open.png" alt="unlocked" style={{
-                        position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover',
-                        filter:'drop-shadow(0 4px 6px rgba(0,0,0,.25))',
-                        animation: justUnlocked===lv.id ? 'doorOpenIn .5s cubic-bezier(.22,1,.36,1) both' : 'none',
-                      }} />
-                    )}
-                    {state==='done' && (
-                      <div style={{ position:'absolute', top:4, right:4, width:18, height:18, borderRadius:'50%',
-                        background:'#30A46C', color:'#fff', display:'flex', alignItems:'center', justifyContent:'center',
-                        fontSize:12, fontWeight:900, boxShadow:'0 2px 6px rgba(0,0,0,.35)' }}>✓</div>
-                    )}
+                    {state==='locked' ? <Art id="door_lock" size={NODE_W} /> : state==='done' ? <><Art id="door_open_s" size={NODE_W} /><span className="jp-ok"><Check size={17} strokeWidth={3.4} /></span></>
+                      : <>{opening === lv.id || justUnlocked === lv.id ? <Sprite name="door_open" frames={14} size={NODE_W} ms={520} /> : <Art id="door_shut" size={NODE_W} />}{opening !== lv.id && <span className="jp-start">{pt(lang, "start")}</span>}</>}
                   </button>
 
                 </div>
               </div>
 
               {/* Label below node */}
-              <div style={{ textAlign:'center', transform:`translateX(${nx - CX}px)`, marginTop:5, marginBottom:6 }}>
-                <div style={{ fontSize:12, fontWeight:700,
-                  color:state==='locked'?'#ccc':state==='done'?'#30A46C':'#1a1a2e',
-                  lineHeight:1.25 }}>
-                  {lv.de}
-                </div>
-                <div style={{ fontSize:12.5, color:state==='locked'?'#ccc':'#999', marginTop:1 }}>
-                  {getNat(lv)}
-                </div>
-                <div style={{ fontSize:12, color:'var(--muted)', marginTop:1 }}>
-                  {lv.l} {jt('lessons')} · {lv.w} {jt('words')}
-                </div>
-              </div>
+              <div className="jp-l" style={{ transform:`translateX(${nx - CX}px)`, maxWidth: 210 }}><b lang="de">{lv.de}</b><span>{getNat(lv)}</span>{state !== 'locked' && <span>{lv.l} {jt('lessons')} · {lv.w} {jt('words')}</span>}</div>
 
             </div>
           );
         })}
 
         {/* Finish line */}
-        <div style={{ textAlign:'center', marginTop:24, padding:'20px 24px',
-          background:'linear-gradient(135deg,#f7971e22,#ffd20022)', border:'2px dashed #f7971e44', borderRadius:20 }}>
-          <div style={{ fontSize:36 }}>🏆</div>
-          <div style={{ fontWeight:800, fontSize:16, color:'#f7971e', marginTop:6 }}>{journeyDone ? doneT.t : 'Mastery Complete'}</div>
-          <div style={{ fontSize:12, color: journeyDone ? '#b7791f' : '#aaa', marginTop:4 }}>{journeyDone ? doneT.s : 'C2 · Level 60'}</div>
+        <div style={{ display:'grid', justifyItems:'center', textAlign:'center', marginTop:24, padding:'8px 24px 22px', background:'var(--hero)', color:'var(--on30)', borderRadius:26 }}>
+          <Art id="trophy" size={150} />
+          <div style={{ fontWeight:900, fontSize:18 }}>{journeyDone ? doneT.t : 'Mastery Complete'}</div>
+          <div style={{ fontSize:14, marginTop:4 }}>{journeyDone ? doneT.s : 'C2 · Level 60'}</div>
         </div>
       </div>
 
@@ -19682,17 +19499,11 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
       {currentLevel <= 60 && getState(currentLevel) !== 'locked' && (
         <div style={{ position:'fixed', bottom:76, left:'50%', transform:'translateX(-50%)', zIndex:50, pointerEvents:'none' }}>
           <button
-            onClick={()=>{
+            type="button" className="jp-cta" onClick={()=>{
               const lv = JOURNEY_LEVELS[currentLevel-1];
-              if (lv) { const cl = LEVELS[Math.min(5, Math.ceil(lv.id / 10) - 1)].id; if (!isLevelOpen(cl)) { setProGate(cl); return; } }
-              if(lv && JOURNEY_STORIES[lv.id]) setBookReader({ scenes: JOURNEY_STORIES[lv.id], levelId: lv.id });
-              else if(lv) completeLevel(lv.id);
-            }}
-            style={{ pointerEvents:'all', padding:'13px 32px', borderRadius:30, border:'none',
-              background:'linear-gradient(135deg,#667eea,#764ba2)',
-              color:'#fff', fontWeight:800, fontSize:15, cursor:'pointer',
-              boxShadow:'0 8px 28px rgba(102,126,234,.55)', whiteSpace:'nowrap' }}>
-            {jt('cont')} — {jt('level')} {currentLevel} {JOURNEY_LEVELS[currentLevel-1]?.e}
+              if (lv) { const cl = LEVELS[Math.min(5, Math.ceil(lv.id / 10) - 1)].id; if (!isLevelOpen(cl)) { setProGate(cl); return; } enterLevel(lv.id); }
+            }}>
+            {jt('cont')}: {jt('level')} {currentLevel}
           </button>
         </div>
       )}
@@ -20393,9 +20204,9 @@ function LiD({ lang = "ku" }) {
   // ── MENU ─────────────────────────────────────────────────────────
   if (view === "menu") return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      <div style={{ textAlign: "center", marginBottom: 32 }}>
-        <div style={{ fontSize: 48, marginBottom: 8 }}>🇩🇪</div>
-        <h1 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontSize: 28, fontWeight: 900, margin: "0 0 6px", background: "linear-gradient(135deg,var(--acc-btn),#FF6B5E)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+      <div style={{ display: "grid", justifyItems: "center", textAlign: "center", marginBottom: 20 }}>
+        <Art id="gate" size={210} eager className="em-art" />
+        <h1 style={{ fontSize: 28, fontWeight: 900, margin: "-6px 0 6px", color: "var(--ink)", letterSpacing: "-.015em" }}>
           {t("title")}
         </h1>
         <p style={{ color: C.muted, margin: 0, fontSize: 14 }}>{t("sub")}</p>
@@ -20413,31 +20224,17 @@ function LiD({ lang = "ku" }) {
         {stateWarn && <p style={{ color: "#E5484D", fontSize: 13, margin: "8px 0 0", fontWeight: 600 }}>{t("select_state_warn")}</p>}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-        <button onClick={startPractice}
-          style={{ background: "linear-gradient(135deg,#3F5F2A,#5A43C9)", color: "#fff", border: "none", borderRadius: 18, padding: "22px 16px", cursor: "pointer", textAlign: "center", boxShadow: "0 8px 24px color-mix(in srgb, var(--acc) 32%, transparent)" }}>
-          <div style={{ fontSize: 22, marginBottom: 6 }}>🎯</div>
-          <div style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 800, fontSize: 15, marginBottom: 4 }}>
-            {lang === "ku" ? "تاقیکردنەوەی تاک" : lang === "ar" ? "تدريب فردي" : lang === "tr" ? "Bireysel Alıştırma" : lang === "es" ? "Modo de práctica" : lang === "uk" ? "Режим практики" : lang === "fa" ? "حالت تمرین" : "Practice Mode"}
-          </div>
-          <div style={{ fontSize: 12, opacity: 1 }}>{t("practice_sub")}</div>
-        </button>
-        <button onClick={startTest}
-          style={{ background: "linear-gradient(135deg,#B83227,#B5501A)", color: "#fff", border: "none", borderRadius: 18, padding: "22px 16px", cursor: "pointer", textAlign: "center", boxShadow: "0 8px 24px rgba(255,107,94,.32)" }}>
-          <div style={{ fontSize: 22, marginBottom: 6 }}>📋</div>
-          <div style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 800, fontSize: 15, marginBottom: 4 }}>
-            {lang === "ku" ? "تاقیکردنەوەی فەرمی" : lang === "ar" ? "اختبار رسمي" : lang === "tr" ? "Resmi Test" : lang === "es" ? "Prueba oficial" : lang === "uk" ? "Офіційний тест" : lang === "fa" ? "آزمون رسمی" : "Official Test"}
-          </div>
-          <div style={{ fontSize: 12, opacity: 1 }}>{t("test_sub")}</div>
-        </button>
+      <div className="ld-two">
+        <button type="button" onClick={startPractice}><Art id="s_ubung" size={112} /><b>{lang === "ku" ? "تاقیکردنەوەی تاک" : lang === "ar" ? "تدريب فردي" : lang === "tr" ? "Bireysel Alıştırma" : lang === "es" ? "Modo de práctica" : lang === "uk" ? "Режим практики" : lang === "fa" ? "حالت تمرین" : "Practice Mode"}</b><span>{t("practice_sub")}</span></button>
+        <button type="button" onClick={startTest}><Art id="s_pre" size={112} /><b>{lang === "ku" ? "تاقیکردنەوەی فەرمی" : lang === "ar" ? "اختبار رسمي" : lang === "tr" ? "Resmi Test" : lang === "es" ? "Prueba oficial" : lang === "uk" ? "Офіційний тест" : lang === "fa" ? "آزمون رسمی" : "Official Test"}</b><span>{t("test_sub")}</span></button>
       </div>
 
       <div style={{ ...card, marginTop: 20, background: "color-mix(in srgb, var(--acc) 4%, transparent)", border: "1px solid color-mix(in srgb, var(--acc) 12%, transparent)" }}>
         <p style={{ margin: 0, fontSize: 13, color: C.muted, lineHeight: 1.7 }}>
-          📌 <strong>Fragenaufbau:</strong> 30 allgemeine + 3 länderspezifische Fragen<br />
-          📌 <strong>Mindestantworten:</strong> Mind. 30 von 33 Fragen beantworten<br />
-          📌 <strong>Bearbeitungszeit:</strong> 60 Minuten<br />
-          📌 <strong>Fragenkatalog:</strong> {GENERAL_QUESTIONS.length} allg. + 8–10 pro Bundesland
+          <strong>Fragenaufbau:</strong> 30 allgemeine + 3 länderspezifische Fragen<br />
+          <strong>Mindestantworten:</strong> Mind. 30 von 33 Fragen beantworten<br />
+          <strong>Bearbeitungszeit:</strong> 60 Minuten<br />
+          <strong>Fragenkatalog:</strong> {GENERAL_QUESTIONS.length} allg. + 8–10 pro Bundesland
         </p>
       </div>
     </div>
@@ -20496,7 +20293,7 @@ function LiD({ lang = "ku" }) {
     const pct = Math.round((pracCorrect / pracQ.length) * 100);
     return (
       <div style={{ maxWidth: 480, margin: "40px auto", textAlign: "center" }}>
-        <div style={{ fontSize: 64, marginBottom: 16 }}>{pct >= 60 ? "🎉" : "💪"}</div>
+        <ResultArt ok={pct >= 60} size={180} />
         <h2 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 900, fontSize: 26, margin: "0 0 8px" }}>{t("score")}</h2>
         <div style={{ fontSize: 56, fontWeight: 900, color: "var(--acc-tx)", fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", marginBottom: 8 }}>{pracCorrect}<span style={{ fontSize: 28, color: C.muted }}>/{pracQ.length}</span></div>
         <p style={{ color: C.muted, margin: "0 0 32px" }}>{pct}%</p>
@@ -20598,7 +20395,7 @@ function LiD({ lang = "ku" }) {
     return (
       <div style={{ maxWidth: 480, margin: "40px auto" }}>
         <div style={{ ...card, textAlign: "center", padding: "40px 28px" }}>
-          <div style={{ fontSize: 64, marginBottom: 12 }}>{passed ? "🎉" : "😔"}</div>
+          <ResultArt ok={passed} size={180} />
           <h2 style={{ fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight: 900, fontSize: 28, margin: "0 0 8px", color: passed ? "#16A06F" : "#E5484D" }}>
             {passed ? t("passed") : t("failed")}
           </h2>

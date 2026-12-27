@@ -606,12 +606,14 @@ html[data-glass="night"] .s-glassback {
   border: 1px solid color-mix(in srgb, #fff 40%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
+@media (max-width: 1023px) { /* on desktop the content panels stay light at night */
 html[data-glass="night"] .s-glass,
 html[data-glass="night"] .lessons-root .s-lv-stats,
 html[data-glass="night"] .lessons-root .s-capsule,
 html[data-glass="night"] .lessons-root [style*="background: var(--surface)"] {
   border-color: rgba(255,255,255,.14);
   box-shadow: 0 12px 30px -14px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.14) !important;
+}
 }
 
 /* Home radio tile: frosted glass (same pale tone, translucent) */
@@ -634,9 +636,11 @@ html[data-glass="night"] .s-radio-dots button.on { background: #fff; }
 html[data-glass="night"] .lessons-root .s-plate { color: #fff; background: linear-gradient(150deg, color-mix(in srgb, var(--acc-btn) 85%, transparent), color-mix(in srgb, var(--acc-btn) 55%, transparent)); }
 
 /* readable level-coloured text on dark glass (night): lift the tile colour toward white */
+@media (max-width: 1023px) {
 html[data-glass="night"] .s-tb-sub,
 html[data-glass="night"] .s-tb-box i { color: color-mix(in srgb, var(--tb) 45%, #fff); }
 html[data-glass="night"] .s-tb-box b { color: color-mix(in srgb, var(--tb) 25%, #fff); }
+}
 
 /* Home tiles: keep the title horizontal; the Statistik pill stays compact and never squeezes it */
 .s-dt-head { gap: 8px; }

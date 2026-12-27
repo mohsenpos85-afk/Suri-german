@@ -4,6 +4,7 @@
 .g3 { display: block; height: auto; max-width: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .g3-sp { display: block; background-repeat: no-repeat; background-size: calc(var(--n) * 100%) 100%; background-position-x: calc(var(--rest) / (var(--n) - 1) * 100%); }
 .g3-sp.run { animation: g3play var(--ms) steps(calc(var(--n) - 1)) both; }
+.g3-sp.run.loop { animation-iteration-count: infinite; animation-direction: alternate; }
 @keyframes g3play { from { background-position-x: 0%; } to { background-position-x: 100%; } }
 
 .gh { max-width: 720px; margin: 0 auto; padding: 8px 4px 32px; color: var(--ink); }

@@ -5,9 +5,14 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { LESSONS } from "./data/lessons";
 import { GRAMMAR_QUIZ } from "./data/grammarQuiz";
 import { DAILY_READING } from "./data/dailyReading";
-import { Library, Puzzle, BookOpen, Tag, PenLine, Check, Trophy, Sparkles, TrendingUp, ChevronRight } from "lucide-react";
+import { Library, Puzzle, BookOpen, Tag, PenLine, Check, ChevronRight } from "lucide-react";
 import { useNavLayer } from "./lib/nav";
 import { setThemeLevel } from "./theme";
+import { Art, Sprite } from "./games/art.jsx";
+import { CountUp } from "./games/ui.jsx";
+import { burst as sparks, nudge } from "./games/fx.js";
+import { sfx } from "./games/audio.js";
+import "./polish/polish.css";
 
 const LEVEL_IDS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STEPS = ["w", "g", "r", "a", "s"];
@@ -172,17 +177,18 @@ function McqRun({ items, t, onComplete, onClose }) {
   const it = items[i]; const total = items.length;
   const pct = Math.round((score / total) * 100);
   useEffect(() => { if (end && !fired.current) { fired.current = true; onComplete(pct); } }, [end, pct, onComplete]);
-  const pick = (oi) => {
+  const pick = (oi, el) => {
     if (picked !== null) return;
+    if (oi === it.correct) { sfx("correct"); sparks(el, 10); } else { sfx("wrong"); nudge(el); }
     setPicked(oi); if (oi === it.correct) setScore(s => s + 1);
     try { navigator.vibrate?.(oi === it.correct ? 12 : [30, 40, 30]); } catch { /* */ }
   };
-  const next = () => { if (i + 1 >= total) setEnd(true); else { setI(i + 1); setPicked(null); } };
+  const next = () => { if (i + 1 >= total) { setEnd(true); sfx(pct >= 60 ? "win" : "correct"); } else { setI(i + 1); setPicked(null); } };
   if (end) {
     return (
       <div style={{ textAlign: "center", padding: "30px 0" }}>
-        <div style={{ width: 84, height: 84, margin: "0 auto 8px", borderRadius: 28, display: "grid", placeItems: "center", background: pct >= 60 ? "linear-gradient(135deg,var(--acc),var(--acc-btn))" : "linear-gradient(135deg,var(--acc),var(--acc-btn))", color: "#fff", boxShadow: "0 10px 26px color-mix(in srgb, var(--acc) 30%, transparent)" }}>{pct === 100 ? <Trophy size={40} strokeWidth={2} /> : pct >= 60 ? <Sparkles size={40} strokeWidth={2} /> : <TrendingUp size={40} strokeWidth={2} />}</div>
-        <div style={{ fontSize: 40, fontWeight: 900, color: INK }}>{pct}%</div>
+        {pct >= 60 ? <Sprite name="trophy_in" frames={20} size={190} ms={900} className="mid" /> : <Art id="s_ubung" size={170} eager className="em-art mid" />}
+        <div style={{ fontSize: 44, fontWeight: 900, color: INK }}><CountUp v={`${pct}%`} /></div>
         <div style={{ color: MUTED, marginBottom: 22 }}>{score} / {total}</div>
         <button type="button" className="s-press" onClick={onClose} style={bigBtn}>{t.done}</button>
       </div>
@@ -192,7 +198,7 @@ function McqRun({ items, t, onComplete, onClose }) {
   return (
     <div>
       <div style={{ display: "flex", gap: 4, marginBottom: 18 }}>
-        {items.map((_, k) => <span key={k} style={{ flex: 1, height: 6, borderRadius: 99, background: k < i ? ORANGE : k === i ? "var(--acc)" : "color-mix(in srgb, var(--acc) 12%, transparent)" }} />)}
+        {items.map((_, k) => <span key={k} style={{ flex: 1, height: 8, borderRadius: 99, transition: "background .3s", background: k < i ? ORANGE : k === i ? "var(--acc)" : "color-mix(in srgb, var(--acc) 12%, transparent)" }} />)}
       </div>
       {it.context && (
         <div dir="ltr" style={{ background: "var(--surface)", borderRadius: 20, padding: "16px 18px", marginBottom: 16, boxShadow: "var(--sh-card)" }}>
@@ -208,10 +214,10 @@ function McqRun({ items, t, onComplete, onClose }) {
         {it.options.map((o, oi) => {
           const right = picked !== null && oi === it.correct, wrong = picked === oi && oi !== it.correct;
           return (
-            <button key={oi} type="button" className="s-press" onClick={() => pick(oi)} disabled={picked !== null && !right && !wrong}
+            <button key={oi} type="button" className="s-press" onClick={(e) => pick(oi, e.currentTarget)} disabled={picked !== null && !right && !wrong}
               style={{ minHeight: it.big ? 64 : 52, padding: "10px 16px", borderRadius: 18, cursor: "pointer", fontFamily: "inherit", fontSize: it.big ? 20 : 15, fontWeight: 800,
                 border: `2px solid ${right ? "#16A06F" : wrong ? "#E5484D" : "transparent"}`,
-                background: right ? "#E6F7F0" : wrong ? "#FDECEC" : "#fff", color: right ? "#0F7A55" : wrong ? "#C0343A" : INK,
+                background: right ? "#E6F7F0" : wrong ? "#FDECEC" : "var(--surface)", color: right ? "#0F7A55" : wrong ? "#C0343A" : INK,
                 boxShadow: "var(--sh-card)", opacity: picked !== null && !right && !wrong ? 0.55 : 1 }}>
               <span dir="auto">{o}</span>
             </button>
@@ -220,7 +226,7 @@ function McqRun({ items, t, onComplete, onClose }) {
       </div>
       {picked !== null && (
         <div style={{ marginTop: 16 }}>
-          <div style={{ fontWeight: 800, color: ok ? "#16A06F" : "#E5484D" }}>{ok ? t.correct : t.wrong}</div>
+          <div style={{ fontWeight: 800, color: ok ? "var(--g-ok, #1B7346)" : "var(--g-bad, #B3261E)" }}>{ok ? t.correct : t.wrong}</div>
           {!ok && <div dir="auto" style={{ fontSize: 14, color: INK, marginTop: 2 }}>{t.answer} <b>{it.options[it.correct]}</b></div>}
           {it.why && <div dir="auto" style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>{it.why}</div>}
           <button type="button" className="s-press" onClick={next} style={{ ...bigBtn, marginTop: 14 }}>{i + 1 >= total ? t.finish : t.next}</button>
@@ -270,9 +276,9 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
   const info = levelInfo(xp);
 
   return (
-    <div role="dialog" data-lv={level} aria-label={t.title} style={{ position: "fixed", inset: 0, zIndex: 205, overflowY: "auto", background: "var(--page)", color: "var(--ink)", fontFamily: "'Vazirmatn Variable','Plus Jakarta Sans Variable',system-ui,sans-serif" }}>
+    <div role="dialog" className="dp" aria-label={t.title} style={{ position: "fixed", inset: 0, zIndex: 205, overflowY: "auto", background: "var(--page)", color: "var(--ink)", fontFamily: "'Vazirmatn Variable','Plus Jakarta Sans Variable',system-ui,sans-serif" }}>
       {burst && Confetti && <div style={{ position: "fixed", inset: 0, zIndex: 1, pointerEvents: "none" }}><Confetti /></div>}
-      <div style={{ maxWidth: 560, margin: "0 auto", padding: "68px 18px 40px", position: "relative" }}>
+      <div data-lv={level} className="dp-in" style={{ maxWidth: 560, margin: "0 auto", padding: "68px 18px 40px", position: "relative" }}>
         {!step ? (
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 20 }}>
@@ -294,8 +300,9 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
             </div>
 
             {allDone && (
-              <div style={{ background: `linear-gradient(135deg,${ORANGE},var(--acc-dk))`, color: "#fff", borderRadius: 20, padding: "14px 18px", fontWeight: 800, marginBottom: 14, boxShadow: "0 8px 22px rgba(22,40,58,.4)" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Sparkles size={20} />{t.allDone}</span> <span style={{ opacity: .85, fontWeight: 700 }}>(+{XP_BONUS} XP {t.bonus})</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--hero)", color: "var(--on30)", borderRadius: 24, padding: "6px 18px 6px 8px", marginBottom: 14 }}>
+                {burst ? <Sprite name="trophy_in" frames={20} size={104} ms={900} /> : <Art id="trophy" size={104} eager />}
+                <span><b style={{ display: "block", fontSize: 18, fontWeight: 900 }}>{t.allDone}</b><span style={{ fontSize: 14, fontWeight: 700 }}>+{XP_BONUS} XP {t.bonus}</span></span>
               </div>
             )}
 

@@ -1,7 +1,9 @@
 import { A } from './theme';
+import { Art, Sprite } from "./games/art.jsx";
+import "./polish/polish.css";
 import React, { useState, useRef, useEffect } from "react";
 import {
-  ScanText, Upload, Camera, FileText, Sparkles, Calendar, AlertTriangle,
+  ScanText, Upload, Camera, FileText, Calendar, AlertTriangle,
   Check, HelpCircle, ArrowRight, MessageCircle, Copy, Share2, Download,
   X, ChevronLeft, Info, Languages, ListChecks, Phone, Mail, MapPin, Hash,
   Building2, Clock, Loader2, Send, Wand2, Banknote, FileSignature, ShieldCheck,
@@ -449,12 +451,11 @@ Here is the full text of the user's document (may be in another language):
   // ─────────────────────────────────────────────────── ONBOARDING
   if (stage === "onboarding") {
     const slides = [
-      { icon: ScanText, t: L(lang, "ob1t"), b: L(lang, "ob1b") },
-      { icon: Sparkles, t: L(lang, "ob2t"), b: L(lang, "ob2b") },
-      { icon: MessageCircle, t: L(lang, "ob3t"), b: L(lang, "ob3b") },
+      { t: L(lang, "ob1t"), b: L(lang, "ob1b") },
+      { t: L(lang, "ob2t"), b: L(lang, "ob2b") },
+      { t: L(lang, "ob3t"), b: L(lang, "ob3b") },
     ];
     const s = slides[obStep];
-    const Icon = s.icon;
     const last = obStep === slides.length - 1;
     return (
       <div style={wrap}>
@@ -462,9 +463,7 @@ Here is the full text of the user's document (may be in another language):
           <button onClick={finishOnboarding} style={{ background: "none", border: "none", color: T.muted, cursor: "pointer", fontSize: 14, fontWeight: 600, padding: 8 }}>{L(lang, "skip")}</button>
         </div>
         <div style={{ ...cardStyle, padding: "44px 28px", textAlign: "center", minHeight: 380, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: 92, height: 92, borderRadius: 26, background: T.accentSoft, display: "grid", placeItems: "center", marginBottom: 26 }}>
-            <Icon size={42} color={T.accentTx} strokeWidth={1.6} />
-          </div>
+          <div key={obStep} className="em-art" style={{ marginBottom: 10 }}>{obStep === 0 ? <Sprite name="doc_scan" frames={18} size={200} ms={1300} /> : <Art id={obStep === 1 ? "s_grammar" : "s_dialog"} size={200} eager />}</div>
           <h2 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 12px", letterSpacing: "-.01em" }}>{s.t}</h2>
           <p style={{ fontSize: 15.5, lineHeight: 1.6, color: T.muted, margin: 0, maxWidth: 420 }}>{s.b}</p>
         </div>
@@ -485,13 +484,7 @@ Here is the full text of the user's document (may be in another language):
   if (stage === "loading") {
     return (
       <div style={{ ...wrap, minHeight: "60vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 22 }}>
-        <div style={{ position: "relative", width: 96, height: 96 }}>
-          <div style={{ position: "absolute", inset: 0, borderRadius: 26, background: T.accentSoft }} />
-          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-            <FileText size={40} color={T.accentTx} strokeWidth={1.5} />
-          </div>
-          <div className="da-scan" />
-        </div>
+        <Sprite name="doc_scan" className="loop" frames={18} size={210} ms={1500} />
         <div>
           <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 6 }}>{L(lang, "analysing")}</div>
           <div style={{ fontSize: 14, color: T.muted }}>{L(lang, "analysingHint")}</div>

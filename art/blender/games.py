@@ -140,10 +140,10 @@ def ws():
     tube([(0, -.46, -.1), (0, -.62, -.12), (0, -.74, -.1)], .035, "red", par=h)
     for s in (-1, 1): tube([(0, -.72, -.1), (s * .06, -.8, -.09), (s * .11, -.88, -.05)], .028, "red", par=h)
 def fd():
-    p = empty((-.12, .3, .1), (math.radians(0), 0, math.radians(12))); box((2.5, 2.3, .14), m="cream", r=.06, par=p)
+    p = empty((-.12, .95, .1), (math.radians(0), 0, math.radians(12))); box((2.5, 2.3, .14), m="cream", r=.06, par=p)
     for i, w in enumerate((1.7, 1.9, 1.35)): box((w, .16, .04), (-(1.9 - w) / 2, .72 - .48 * i, .09), "sage", .02, par=p)
     tube([(-.9 + .11 * i, -.72 + (.06 if i % 2 else -.06), .1) for i in range(16)], .035, "red", par=p)
-    r = empty((.28, -.2, 1.25), (math.radians(34), math.radians(-4), math.radians(-30))); torus(.82, .13, m="purple", par=r); cyl(.8, .05, m="water", b=.02, par=r, rough=.03, alpha=.28)
+    r = empty((.28, .5, 1.28), (math.radians(34), math.radians(-4), math.radians(-30))); torus(.82, .13, m="purple", par=r); cyl(.8, .05, m="water", b=.02, par=r, rough=.03, alpha=.28)
     cyl(.1, .3, (0, -1.02, 0), "gold", (math.pi / 2, 0, 0), .03, par=r); cyl(.17, 1.05, (0, -1.62, 0), "forest", (math.pi / 2, 0, 0), .08, par=r)
 def rq():
     r = empty((0, 0, 0), (0, 0, math.radians(-20))); box((2.8, .95, 1.75), (0, 0, .96), "orange", .26, par=r); box((2.5, .2, 1.42), (0, -.42, .96), "cream", .16, par=r)

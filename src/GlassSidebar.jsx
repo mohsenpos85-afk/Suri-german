@@ -126,7 +126,7 @@ export default function GlassSidebar({
     <>
     <aside className={`gs ${drawer ? "gs-drawer" : "gs-desk"}`} dir={rtl ? "rtl" : "ltr"} data-min="0" data-hide={hidden ? "1" : "0"} inert={hidden ? true : undefined} aria-hidden={hidden ? "true" : undefined} aria-label="Navigation">
       <div className="gs-head">
-        <img src="/fuxi-mascot.png" alt="SURI" className="gs-logo" />
+        <img src="/fuxi-mascot.webp" alt="SURI" className="gs-logo" />
         <div className="gs-brand"><b>SURI</b><small>{t("app_name")}</small></div>
         {drawer ? (
           <button type="button" className="gs-toggle" onClick={onClose} aria-label="Close"><X size={17} /></button>

@@ -260,6 +260,7 @@ import { Art, Sprite, preload } from "./games/art.jsx";
 import { gap } from "./polish/gaps.js";
 import ResultArt from "./polish/ResultArt.jsx";
 import Streak from "./polish/Streak.jsx";
+import { warm } from "./lib/images.js";
 import { NAT, pcol, pdir, pt } from "./polish/text.js";
 import "./polish/polish.css";
 import "./polish/light-islands.css";
@@ -624,7 +625,7 @@ function Intro({ onDone }) {
           background:"radial-gradient(circle, color-mix(in srgb, var(--acc) 11%, transparent) 0%, transparent 65%)",
           animation:"sp-halo 3.2s ease-in-out infinite",
         }} />
-        <img src="/fuxi-mascot.png" alt="SURI" style={{
+        <img src="/fuxi-mascot.webp" alt="SURI" style={{
           width:130, height:130, objectFit:"contain",
           filter:"drop-shadow(0 16px 40px rgba(255,140,0,.45))",
           animation:"sp-logo-fl 3.8s ease-in-out infinite",
@@ -1841,7 +1842,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     <W>
       <div style={{ display:"flex", flexDirection:"column", minHeight:"85vh", justifyContent:"center" }}>
         <div style={{ textAlign:"center", marginBottom:36 }}>
-          <img src="/fuxi-mascot.png" alt="SURI"
+          <img src="/fuxi-mascot.webp" alt="SURI"
             style={{ width:110, height:110, objectFit:"contain",
               filter:"drop-shadow(0 12px 28px rgba(255,140,0,.4))",
               margin:"0 auto 8px", display:"block" }} />
@@ -1903,7 +1904,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
   if (screen === "welcome") return (
     <W>
       <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"80vh", textAlign:"center", gap:0 }}>
-        <img src="/fuxi-mascot.png" alt="SURI"
+        <img src="/fuxi-mascot.webp" alt="SURI"
           style={{ width:140, height:140, objectFit:"contain",
             filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))",
             marginBottom:16 }} />
@@ -1927,7 +1928,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     <W>
       <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("lang_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("lang_sub")}</div>
-      <img src="/ob-p2.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
+      <img src="/ob-p2.webp" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
         {OB_LANGS.map(l => (
           <button key={l.v} onClick={() => save("lang", l.v)}
@@ -2000,7 +2001,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     <W>
       <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("level_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("level_sub")}</div>
-      <img src="/ob-p3.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
+      <img src="/ob-p3.webp" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <button type="button" onClick={() => { setPlaceFrom("level"); go("placement"); }}
         style={{ ...card(false), width:"100%", marginBottom:12, padding:"13px 16px", display:"flex", alignItems:"center", gap:12, textAlign:dir==="rtl"?"right":"left", fontFamily:"inherit", borderStyle:"dashed" }}>
         <div style={{ width:40, height:40, borderRadius:12, background:"color-mix(in srgb, var(--acc) 14%, transparent)", color:"var(--acc-tx)", display:"grid", placeItems:"center", flexShrink:0 }}><Target size={19} /></div>
@@ -2051,7 +2052,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     <W>
       <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("goals_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("goals_sub")}</div>
-      <img src="/ob-p4.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
+      <img src="/ob-p4.webp" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:24 }}>
         {OB_GOALS.map(g => {
           const sel = answers.goals.includes(g.v);
@@ -2087,7 +2088,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     <W>
       <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("daily_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("daily_sub")}</div>
-      <img src="/ob-p5.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
+      <img src="/ob-p5.webp" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
         {OB_DAILY.map((d, idx) => (
           <button key={d.v} onClick={() => save("daily", d.v)}
@@ -2126,7 +2127,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
     <W>
       <div style={{ fontFamily:"'Plus Jakarta Sans Variable',system-ui,sans-serif", fontWeight:800, fontSize:22, color:"var(--ink)", marginBottom:6, textAlign:"center", direction:dir }}>{t("focus_title")}</div>
       <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16, textAlign:"center", direction:dir }}>{t("focus_sub")}</div>
-      <img src="/ob-p6.png" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
+      <img src="/ob-p6.webp" alt="" style={{ width:130, height:130, objectFit:"contain", filter:"drop-shadow(0 16px 32px rgba(255,140,0,.4))", display:"block", margin:"0 auto 20px" }} />
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:24 }}>
         {OB_FOCUS.map(f => {
           const sel = answers.focus.includes(f.v);
@@ -2165,7 +2166,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
         <div style={{ fontSize:14, color:"var(--muted)", marginBottom:16 }}>{t("summary_sub")}</div>
         <div style={{ position:"relative", width:130, height:130, margin:"0 auto 4px" }}>
           <div style={{ position:"absolute", inset:"-24px", borderRadius:"50%", background:"radial-gradient(ellipse, rgba(255,140,0,.35) 0%, transparent 68%)", zIndex:0 }} />
-          <img src="/ob-p7.png" alt="" style={{ position:"relative", zIndex:1, width:130, height:130, objectFit:"contain", display:"block" }} />
+          <img src="/ob-p7.webp" alt="" style={{ position:"relative", zIndex:1, width:130, height:130, objectFit:"contain", display:"block" }} />
         </div>
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:12, marginBottom:32 }}>
@@ -2257,7 +2258,7 @@ function OnboardingSystem({ onDone, startAt = "welcome" }) {
       <W>
         <div style={{ display:"flex", flexDirection:"column", minHeight:"80vh", justifyContent:"center" }}>
           <div style={{ textAlign:"center", marginBottom:40 }}>
-            <img src="/fuxi-mascot.png" alt="SURI"
+            <img src="/fuxi-mascot.webp" alt="SURI"
               style={{ width:110, height:110, objectFit:"contain",
                 filter:"drop-shadow(0 12px 28px rgba(255,140,0,.4))",
                 margin:"0 auto 8px", display:"block" }} />
@@ -2326,7 +2327,7 @@ function JourneyIntroTransition({ lang = "tr", onDone }) {
       background: "radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--acc) 25%, transparent) 0%, transparent 60%), #0c0f24",
       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22,
     }}>
-      <img src="/fuxi-mascot.png" alt="SURI" style={{ width: 130, height: 130, objectFit: "contain", animation: "robotFloat 3.2s ease-in-out infinite" }} />
+      <img src="/fuxi-mascot.webp" alt="SURI" style={{ width: 130, height: 130, objectFit: "contain", animation: "robotFloat 3.2s ease-in-out infinite" }} />
       <div style={{ color: "#fff", fontSize: 20, fontWeight: 800, fontFamily: "'Plus Jakarta Sans Variable',system-ui,sans-serif", letterSpacing: "-.2px", textAlign: "center", padding: "0 24px" }}>
         {JOURNEY_INTRO_T[lang] || JOURNEY_INTRO_T.tr}
       </div>
@@ -2427,7 +2428,7 @@ function SessionComplete({ lang = "tr", xpEarned = 0, sessionWords = [], streakC
       )}
       {card && (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-          <img src="/card.png" alt="card" style={{ width: 220, height: 138, objectFit: "contain", filter: "drop-shadow(0 18px 30px rgba(0,0,0,.35))", animation: "robotHappy .65s cubic-bezier(.22,1,.36,1) both" }} />
+          <img src="/card.webp" alt="card" style={{ width: 220, height: 138, objectFit: "contain", filter: "drop-shadow(0 18px 30px rgba(0,0,0,.35))", animation: "robotHappy .65s cubic-bezier(.22,1,.36,1) both" }} />
           <div style={{ color: "#fbbf24", fontSize: 14, fontWeight: 800, letterSpacing: ".04em" }}>{t("card")}</div>
         </div>
       )}
@@ -2708,7 +2709,7 @@ export default function App() {
       {/* Loading overlay while session check completes */}
       {!appLoaded && (
         <div style={{ position:"fixed", inset:0, background:"#fff", zIndex:99999, display:"grid", placeItems:"center" }}>
-          <img src="/fuxi-mascot.png" alt="SURI" style={{ width:120, height:120, objectFit:"contain" }} />
+          <img src="/fuxi-mascot.webp" alt="SURI" style={{ width:120, height:120, objectFit:"contain" }} />
         </div>
       )}
       {intro && <Intro onDone={() => setIntro(false)} />}
@@ -4083,7 +4084,7 @@ function Home({ lang = "ku", setTab, setSpielInitialGame, progress = {}, onOpenD
       {/* ── Featured: Your Journey ── */}
       <div className="journey-featured s-dt s-dt-span"
         onClick={()=>{ if(setSpielInitialGame) setSpielInitialGame('journey'); if(setTab) setTab('spiel'); }}
-        style={{ backgroundImage:"linear-gradient(180deg,rgba(20,15,45,.35) 0%,rgba(20,15,45,.15) 45%,rgba(10,10,25,.8) 100%), url(/journey-banner.jpg)",
+        style={{ backgroundImage:"linear-gradient(180deg,rgba(20,15,45,.35) 0%,rgba(20,15,45,.15) 45%,rgba(10,10,25,.8) 100%), url(/journey-banner.webp)",
           backgroundSize:"cover", backgroundPosition:"center 35%",
           borderRadius:26, padding:"18px 22px 18px", cursor:"pointer",
           minHeight:150, display:"flex", flexDirection:"column", justifyContent:"space-between",
@@ -18677,6 +18678,8 @@ function BookReaderModal({ scenes, onClose, userName, userLang, resumeKey }) {
     const p = readerPosLoad(resumeKey);
     return p > 0 && p < scenes.length - 1 ? p : 0;
   });
+  // the next two pictures are fetched while this page is being read
+  useEffect(() => { warm([scenes[page + 1]?.img, scenes[page + 2]?.img, scenes[page - 1]?.img], true); }, [page, scenes]);
   useEffect(() => {
     if (!resumeKey) return;
     // Reaching the last scene counts as finished, so the next visit starts from the top again.
@@ -18966,7 +18969,7 @@ function BookReaderModal({ scenes, onClose, userName, userLang, resumeKey }) {
         </div>
         {/* Scene image */}
         {scene.img && (
-          <img src={scene.img} alt={scene.title} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', display: 'block' }} />
+          <img src={scene.img} alt={scene.title} decoding="async" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', display: 'block', background: 'rgba(180,130,60,.16)' }} />
         )}
         <div style={{ padding: '18px 26px 100px' }}>
           {scene.place && (
@@ -19356,7 +19359,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
   const OFFSET = 58;
   const NODE_W = 118;
   const [opening, setOpening] = useState(null), [refuse, setRefuse] = useState(null); // door animation, "still locked" shake
-  useEffect(() => { preload("door_open"); }, []);
+  useEffect(() => { preload("door_open"); warm([JOURNEY_STORIES[currentLevel]?.[0]?.img], true); }, [currentLevel]);
   const GAP = 44;
   const getNodeX = (idx) => idx % 2 === 0 ? CX + OFFSET : CX - OFFSET; // 238 or 122
 
@@ -19380,9 +19383,9 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
               {isNewCefr && (
                 <div style={{ textAlign:'center', margin: idx===0 ? '4px 0 16px' : '24px 0 16px' }}>
                   <img
-                    src={lv.cefr==='C2' ? '/C2.png' : `/${lv.cefr}Journey.png`}
-                    alt={lv.cefr}
-                    style={{ display:'block', width:'calc(100% - 80px)', maxWidth:280, margin:'0 auto 12px', borderRadius:16, boxShadow:'0 4px 16px rgba(0,0,0,.13)', objectFit:'cover' }}
+                    src={lv.cefr==='C2' ? '/C2.webp' : `/${lv.cefr}Journey.webp`}
+                    alt={lv.cefr} decoding="async" loading={lv.cefr === (JOURNEY_LEVELS[currentLevel - 1]?.cefr || 'A1') ? 'eager' : 'lazy'}
+                    style={{ display:'block', width:'calc(100% - 80px)', maxWidth:280, aspectRatio:'3/2', background:'var(--line)', margin:'0 auto 12px', borderRadius:16, boxShadow:'0 4px 16px rgba(0,0,0,.13)', objectFit:'cover' }}
                   />
                   {idx > 0 && <div style={{ height:2, background:'var(--line)', margin:'0 10% 12px' }}/>}
                   <div style={{ display:'inline-flex', flexDirection:'column', alignItems:'center', gap:5 }}>
@@ -19470,7 +19473,7 @@ function JourneyScreen({ lang="ku", onBack, onPractice }) {
             animation: dragging ? 'none' : 'robotFloat 2.4s ease-in-out infinite',
             filter: dragging ? 'drop-shadow(0 14px 22px rgba(0,0,0,.4))' : 'drop-shadow(0 6px 14px rgba(0,0,0,.3))',
           }}>
-          <img src="/card.png" alt="key card" draggable={false} style={{ width:'100%', height:'100%', objectFit:'contain', pointerEvents:'none' }} />
+          <img src="/card.webp" alt="key card" draggable={false} style={{ width:'100%', height:'100%', objectFit:'contain', pointerEvents:'none' }} />
         </div>
       )}
 

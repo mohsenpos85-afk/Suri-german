@@ -17,7 +17,7 @@ if ONLY: STILL, FLAT, WHOLE, SEQ = ({k: v for k, v in d.items() if k in ONLY} fo
 for k, s in STILL.items():
     if os.path.exists(f"{src}/{k}.png"):
         im = Image.open(f"{src}/{k}.png").convert("RGBA"); w = im.width; c = int(w * (.1 if k.startswith("c_") else 0 if k in ("pb", "gate", "doc", "trophy") or k.startswith("door") else .055)); im = im.crop((c, c, w - c, w - c))  # tighter framing
-        feather(im).resize((s, s), Image.LANCZOS).save(f"{out}/{k}.webp", quality=84, method=6)
+        feather(im).resize((s, s), Image.LANCZOS).save(f"{out}/{k}.webp", quality=84, alpha_quality=80, method=6)
 for k, s in FLAT.items():
     if os.path.exists(f"{src}/{k}.png"): im = Image.open(f"{src}/{k}.png").convert("RGBA"); im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox()); im = im.resize((s, round(s * im.height / im.width)), Image.LANCZOS); im.save(f"{out}/{k}.webp", quality=86, method=6)
 for k, s in WHOLE.items():
@@ -27,4 +27,4 @@ for k, s in SEQ.items():
     if fs:
         W = Image.new("RGBA", (s * len(fs), s))
         for i, f in enumerate(fs): im = Image.open(f).convert("RGBA"); c = int(im.width * .055) if k.startswith("in_") and k != "in_pb" else 0; W.paste(feather(im.crop((c, c, im.width - c, im.height - c))).resize((s, s), Image.LANCZOS), (i * s, 0))
-        W.save(f"{out}/{k}.webp", quality=78, method=3); print(k, len(fs))
+        W.save(f"{out}/{k}.webp", quality=78, alpha_quality=70, method=4); print(k, len(fs))

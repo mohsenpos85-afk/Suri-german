@@ -6,6 +6,9 @@ import './index.css'
 import './theme.css'
 import App from './App.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
+import { warmApp } from './lib/images.js'
+
+warmApp();
 
 // The soft-3D design is light only (the old invert-filter dark mode broke colours and photos).
 try { document.documentElement.dataset.theme = 'light'; localStorage.removeItem('suri_theme'); } catch { /* storage unavailable */ }

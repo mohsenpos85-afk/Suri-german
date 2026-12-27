@@ -4,7 +4,7 @@
 // per station, then set this to false. Unlicensed stations are blocked again automatically.
 export const RADIO_PREVIEW_UNLICENSED = true;
 
-// Logos: put the broadcaster logo files in public/radio/ (<id>.png = full logo, <id>-icon.png = square symbol).
+// Logos: put the broadcaster logo files in public/radio/ (<id>.webp = full logo, <id>-icon.webp = square symbol).
 // They are shown while preview mode is on or once license.logoAuthorized is true; a missing file falls back to an icon.
 // Radio station configuration. These are CANDIDATE broadcasters only — none is licensed or enabled.
 // A station becomes playable only when ALL of: enabled === true, license.status === "licensed",
@@ -23,35 +23,35 @@ const pending = (extra = {}) => ({
 
 export const STATIONS = [
   {
-    id: "dlf", logo: "/radio/dlf.png", logoIcon: "/radio/dlf-icon.png", name: "Deutschlandfunk", levelMin: "B2", levelMax: "C2",
+    id: "dlf", logo: "/radio/dlf.webp", logoIcon: "/radio/dlf-icon.webp", name: "Deutschlandfunk", levelMin: "B2", levelMax: "C2",
     category: "Nachrichten, Wissenschaft, Politik",
     description: "Informationsprogramm mit Nachrichten, Hintergründen und Wissenschaft.",
     broadcaster: "Deutschlandradio", website: "https://www.deutschlandfunk.de",
     live: true, enabled: true, licenseStatus: "pending", streamUrl: "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web", license: pending(),
   },
   {
-    id: "dlf-nova", playerPage: "https://consoles.radioplayer.cloud/276388/index.html", logo: "/radio/dlf-nova.png", logoIcon: "/radio/dlf-nova-icon.png", name: "Deutschlandfunk Nova", levelMin: "B1", levelMax: "C1",
+    id: "dlf-nova", playerPage: "https://consoles.radioplayer.cloud/276388/index.html", logo: "/radio/dlf-nova.webp", logoIcon: "/radio/dlf-nova-icon.webp", name: "Deutschlandfunk Nova", levelMin: "B1", levelMax: "C1",
     category: "Alltag, Kultur, junge Themen",
     description: "Wissen, Alltag und Kultur — gesprochen für ein junges Publikum.",
     broadcaster: "Deutschlandradio", website: "https://www.deutschlandfunknova.de",
     live: true, enabled: true, licenseStatus: "pending", streamUrl: "https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3?aggregator=web", license: pending(),
   },
   {
-    id: "dlf-kultur", playerPage: "https://consoles.radioplayer.cloud/276387/index.html", logo: "/radio/dlf-kultur.png", logoIcon: "/radio/dlf-kultur-icon.png", name: "Deutschlandfunk Kultur", levelMin: "B2", levelMax: "C2",
+    id: "dlf-kultur", playerPage: "https://consoles.radioplayer.cloud/276387/index.html", logo: "/radio/dlf-kultur.webp", logoIcon: "/radio/dlf-kultur-icon.webp", name: "Deutschlandfunk Kultur", levelMin: "B2", levelMax: "C2",
     category: "Kultur, Gesellschaft, Diskussionen",
     description: "Kultur, Gesellschaft und ausführliche Gespräche.",
     broadcaster: "Deutschlandradio", website: "https://www.deutschlandfunkkultur.de",
     live: true, enabled: true, licenseStatus: "pending", streamUrl: "https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3?aggregator=web", license: pending(),
   },
   {
-    id: "wdr5", playerPage: "https://www1.wdr.de/radio/player/radioplayer112~_layout-popupVersion.html", logo: "/radio/wdr5.png", logoIcon: "/radio/wdr5-icon.png", name: "WDR 5", levelMin: "B1", levelMax: "C2",
+    id: "wdr5", playerPage: "https://www1.wdr.de/radio/player/radioplayer112~_layout-popupVersion.html", logo: "/radio/wdr5.webp", logoIcon: "/radio/wdr5-icon.webp", name: "WDR 5", levelMin: "B1", levelMax: "C2",
     category: "Interviews, Nachrichten, Alltag",
     description: "Wortprogramm mit Interviews, Nachrichten und Alltagsthemen.",
     broadcaster: "Westdeutscher Rundfunk (WDR)", website: "https://www.wdr.de/radio/wdr5/",
     live: true, enabled: true, licenseStatus: "pending", streamUrl: "https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3", license: pending(),
   },
   {
-    id: "diemaus", logo: "/radio/diemaus.png", logoIcon: "/radio/diemaus-icon.png", name: "Die Maus", levelMin: "A2", levelMax: "B1",
+    id: "diemaus", logo: "/radio/diemaus.webp", logoIcon: "/radio/diemaus-icon.webp", name: "Die Maus", levelMin: "A2", levelMax: "B1",
     category: "Kinderradio, einfache Sprache",
     description: "Kinderradio mit klarer, langsamer Sprache – gut zum Einstieg ins Hörverstehen.",
     broadcaster: "Westdeutscher Rundfunk (WDR)", website: "https://www.wdrmaus.de/",

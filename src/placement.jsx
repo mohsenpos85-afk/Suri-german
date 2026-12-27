@@ -133,7 +133,7 @@ export function ChoiceScreen({ lang, kmj, dir, onTest, onDirect }) {
   return (
     <div dir={dir} className="pt-wrap" style={{ textAlign: "center" }}>
       <style>{CSS}</style>
-      <img src="/fuxi-mascot.png" alt="" style={{ width: 118, height: 118, objectFit: "contain", filter: "drop-shadow(0 16px 30px rgba(255,140,0,.35))", margin: "6px auto 12px", display: "block", animation: "pt-float 3.2s ease-in-out infinite" }} />
+      <img src="/fuxi-mascot.webp" alt="" style={{ width: 118, height: 118, objectFit: "contain", filter: "drop-shadow(0 16px 30px rgba(255,140,0,.35))", margin: "6px auto 12px", display: "block", animation: "pt-float 3.2s ease-in-out infinite" }} />
       <div style={{ fontWeight: 900, fontSize: 25, color: "var(--ink)", lineHeight: 1.25, marginBottom: 6 }}>{t.choiceTitle}</div>
       <div style={{ fontSize: 14, color: "var(--muted)", marginBottom: 24 }}>{t.choiceSub}</div>
 
@@ -195,7 +195,7 @@ export default function PlacementTest({ lang, kmj, dir, levelText, onUse, onCanc
   if (!started) {
     return shell(
       <div style={{ textAlign: "center" }}>
-        <div className="pt-hero"><img src="/fuxi-mascot.png" alt="" /></div>
+        <div className="pt-hero"><img src="/fuxi-mascot.webp" alt="" /></div>
         <div style={{ fontWeight: 900, fontSize: 26, color: "var(--ink)", lineHeight: 1.25, margin: "14px 0 8px" }}>{t.introTitle}</div>
         <div style={{ fontSize: 14.5, color: "var(--muted)", lineHeight: 1.55, maxWidth: 330, margin: "0 auto 22px" }}>{t.introSub}</div>
         <div className="pt-pts">

@@ -1,11 +1,12 @@
 // Bump this string on each deploy-worthy change to purge old caches.
-const CACHE = "suri-v3";
+const CACHE = "suri-v4";
+// Pictures live in their own cache, so an app update does not throw them away.
+const IMG = "suri-img-v1";
 
 // Minimal app-shell precache (icons + offline fallback document).
 const ASSETS = [
   "/index.html",
-  "/fuxi-logo.png",
-  "/fuxi-mascot.png",
+  "/fuxi-mascot.webp",
 ];
 
 self.addEventListener("install", (e) => {
@@ -17,7 +18,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMG).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -73,13 +74,14 @@ self.addEventListener("fetch", (e) => {
   }
 
   // ── Everything else (icons, fonts, misc) → STALE-WHILE-REVALIDATE ──
+  const box = /\.(webp|png|jpe?g|svg)$/.test(url.pathname) ? IMG : CACHE;
   e.respondWith(
     caches.match(e.request).then((cached) => {
       const net = fetch(e.request)
         .then((res) => {
-          if (res.ok) {
+          if (res.status === 200) {
             const clone = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, clone));
+            caches.open(box).then((c) => c.put(e.request, clone));
           }
           return res;
         })

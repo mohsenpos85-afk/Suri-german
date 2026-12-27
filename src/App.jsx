@@ -2522,7 +2522,7 @@ export default function App() {
     return () => el.removeAttribute("data-glass");
   }, [glassNight, intro, onboarding, appLoaded]);
   const [showDaily, setShowDaily] = useState(false);
-  const [termin, setTermin] = useState(null); // "have" | "make" | null
+  const [showTermin, setShowTermin] = useState(false);
   const [showRadio, setShowRadio] = useState(false);
   useNavLayer(showMenu, () => setShowMenu(false), { depth: 8, modal: true });
   const [openLesson, setOpenLesson] = useState(null);
@@ -2933,7 +2933,7 @@ export default function App() {
         </div>
       )}
       {!intro && !onboarding && <main className="mob-pb" style={{ maxWidth: 880, margin: "0 auto", padding: "28px 20px 64px" }}>
-        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenTermin={setTermin} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
+        {tab === "home" && <Home lang={appLang} setTab={goToTab} setSpielInitialGame={setSpielInitialGame} progress={progress} onOpenDaily={() => setShowDaily(true)} onOpenTermin={() => setShowTermin(true)} onOpenRadio={() => setShowRadio(true)} favs={favs} toggleFav={toggleFav} />}
         {tab === "levels" && <Seviyeler setTab={goToTab} setLessonsLevel={setLessonsLevel} progress={progress} lang={appLang} />}
         {tab === "lessons" && lessonsLevel && !isLevelOpen(lessonsLevel) && <UpgradeGate level={lessonsLevel} lang={appLang} onBack={() => { setLessonsLevel(null); goToTab("levels"); }} />}
         {tab === "lessons" && !(lessonsLevel && !isLevelOpen(lessonsLevel)) && <Lessons key={lessonsKey} open={openLesson} setOpen={setOpenLesson} progress={progress} setProgress={setProgress} startLevel={lessonsLevel} setTab={goToTab} favs={favs} toggleFav={toggleFav} lang={appLang} />}
@@ -2948,7 +2948,7 @@ export default function App() {
         {tab === "docs" && <DocAssistant lang={appLang} onBack={() => goToTab("home")} callClaude={callClaude} privacyUrl={legalUrl("datenschutz", appLang)} impressumUrl={legalUrl("impressum", appLang)} />}
       </main>}
 
-      {termin && !intro && !onboarding && <Termin lang={appLang} initialMode={termin} onClose={() => setTermin(null)} speak={speakDe} addXp={addXp} />}
+      {showTermin && !intro && !onboarding && <Termin lang={appLang} onClose={() => setShowTermin(false)} speak={speakDe} addXp={addXp} />}
       {showDaily && !intro && !onboarding && (
         <DailyPlan lang={appLang} onClose={() => setShowDaily(false)} SbQuiz={SbQuiz} sbForLevel={sbForLevel} addXp={addXp} getXp={getXp} Confetti={Confetti} />
       )}

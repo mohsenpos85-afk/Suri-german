@@ -1,9 +1,11 @@
-// Home section "Termin" + its full-screen practice: "Hast du einen Termin?" (at the desk) and "Termin vereinbaren" (booking one).
+// Home card "Termin". Inside: two parts, "Hast du einen Termin?" (at the desk) and "Termin vereinbaren" (booking one),
+// each with the 15 most used sentences and practice conversations for 8 places.
 import { useEffect, useRef, useState } from "react";
-import { Banknote, Briefcase, Building2, CalendarCheck2, CalendarPlus, Check, ChevronRight, House, Landmark, School, Smile, Stethoscope, Volume2 } from "lucide-react";
+import { Banknote, Briefcase, Building2, CalendarCheck2, CalendarDays, CalendarPlus, Check, ChevronRight, House, Landmark, School, Smile, Stethoscope, Volume2 } from "lucide-react";
 import { useNavLayer } from "../lib/nav.js";
 import { kuDialect } from "../data/kuDialects.js";
 import { LANGS, PLACES, UI } from "./data.js";
+import { SENTENCES, TIERS } from "./sentences.js";
 import "./termin.css";
 
 const IC = { stethoscope: Stethoscope, smile: Smile, landmark: Landmark, building: Building2, briefcase: Briefcase, banknote: Banknote, school: School, house: House };
@@ -20,30 +22,31 @@ const De = ({ children, className = "" }) => <span lang="de" dir="ltr" className
 export function TerminHome({ lang, onOpen }) {
   const c = colOf(lang);
   return (
-    <section className="tm-home" dir={dirOf(c)} aria-labelledby="tm-home-t">
-      <h2 id="tm-home-t"><De>Termin</De></h2>
-      <div className="tm-two">{MODES.map(({ id, de, tx, Icon }) => (
-        <button key={id} type="button" className="tm-opt2" onClick={() => onOpen(id)}><Icon size={24} aria-hidden="true" /><De>{de}</De><small>{tx[c]}</small></button>))}</div>
-    </section>
+    <button type="button" className="tm-home" dir={dirOf(c)} onClick={onOpen}>
+      <span className="tm-home-ic"><CalendarDays size={28} aria-hidden="true" /></span>
+      <span className="tm-mid"><De className="tm-home-t">Termin</De><small>{UI.homeS[c]}</small></span>
+      <ChevronRight size={22} className="tm-flip" aria-hidden="true" />
+    </button>
   );
 }
 
 function Say({ text, speak, label }) { return <button type="button" className="tm-say" onClick={() => speak(text)} aria-label={`${label}: ${text}`}><Volume2 size={19} /></button>; }
 
-export default function Termin({ lang, initialMode = "have", onClose, speak, addXp }) {
+export default function Termin({ lang, onClose, speak, addXp }) {
   const c = colOf(lang); const t = (k) => UI[k][c]; const box = useRef(null);
-  const [mode, setMode] = useState(initialMode); const [pid, setPid] = useState(null); const [step, setStep] = useState(-1); const [picked, setPicked] = useState(null);
+  const [mode, setMode] = useState(null); const [tab, setTab] = useState("s"); const [pid, setPid] = useState(null); const [step, setStep] = useState(-1); const [picked, setPicked] = useState(null);
   const [done, setDone] = useState(readDone);
   const good = /^[BC]/.test(userLevel()) ? "hard" : "easy";
-  const place = PLACES.find((p) => p.id === pid); const turns = place ? place[mode] : [];
+  const place = mode ? PLACES.find((p) => p.id === pid) : null; const turns = place ? place[mode] : [];
   const turn = turns[step]; const over = !!place && step >= turns.length;
   const [flip, setFlip] = useState(false); const opts = !turn ? [] : flip ? [turn.wrong, turn[good]] : [turn[good], turn.wrong];
   const M = MODES.find((m) => m.id === mode);
 
   useNavLayer(true, onClose, { depth: 3 });
-  useNavLayer(!!pid, () => { setPid(null); setStep(-1); setPicked(null); }, { depth: 4 });
-  useNavLayer(!!pid && step >= 0, () => { setStep(-1); setPicked(null); }, { depth: 5 });
-  useEffect(() => { box.current?.scrollTo(0, 0); box.current?.focus({ preventScroll: true }); }, [pid, step]);
+  useNavLayer(!!mode, () => setMode(null), { depth: 4 });
+  useNavLayer(!!pid, () => { setPid(null); setStep(-1); setPicked(null); }, { depth: 5 });
+  useNavLayer(!!pid && step >= 0, () => { setStep(-1); setPicked(null); }, { depth: 6 });
+  useEffect(() => { box.current?.scrollTo(0, 0); box.current?.focus({ preventScroll: true }); }, [mode, tab, pid, step]);
   useEffect(() => () => { try { window.speechSynthesis?.cancel(); } catch { /* no speech */ } }, []);
 
   const go = (n) => {
@@ -57,10 +60,25 @@ export default function Termin({ lang, initialMode = "have", onClose, speak, add
   return (
     <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Termin" className="tm-full" dir={dirOf(c)}>
       <div className="tm-wrap">
-        {!place && <>
-          <h1><De>Termin</De></h1>
-          <div className="tm-seg" role="group" aria-label="Termin">{MODES.map((m) => <button key={m.id} type="button" aria-pressed={m.id === mode} onClick={() => setMode(m.id)}><De>{m.de}</De><small>{m.tx[c]}</small></button>)}</div>
-          <p className="tm-sub">{M.sub[c]}</p>
+        {!mode && <>
+          <h1><De>Termin</De></h1><p className="tm-sub">{t("homeS")}</p>
+          <div className="tm-parts">{MODES.map(({ id, de, tx, sub, Icon }) => (
+            <button key={id} type="button" className="tm-part" onClick={() => { setTab("s"); setMode(id); }}><Icon size={30} aria-hidden="true" /><De>{de}</De><b>{tx[c]}</b><small>{sub[c]}</small></button>))}</div>
+        </>}
+
+        {mode && !place && <>
+          <h1><De>{M.de}</De></h1><p className="tm-sub">{M.tx[c]}</p>
+          <div className="tm-seg" role="group" aria-label={M.de}>{[["s", "tabS"], ["p", "tabP"]].map(([k, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{t(l)}</button>)}</div>
+        </>}
+
+        {mode && !place && tab === "s" && <>
+          <h2>{t("sents")}</h2>
+          {TIERS.map((name, k) => <section key={k} className="tm-tier"><h3>{name[c]}</h3>
+            <ol className="tm-lines" start={k * 5 + 1}>{SENTENCES[mode].slice(k * 5, k * 5 + 5).map(([de, x], i) => <li key={de}><Say text={de} speak={speak} label={t("listen")} /><span><De className="b">{de}</De><small>{x[c]}</small></span><i className="tm-n" aria-hidden="true">{k * 5 + i + 1}</i></li>)}</ol>
+          </section>)}
+        </>}
+
+        {mode && !place && tab === "p" && <>
           <h2>{t("where")}</h2>
           <ul className="tm-list">{PLACES.map((p) => { const I = IC[p.icon]; return (
             <li key={p.id}><button type="button" className="tm-row" onClick={() => setPid(p.id)}>

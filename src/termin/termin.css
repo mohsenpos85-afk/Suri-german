@@ -1,5 +1,3 @@
-/* App.jsx resets --ink/--muted/--line to themselves on :root (invalid by day), so the day values are set here. */
-html:not([data-glass="night"]) :is(.tm-home, .tm-full) { --ink: #1F2A1A; --muted: #55604A; --line: rgba(31,42,26,.24); }
 .tm-de { unicode-bidi: isolate; }
 .tm-home { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 92px; padding: 16px; border: 0; border-radius: 26px; background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--sh-card); transition: transform .18s ease; }
 .tm-home-ic { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 18px; background: var(--hero); color: var(--on30); }
@@ -46,3 +44,9 @@ html:not([data-glass="night"]) :is(.tm-home, .tm-full) { --ink: #1F2A1A; --muted
 .tm-fb { margin-top: 16px; padding: 14px; border-radius: 18px; border: 2px solid var(--line); } .tm-fb > b { font-size: 17px; font-weight: 800; } .tm-fb p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; } .tm-line { margin-top: 12px; }
 .tm-full button:focus-visible, .tm-home:focus-visible { outline: 3px solid var(--acc-tx); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tm-home, .tm-bar i { transition: none; } }
+/* desktop night: theme tokens stay light there, so the full-screen pages get their own dark set (phones get it from theme.css) */
+@media (min-width: 1024px) { html[data-glass="night"] .tm-full {
+  --page: #11180F; --ink: #EEF3E6; --muted: #A9B59B; --line: rgba(255,255,255,.2); --hero: #2E4526; --on30: #F2F8EA; --acc-tx: #D5F56B;
+  --surface: linear-gradient(150deg, #263322 0%, #1E2A1B 55%, #1A2417 100%); --sh-card: 0 14px 28px -6px rgba(0,0,0,.45); color-scheme: dark; }
+  .tm-wrap { padding-top: 96px; }
+  html[data-glass="night"] .tm-home { --ink: #EEF3E6; --muted: #C3CDB6; background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.18); box-shadow: none; } }

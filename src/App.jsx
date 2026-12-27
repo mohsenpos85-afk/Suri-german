@@ -1437,7 +1437,7 @@ function ProfileScreen({ lang="ku", onLogout }) {
       <div style={{ padding:"0 16px" }}>
         <button onClick={onLogout} style={{
           width:"100%", padding:"15px", borderRadius:14, border:"none",
-          background:"rgba(229,72,77,0.10)", color:"light-dark(#A81E25, #FF9A9D)", fontWeight:700, fontSize:15,
+          background:"#B3261E", color:"#fff", fontWeight:700, fontSize:15,
           cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10,
         }}>
           <LogOut size={18} />
@@ -2758,8 +2758,6 @@ export default function App() {
           --gold: #F5A524; --green: #16A06F;
           --plum: #FF6B5E; --rose: #E5484D;
           --bg: var(--page); --panel: #FFFFFF;
-          --ink: var(--ink); --muted: var(--muted);
-          --line: var(--line);
           --display:'Plus Jakarta Sans Variable',system-ui,sans-serif;
           --ease-spring: cubic-bezier(.34,1.56,.64,1);
         }

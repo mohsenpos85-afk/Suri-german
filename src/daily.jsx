@@ -135,9 +135,9 @@ function LevelRing({ xp, size = 132, t }) {
           strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, shown))} style={{ transition: "stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)", filter: "drop-shadow(0 0 6px rgba(22,40,58,.4))" }} />
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", direction: "ltr" }}>
-        <div style={{ fontSize: size * 0.11, fontWeight: 700, color: "#27122D", opacity: .75, letterSpacing: ".06em", textTransform: "uppercase" }}>{t.lv}</div>
-        <div style={{ fontSize: size * 0.3, fontWeight: 900, color: "#27122D", lineHeight: 1 }}>{info.lvl}</div>
-        <div style={{ fontSize: size * 0.1, fontWeight: 700, color: ORANGE, marginTop: 2 }}>{info.cur}/{info.need}</div>
+        <div style={{ fontSize: size * 0.11, fontWeight: 700, color: size < 100 ? "#27122D" : INK, opacity: .75, letterSpacing: ".06em", textTransform: "uppercase" }}>{t.lv}</div>
+        <div style={{ fontSize: size * 0.3, fontWeight: 900, color: size < 100 ? "#27122D" : INK, lineHeight: 1 }}>{info.lvl}</div>
+        <div style={{ fontSize: size * 0.1, fontWeight: 700, color: size < 100 ? "#8A3A08" : PRIMARY, marginTop: 2 }}>{info.cur}/{info.need}</div>
       </div>
     </div>
   );
@@ -266,7 +266,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
 
   const desc = { w: t.dw, g: t.dg, r: t.dr, a: t.da, s: t.ds };
   const STEP_ICON = { w: Library, g: Puzzle, r: BookOpen, a: Tag, s: PenLine };
-  const STEP_TINT = { w: ["var(--acc-lt)", "var(--acc-dk)"], g: ["var(--acc-lt)", "var(--acc-dk)"], r: ["var(--acc-lt)", "var(--acc-dk)"], a: ["var(--acc-lt)", "var(--acc-dk)"], s: ["var(--acc-lt)", "var(--acc-dk)"] };
+  const STEP_TINT = { w: ["var(--acc-lt)", "var(--acc-tx)"], g: ["var(--acc-lt)", "var(--acc-tx)"], r: ["var(--acc-lt)", "var(--acc-tx)"], a: ["var(--acc-lt)", "var(--acc-tx)"], s: ["var(--acc-lt)", "var(--acc-tx)"] };
   const info = levelInfo(xp);
 
   return (
@@ -280,7 +280,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
               <div>
                 <div style={{ fontWeight: 900, fontSize: 24, color: INK }}>{t.title}</div>
                 <div style={{ fontSize: 14, color: MUTED, marginTop: 2 }}>{t.sub}</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: ORANGE, marginTop: 6 }}>{t.left(info.need - info.cur)}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--acc-tx)", marginTop: 6 }}>{t.left(info.need - info.cur)}</div>
               </div>
             </div>
 
@@ -289,7 +289,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
               {LEVEL_IDS.map(l => (
                 <button key={l} type="button" className="s-press" onClick={() => { if (isLevelOpen(l)) setLevel(l); }} aria-pressed={l === level} aria-disabled={!isLevelOpen(l)}
                   style={{ minWidth: 52, minHeight: 40, padding: "0 14px", borderRadius: 99, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 800, fontSize: 14,
-                    background: l === level ? PRIMARY : "#fff", color: l === level ? "#fff" : PRIMARY, boxShadow: l === level ? "0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent)" : "var(--sh-card)", opacity: isLevelOpen(l) ? 1 : .5 }}>{l}{!isLevelOpen(l) && " 🔒"}</button>
+                    background: l === level ? PRIMARY : "var(--surface)", color: l === level ? "var(--on-pri, #fff)" : PRIMARY, boxShadow: l === level ? "0 6px 16px color-mix(in srgb, var(--acc) 40%, transparent)" : "var(--sh-card)", opacity: isLevelOpen(l) ? 1 : .75 }}>{l}{!isLevelOpen(l) && " 🔒"}</button>
               ))}
             </div>
 
@@ -314,7 +314,7 @@ export default function DailyPlan({ lang = "tr", onClose, SbQuiz, sbForLevel, ad
                       <span style={{ display: "block", fontWeight: 800, fontSize: 16, color: INK }}>{i + 1}. {t[s]}</span>
                       <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>{d !== undefined ? `${d}%` : desc[s]}</span>
                     </span>
-                    <span style={{ fontWeight: 800, fontSize: 13, color: d !== undefined ? "#16A06F" : ORANGE, display: "flex", alignItems: "center", gap: 2 }}>{d !== undefined ? t.again : `+${XP_STEP} XP`}<ChevronRight size={16} strokeWidth={2.6} className="s-flip" /></span>
+                    <span style={{ fontWeight: 800, fontSize: 13, color: d !== undefined ? "#0F7A55" : PRIMARY, display: "flex", alignItems: "center", gap: 2 }}>{d !== undefined ? t.again : `+${XP_STEP} XP`}<ChevronRight size={16} strokeWidth={2.6} className="s-flip" /></span>
                   </button>
                 );
               })}

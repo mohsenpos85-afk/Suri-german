@@ -524,6 +524,7 @@ button.s-dt:active, .s-dt.s-wotd-card:active { transform: scale(.985); }
   html[data-glass="night"] .s-dt-frost { --ink: #1F2A1A; --muted: #55604A; --acc-tx: #3F5F2A; --acc-dk: #3F5F2A; }
   html[data-glass="night"] .s-app > main [style*="rgb(26, 26, 46)"], html[data-glass="night"] .s-app > main [style*="rgb(24, 24, 27)"] { color: var(--ink) !important; }
   html[data-glass="night"] [data-lv] {
+    --on-pri: #11180F;
     --page: color-mix(in srgb, var(--nav) 55%, #070707);
     --surface: linear-gradient(150deg, color-mix(in srgb, var(--nav) 78%, #444) 0%, color-mix(in srgb, var(--nav) 88%, #111) 100%);
     --surface-hi: linear-gradient(150deg, color-mix(in srgb, var(--nav) 66%, #666) 0%, color-mix(in srgb, var(--nav) 80%, #222) 100%);
@@ -559,7 +560,7 @@ html[data-glass="night"] .s-glassback {
   background: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.05)) !important;
   box-shadow: inset 1px 1px 0 rgba(255,255,255,.18), 0 8px 22px -10px rgba(0,0,0,.6) !important;
 }
-@media (min-width: 1024px) { html[data-glass="night"] .s-glassback { color: #fff !important; } }
+@media (min-width: 1024px) { html[data-glass="night"] .s-glassback { color: #fff !important; background: #1F2A1A !important; } }
 
 /* While a topic page is open, everything else of the lessons screen (level card, mode tabs, other boxes) steps aside:
    hide every element that neither contains nor lives inside the page. */
